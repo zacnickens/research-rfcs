@@ -1,0 +1,454 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\definecolor{calloutbg}{RGB}{246,248,250}
+\definecolor{calloutborder}{RGB}{180,192,204}
+\definecolor{nodeblue}{RGB}{235,243,252}
+\definecolor{nodegreen}{RGB}{235,248,240}
+\definecolor{nodeamber}{RGB}{254,246,232}
+\definecolor{nodegray}{RGB}{244,245,247}
+\definecolor{stroke}{RGB}{70,85,105}
+
+\title{\textbf{Inter-Level Stochastic Mediation and Predictive Edge-Wake Swarms:\\
+An Architectural RFC for Decision-Conditioned Hierarchical Modeling}}
+
+\author{
+  Zachary C.\ Nickens\\
+  \small Resonance Systems / Invariant Dynamics\\
+  \small \textbf{Architectural Request for Comment (RFC)} --- \texttt{Evidence Class: E0 (Proposed Formalism)}
+}
+
+\date{December 15, 2026 \quad (\textit{Draft v2 --- Revised for External Critique})}
+
+\begin{document}
+
+\maketitle
+\vspace{-1.0em}
+
+\noindent
+\fcolorbox{calloutborder}{calloutbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+    \small
+    \textbf{Executive TL;DR --- Proposal, Not Proof (Stage E0 Scope Declaration)}\\[3pt]
+    \textbf{What is proposed:} (1) An epoch-pinned, four-role numerical mediation DAG (\emph{Stochastic Mediation Layer}, SML) placed between modeling tiers to preserve multi-step trajectory covariance and separate aleatoric, epistemic, and calibration uncertainty; and (2) a split-sentry predictive wake protocol for edge \texttt{TaskOrder} swarms.\\[2pt]
+    \textbf{What is NOT claimed:} This document reports \textbf{zero original empirical results, latency benchmarks, or validated energy savings}. Neither the four-role SML runtime nor the predictive sentry wake controller has been empirically evaluated yet.\\[2pt]
+    \textbf{What would kill this design (Stage E2):} Quantitative falsification gates require rejecting the SML swarm (\textbf{K1}) unless it reduces cumulative decision cost by $\ge 5\%$ or $\text{CVaR}_{95}$ by $\ge 10\%$ ($p < 0.01$, $N=256$ paired seeds) over a standalone Grey-Box SDE, and retiring deep-sleep predictive waking (\textbf{K2}) unless net site energy (including sentry draw) drops by $\ge 20\%$ without exceeding target deadline-miss bounds.\\[2pt]
+    \textbf{Critique requested:} Conformal budget allocation under closed-loop feedback, cross-family regime conditioning, and sentry power/failover economics.
+  }%
+}
+\vspace{0.45em}
+
+\begin{abstract}
+Hierarchical AI and industrial observability stacks frequently pass point estimates or 1-step marginal prediction intervals upward from edge sensors to unit surrogates, global world models, and language-model reasoning layers. Drawing on the predict-then-optimize and multivariate proper-scoring literature, we propose a falsifiable architectural formalism to test whether decoupling intermediate handoffs from 1-step marginal forecast accuracy reduces downstream sequential control regret. Specifically, we specify an \emph{Inter-Level Stochastic Mediation Layer} (SML): an epoch-pinned directed acyclic graph (DAG) of specialized numerical workers---Grey-Box Kolmogorov--Arnold stochastic differential equations (KAN-SDEs), gradient-boosted decision trees (XGBoost), multi-fidelity KAN surrogates (MFKANs), and online adaptive conformal inference (ACI) sentinels. We then extend this architecture to power-constrained edge deployments via a \emph{Split-Sentry Predictive Wake Protocol} in which workload forecasts wake hibernating numerical micro-swarms ahead of \texttt{TaskOrder} arrival. We address three physical and economic constraints of remote edge waking: (i) suspended hosts cannot receive TCP-based NATS messages directly, requiring an always-on local sentry with a dead-man's RTC lease watchdog to prevent dark-site lockout; (ii) confirmation thresholds must scale with cost-converted wake energy rather than geographic distance, while remote nodes require longer predictive lead times; and (iii) continuous sentry power draw must be explicitly amortized against worker sleep savings. Finally, we define self-contained governance invariants (\texttt{NO\_AUTHORITY}) and quantitative Stage E2 falsification gates inside a noisy pump-train degradation testbed.
+\end{abstract}
+
+\section{Introduction and Problem Framing}
+
+In multi-tier operational intelligence systems, models are commonly arranged in vertical hierarchies: high-frequency edge sensors feed local unit surrogates ($L_0/L_1$), which feed plant- or fleet-wide world models ($L_2$), which in turn inform human operators or large language model (LLM) planners ($L_3$). A pervasive engineering assumption is that training each intermediate model to minimize 1-step marginal forecast error (e.g., mean squared error or quantile pinball loss) improves decisions at higher tiers.
+
+Two established bodies of literature show why this assumption fails in sequential, risk-sensitive operations:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Decision-Focused Learning and Predict-Then-Optimize:} Elmachtoub and Grigas \cite{elmachtoub2022spo}, Donti et al.\ \cite{donti2017task}, and Mandi et al.\ \cite{mandi2024dfl} demonstrate that small, asymmetric, or structurally correlated prediction errors can induce arbitrarily large downstream optimization regret, so models with inferior standard forecast loss routinely outperform lower-loss models on realized decision cost.
+  \item \textbf{Marginal vs.\ Pathwise Probabilistic Calibration:} As formalized by Gneiting and Raftery \cite{gneiting2007proper}, marginal quantile calibration at individual lead times does not identify joint multi-step path distributions. Sequential dynamic programming (Bellman control) integrates value functions over \emph{joint trajectory distributions}---depending critically on serial shock persistence, cross-variable conservation, and state-dependent variance.
+\end{enumerate}
+
+\paragraph{An Illustrative Motivating Example (and Its Caveats).}
+An informal motivating illustration of this gap appears in a recent note by Zhou \cite{zhou2026}, comparing two frozen predictors fed into an identical Bellman controller over coupled inventory ($I_t$), supply rate ($S_t$), and demand rate ($D_t$) under quadratic stage cost $\ell(X_t, u) = (I_t - I^*)^2 + \rho(u - S_t)^2$. Across 256 synthetic simulations, an XGBoost model calibrated via Conformalized Quantile Regression (CQR) \cite{romano2019cqr} achieved lower 1-step pinball loss (\textbf{0.253} vs.\ \textbf{0.263}, a $3.8\%$ relative edge) than a seasonal Ornstein--Uhlenbeck (OU) SDE, yet incurred substantially higher mean cumulative decision cost (\textbf{1,524} vs.\ \textbf{1,109}---a mean cost reduction of \textbf{415} units, or \textbf{27.2\%}, distinct from a single illustrated 18-day trajectory showing $+349$ savings).\footnote{As Zhou subsequently clarified in an author comment on \cite{zhou2026}, neither model was trained end-to-end through the Bellman solver; both were fitted, frozen, and optimized identically.}
+
+However, \cite{zhou2026} is an unreviewed research note without published code, random seeds, dispersion intervals, or data-generating process (DGP) disclosure. In particular, if the underlying simulator was itself driven by linear mean-reverting dynamics, the seasonal OU SDE enjoyed exact parametric specification while tree ensembles suffered flat out-of-distribution (OOD) extrapolation during demand surges. Accordingly, \textbf{we treat Zhou's numbers strictly as an illustrative anecdote, not empirical proof}. Whether trajectory-preserving hybrid dynamics outperform calibrated tabular and neural baselines under realistic model misspecification remains an open empirical hypothesis (\textbf{H1} in Section~\ref{sec:validation}).
+
+\paragraph{Architectural Thesis of This RFC.}
+Rather than committing an entire stack to a single model family---or attempting end-to-end differentiation through non-stationary multi-tenant cost functions, which tightly couples perception models to one operator's utility weights---we propose testing two system-level mechanisms:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Inter-Level Stochastic Mediation Middleware (Section~\ref{sec:sml}):} Replace scalar inter-level pipes with an epoch-pinned, four-role numerical DAG combining Grey-Box KAN-SDEs, discrete-context XGBoost classifiers, MFKAN spatial surrogates, and online Adaptive Conformal Inference (ACI) sentinels.
+  \item \textbf{Split-Sentry Predictive Edge-Wake Swarms (Section~\ref{sec:wake}):} Exploit the kilobyte-to-megabyte footprint and rapid CPU initialization of compiled numerical micro-models (in contrast to multi-gigabyte edge LLMs) by keeping edge workers hibernated until awoken by cost-gated predictive wake intents via a fault-tolerant local sentry.
+\end{enumerate}
+
+\section{Mathematical Formulation of Trajectory Coherence and Calibration}
+\label{sec:math}
+
+Let $X_t \in \mathbb{R}^d$ denote the continuous operational state at time $t$, $z_t \in \mathcal{Z}$ a vector of discrete and exogenous operational covariates (active alarm bitmasks, discrete valve/breaker states, time-since-maintenance, and shift/schedule indicators), $u_t \in \mathcal{U}$ a candidate intervention, and $\ell(X_t, u_t) \ge 0$ a stage cost. Under finite-horizon stochastic optimal control with step $\Delta t$,
+\begin{equation}
+  u_t^* = \arg\min_{u \in \mathcal{U}} \left\{ \ell(X_t, u)\Delta t + \mathbb{E}\!\left[ V_{t+\Delta t}(X_{t+\Delta t}) \;\middle|\; X_t, z_t, u \right] \right\}.
+  \label{eq:bellman}
+\end{equation}
+
+\subsection{Why Independent Marginal Quantile Rollouts Misestimate Value}
+Suppose a 1-step quantile regressor estimates the conditional distribution $\hat{F}_t(\cdot \mid D_t, z_t)$ of an exogenous driver $D_t$ (such as demand or load), and multi-step rollouts draw independent uniforms $U_{t+k\Delta t} \stackrel{\text{i.i.d.}}{\sim} \mathcal{U}(0,1)$ at each step:
+\begin{equation}
+  D_{t+\Delta t} = \hat{F}_t^{-1}(U_t \mid D_t, z_t), \qquad X_{t+\Delta t} = \mathcal{T}(X_t, u_t, D_{t+\Delta t}, \varepsilon_t).
+  \label{eq:cqr-rollout}
+\end{equation}
+Even if $\hat{F}_t$ achieves near-optimal 1-step pinball loss and valid marginal coverage $\mathbb{P}(D_{t+\Delta t} \in \hat{C}_{1-\alpha}(D_t, z_t)) \ge 1-\alpha$, rolling Eq.~\eqref{eq:cqr-rollout} forward with independent quantile draws discards multi-lag serial correlation in the innovation sequence and fails to enforce continuous-time physical coupling across intermediate sub-steps. Moreover, decision trees are piecewise-constant outside their training bounding box, causing OOD regime shocks to clip rather than revert smoothly.
+
+\subsection{Coupled Linear SDEs vs.\ Grey-Box KAN-SDEs}
+In the illustrative linear-Gaussian case of \cite{zhou2026}, coupled inventory-supply-demand state $X_t = (I_t, S_t, D_t)^\top \in \mathbb{R}^3$ evolves under a 2-dimensional standard Wiener process $W_t = (W_t^{(S)}, W_t^{(D)})^\top \in \mathbb{R}^2$ as:
+\begin{equation}
+  dX_t =
+  \begin{pmatrix}
+    S_t - D_t \\
+    \lambda(u_t - S_t) \\
+    m'(t) + \kappa\bigl(m(t) - D_t\bigr)
+  \end{pmatrix} dt
+  +
+  \begin{pmatrix}
+    0 & 0 \\
+    \sigma_S & 0 \\
+    0 & \sigma_D
+  \end{pmatrix} dW_t,
+  \label{eq:seasonal-ou}
+\end{equation}
+where $m(t) = \mu + \sum_{j=1}^2 A_j \cos(\omega_j t + \phi_j)$ is a differentiable seasonal baseline with time derivative $m'(t) = dm/dt$, $\lambda > 0$ is actuator response speed, $\kappa > 0$ is demand mean-reversion speed, and $\sigma_S, \sigma_D \ge 0$ scale supply and demand diffusion. Here mass conservation ($dI_t = (S_t - D_t)dt$) holds identically along every Euler--Maruyama sample path.
+
+However, real industrial assets violate pure linear OU assumptions: pump bearing degradation is irreversible and state-accelerating, control valves exhibit deadband stiction, and heat exchangers foul nonlinearly. Conversely, purely nonparametric neural forecasters lack hard conservation priors when fault data are scarce. Following the Universal Differential Equations framework \cite{rackauckas2020ude}, we propose modeling unit dynamics via a \textbf{Grey-Box KAN-SDE}:
+\begin{equation}
+  dX_t = \Bigl(f_{\text{phys}}(X_t, u_t) + f_{\text{KAN}}(X_t, u_t)\Bigr) dt + g_{\text{KAN}}(X_t)\, dW_t,
+  \label{eq:kan-sde}
+\end{equation}
+where $W_t \in \mathbb{R}^q$ is a $q$-dimensional standard Wiener process, $f_{\text{phys}}: \mathbb{R}^d \times \mathcal{U} \to \mathbb{R}^d$ encodes known conservation and kinematic balances, $f_{\text{KAN}}: \mathbb{R}^d \times \mathcal{U} \to \mathbb{R}^d$ is an $L_1$/entropy-regularized Kolmogorov--Arnold Network \cite{liu2024kan} learning low-dimensional spline residuals, and $g_{\text{KAN}}: \mathbb{R}^d \to \mathbb{R}^{d \times q}$ parameterizes state-dependent diffusion.
+
+\subsection{Conformal Calibration Beyond Exchangeability}
+Split CQR \cite{romano2019cqr} guarantees finite-sample coverage only when calibration and test observations are exchangeable. Closed-loop control ($u_t$ shifting future $X_{t+\Delta t}$) and physical degradation break exchangeability \cite{barber2023beyond,xu2021enbpi}. Within our proposed middleware, trajectory tubes over horizon grid $\mathcal{H} = \{\Delta t, 2\Delta t, \dots, H\Delta t\}$ are calibrated via \textbf{Adaptive Conformal Inference (ACI)} \cite{gibbs2021aci} applied to a joint pathwise nonconformity score (such as supremum standardized residual across $h \in \mathcal{H}$ \cite{stankeviciute2021conformal}):
+\begin{equation}
+  \alpha_{t+1} = \mathrm{clip}_{[0,1]}\!\Bigl(\alpha_t + \gamma\bigl(\alpha_{\text{target}} - \mathrm{err}_t\bigr)\Bigr),
+  \label{eq:aci}
+\end{equation}
+where $\gamma > 0$ is the adaptation step size and $\mathrm{err}_t = \mathbb{I}\{X_{t+\mathcal{H}} \notin \hat{\mathcal{C}}_{1-\alpha_t}(X_t, z_t)\}$ records realized tube miscoverage once delayed telemetry arrives.
+
+\section{Inter-Level Stochastic Mediation Layer (SML)}
+\label{sec:sml}
+
+To avoid the latency jitter, circular feedback, and auditability failures of free-text LLM agent swarms, each inter-level boundary ($L_k \rightarrow L_{k+1}$) executes as a deterministic, \textbf{epoch-pinned four-role DAG} (Figure~\ref{fig:sml-dag} and Table~\ref{tab:roles}).
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=stroke, rounded corners=3pt, thick, align=center, minimum height=1.0cm, inner sep=5pt},
+  widebox/.style={box, text width=14.6cm},
+  inputbox/.style={widebox, fill=nodegray, minimum height=0.75cm},
+  worker/.style={box, fill=nodeblue, text width=4.3cm, minimum height=1.35cm},
+  calib/.style={widebox, fill=nodeamber, minimum height=0.95cm},
+  arbiter/.style={widebox, fill=nodegreen, minimum height=1.05cm},
+  outbox/.style={widebox, fill=nodegray, minimum height=0.75cm},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=stroke}
+]
+  \node[inputbox] (snap) {\textbf{Level $L_k$ Immutable Epoch Input:} \texttt{(snapshot\_id, frame\_id)}, continuous state $X_t \in \mathbb{R}^d$, discrete context $z_t \in \mathcal{Z}$};
+
+  \node[worker, below=0.6cm of snap] (xgb) {\textbf{2. Context / Regime Swarm}\\Multi-class GBDT / XGBoost\\Regime simplex $\pi_m(X_t,z_t) \in \Delta^{M-1}$};
+  \node[worker, left=0.45cm of xgb] (sde) {\textbf{1. Dynamics Swarm}\\$M$ rival Grey-Box KAN-SDEs\\Euler--Maruyama paths $\{X_{t+\mathcal{H}}^{(m,s)}\}$};
+  \node[worker, right=0.45cm of xgb] (kan) {\textbf{3. Surrogate Swarm}\\Multi-scale MFKANs\\Manifold quantiles $\hat{Q}_q^{\text{KAN}}$};
+
+  \node[calib, below=0.6cm of xgb] (aci) {\textbf{4. Calibration \& Disagreement Sentinel (Online ACI)}\\Updates $\alpha_{t+1}$ (Eq.~\ref{eq:aci}); computes normalized cross-family Wasserstein-1 discrepancy $D_{\text{cross}}(t)$ (Eq.~\ref{eq:dcross})};
+
+  \node[arbiter, below=0.5cm of aci] (arb) {\textbf{Decision-Lens Arbiter (Hard Barrier at \texttt{deadline\_ms})}\\Forms $\pi_m$-weighted trajectory mixture; checks Bellman/MPC action sensitivity (VoI) \& $\text{CVaR}_{95}$\\Dispositions: \texttt{PROMOTE} $\mid$ \texttt{FALLBACK} $\mid$ \texttt{ABSTAIN} $\mid$ \texttt{ESCALATE\_L+1}};
+
+  \node[outbox, below=0.5cm of arb] (env) {\textbf{Level $L_{k+1}$ Output:} \texttt{BeliefEnvelope.v1} stamped \texttt{authority\_state = NO\_AUTHORITY}};
+
+  \draw[arr] (snap.south) -- (xgb.north);
+  \draw[arr] (snap.south) -- ++(0,-0.28) -| (sde.north);
+  \draw[arr] (snap.south) -- ++(0,-0.28) -| (kan.north);
+
+  \draw[arr] (xgb.south) -- (aci.north);
+  \draw[arr] (sde.south) -- (sde.south |- aci.north);
+  \draw[arr] (kan.south) -- (kan.south |- aci.north);
+
+  \draw[arr] (aci.south) -- (arb.north);
+  \draw[arr] (arb.south) -- (env.north);
+\end{tikzpicture}
+\caption{Epoch-pinned four-role Stochastic Mediation Layer (SML) DAG between modeling levels $L_k$ and $L_{k+1}$. Workers execute in parallel without intra-epoch recursion and close at a deterministic \texttt{deadline\_ms} barrier.}
+\label{fig:sml-dag}
+\end{figure}
+
+\begin{table}[ht!]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.5cm}@{}}
+\toprule
+\textbf{Swarm Role} & \textbf{Model Family} & \textbf{Typed Output per Epoch} & \textbf{Failure Mode Mitigated} \\
+\midrule
+1.\ Dynamics Swarm & $M$ rival Grey-Box KAN-SDEs & $S$ correlated sample paths $\{X_{t+\mathcal{H}}^{(m,s)}\}_{s=1}^S$ per structural hypothesis $m$. & Broken multi-step covariance; flat OOD tree clipping. \\
+2.\ Context Swarm & Multi-class XGBoost / GBDT & Calibrated regime simplex weights $\pi_m(X_t, z_t) \in \Delta^{M-1}$ and 1-step marginals. & Continuous SDE blindness to discrete alarms and maintenance state $z_t$. \\
+3.\ Surrogate Swarm & Hierarchical MFKAN & Multi-horizon marginal quantile estimates $\hat{Q}_q^{\text{KAN}}(\psi(X_{t+h}))$. & Parametric drift misspecification on smooth spatial manifolds. \\
+4.\ Calibration Sentinel & Online ACI + Disagreement Monitor & Tube miscoverage rate, adaptive $\alpha_t$, and cross-family discrepancy $D_{\text{cross}}(t)$. & Silent overconfidence under feedback control or regime shift. \\
+\bottomrule
+\end{tabularx}
+\caption{Actor roles and typed outputs in the Stochastic Mediation Layer.}
+\label{tab:roles}
+\end{table}
+
+\subsection{Regime-Conditioned Mixtures and Cross-Family Disagreement}
+Inspired by Interacting Multiple Model (IMM) filtering \cite{blom1988imm}, the Dynamics Swarm runs $M$ rival continuous-time hypotheses in parallel (e.g., $m=1$: nominal flow; $m=2$: accelerating bearing wear; $m=3$: valve stiction). Rather than naively averaging SDE sample paths with XGBoost quantiles, the Context Swarm maps $(X_t, z_t)$ to calibrated mixture weights $\pi(X_t, z_t) = (\pi_1, \dots, \pi_M) \in \Delta^{M-1}$ ($\sum_{m=1}^M \pi_m = 1, \, \pi_m \ge 0$), defining the mixture path measure $\mathbb{P}_t^{\text{mix}} = \sum_{m=1}^M \pi_m(X_t, z_t)\,\mathbb{P}_t^{(m)}$.
+
+Simultaneously, the Calibration Sentinel quantifies \textbf{epistemic cross-family disagreement} across model families $\mathcal{F} = \{\text{mix-SDE}, \text{XGB}, \text{MFKAN}\}$ on a scalar decision-readout projection $\psi: \mathbb{R}^d \to \mathbb{R}$ (e.g., net inventory margin or pump vibration-temperature index). Across quantile grid $\mathcal{Q} = \{0.1, 0.5, 0.9\}$ and horizons $\mathcal{H}$, we define the scale-normalized 1D Wasserstein-1 quantile discrepancy:
+\begin{equation}
+  D_{\text{cross}}(t) := \max_{h \in \mathcal{H}} \max_{f, f' \in \mathcal{F}} \frac{1}{\sigma_{\text{ref},h}\,|\mathcal{Q}|} \sum_{q \in \mathcal{Q}} \Bigl|\hat{Q}_q^{(f)}\!\bigl(\psi(X_{t+h})\bigr) - \hat{Q}_q^{(f')}\!\bigl(\psi(X_{t+h})\bigr)\Bigr|,
+  \label{eq:dcross}
+\end{equation}
+where $\sigma_{\text{ref},h} > 0$ is a rolling pre-fault dispersion scale. Thus, the emitted envelope separates:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Aleatoric uncertainty:} within-hypothesis diffusion variance along paths $\{X_{t+\mathcal{H}}^{(m,s)}\}$;
+  \item \textbf{Epistemic / structural uncertainty:} cross-family divergence $D_{\text{cross}}(t) > \tau_{\text{disagree}}$; and
+  \item \textbf{Calibration health:} rolling empirical ACI coverage $\hat{c}_t$ vs.\ $1 - \alpha_{\text{target}}$.
+\end{itemize}
+
+\subsection{Value-of-Information Escalation, Conformal Budgeting, and \texttt{NO\_AUTHORITY}}
+At \texttt{deadline\_ms}, the Arbiter evaluates whether uncertainty inside the conformal tube changes the recommended decision. Define the worst-case in-tube decision regret (Value of Information, VoI):
+\begin{equation}
+  \mathrm{VoI}_t := \sup_{\tilde{\mathbb{P}} \in \mathcal{B}_{1-\alpha_t}(\mathbb{P}_t^{\text{mix}})} \left( \mathbb{E}_{\tilde{\mathbb{P}}}\!\left[J(u_t^{\text{nom}})\right] - \min_{u \in \mathcal{U}} \mathbb{E}_{\tilde{\mathbb{P}}}\!\left[J(u)\right] \right),
+\end{equation}
+where $J(u)$ is the finite-horizon cumulative Bellman cost. If $\mathrm{VoI}_t \le \epsilon_{\text{VoI}}$ and $D_{\text{cross}}(t) \le \tau_{\text{disagree}}$, all plausible trajectories agree on $u_t^{\text{nom}}$, so expensive upper tiers ($L_2$ global inversion or $L_3$ LLM reasoning) remain idle. Escalation fires only when $\mathrm{VoI}_t > \epsilon_{\text{VoI}}$, tail cost $\text{CVaR}_{95}(J) > J_{\max}$, or empirical coverage degrades.
+
+To prevent conservative interval explosion across multi-hop stacks ($L_0 \to L_1 \to L_2 \to L_3$), intermediate hops propagate unclipped path ensembles and nonconformity scores rather than stacking independent $1-\alpha$ intervals; where multi-hop gating is required, miscoverage budgets obey an explicit union bound $\sum_k \alpha_k \le \alpha_{\text{total}}$ \cite{stankeviciute2021conformal}.
+
+\begin{definition}[\texttt{NO\_AUTHORITY} Epistemic Eligibility Boundary]
+\label{def:no-authority}
+Within this architecture, every analytical output (\texttt{BeliefEnvelope.v1}, \texttt{TaskOrderReceipt.v1}) carries an immutable governance tag \texttt{authority\_state = NO\_AUTHORITY}. A disposition of \texttt{PROMOTE} or action candidate $u_t^*$ denotes \emph{epistemic eligibility only}---meaning the candidate survived conformal coverage and cross-family consistency gates under the declared observer frame---and \textbf{never confers execution permission}. Physical actuation or external system mutation requires an independent downstream policy/human authorization boundary with post-action readback verification.
+\end{definition}
+
+\section{Split-Sentry Predictive Edge-Wake Swarms}
+\label{sec:wake}
+
+Unlike multi-gigabyte LLMs requiring sustained VRAM and seconds of cold initialization, compiled Euler--Maruyama kernels, Treelite/XGBoost trees, small Node KANs, and ACI ring buffers occupy kilobytes to low megabytes on local flash. This makes it plausible---though not yet empirically proven---to keep edge compute tiers in low-power sleep until awoken ahead of incoming \texttt{TaskOrder} workloads.
+
+\subsection{Split-Sentry Topology and Fail-Open Dead-Man's Watchdog}
+A host suspended to RAM (\texttt{S3}) or powered down (\texttt{S5}) maintains no user-space TCP socket and therefore \textbf{cannot receive NATS pings directly}. Remote predictive waking requires splitting control reception from compute execution (Figure~\ref{fig:wake-topo}).
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=stroke, rounded corners=3pt, thick, align=center, inner sep=4.5pt},
+  home/.style={box, fill=nodeblue, text width=3.05cm, minimum height=1.85cm},
+  sentry/.style={box, fill=nodeamber, text width=3.35cm, minimum height=1.85cm},
+  worker/.style={box, fill=nodegreen, text width=3.55cm, minimum height=1.85cm},
+  queue/.style={box, fill=nodegray, text width=9.4cm, minimum height=0.75cm},
+  arr/.style={-{Stealth[length=2.1mm]}, thick, draw=stroke},
+  dasharr/.style={-{Stealth[length=2.1mm]}, thick, dashed, draw=stroke}
+]
+  \node[home] (hs) {\textbf{Homestation}\\Hawkes arrival +\\XGBoost routing +\\ACI lead-time bound};
+  \node[sentry, right=2.3cm of hs] (sn) {\textbf{Always-On Sentry}\\(Alpha Node or Pi leaf)\\Verifies Ed25519 + TTL;\\Knock-2 rule Eq.~\eqref{eq:wake-rule}};
+  \node[worker, right=2.65cm of sn] (wk) {\textbf{Edge Compute Swarm}\\(Jetson / CPU Stations)\\\texttt{S3} $\leftrightarrow$ \texttt{IDLE} $\leftrightarrow$ \texttt{COMMIT}\\RTC Lease ($T_{\text{lease}}$)};
+
+  \node[queue, below=0.8cm of $(hs.south)!0.5!(sn.south)$] (js) {\textbf{Durable NATS JetStream \texttt{TaskOrder} Stream} (retention $T_{\text{ret}}$; delivery completeness, \texttt{deadline\_ms} gated)};
+
+  \draw[arr] (hs.east) -- node[above, align=center, font=\scriptsize] {\texttt{WakeIntent.v1}\\(NATS Leaf)} (sn.west);
+  \draw[arr] ([yshift=0.32cm]sn.east) -- node[above, align=center, font=\scriptsize] {WoL / GPIO / BMC} ([yshift=0.32cm]wk.west);
+  \draw[dasharr] ([yshift=-0.32cm]wk.west) -- node[below, align=center, font=\scriptsize] {Heartbeat /\\Fail-open check} ([yshift=-0.32cm]sn.east);
+
+  \draw[arr] (hs.south) -- (hs.south |- js.north);
+  \draw[arr] (js.east) -| node[pos=0.25, below, font=\scriptsize] {Pull on wake (Knock 3)} (wk.south);
+\end{tikzpicture}
+\caption{Split-Sentry predictive edge-wake topology. When WAN connectivity drops, homestation \texttt{WakeIntent.v1} packets cannot arrive; the site degrades gracefully to local Knock-2 waking triggered by local sensor tripwires and protected against sentry failure by an RTC dead-man's lease.}
+\label{fig:wake-topo}
+\end{figure}
+
+\paragraph{Connected vs.\ WAN-Partitioned Operation.}
+In \emph{WAN-connected mode}, homestation forecasts traverse a NATS leaf session to an always-on site \textbf{Edge Sentry}, which issues Layer-2 Wake-on-LAN (WoL), GPIO, or BMC/IPMI power signals. In \emph{WAN-partitioned (disconnected-site) mode}, remote homestation forecasts \textbf{cannot reach the site}; predictive pre-waking from homestation is disabled, and the sentry falls back solely to site-local anomaly triggers from always-on deterministic sensors (e.g., Coral/\texttt{hsp-gateway} threshold crossings) using pre-staged local model artifacts.
+
+\paragraph{Mitigating the Sentry Single Point of Failure.}
+An unguarded single sentry creates a catastrophic failure mode: if the sentry crashes while worker nodes are in \texttt{S3}, the entire site becomes unreachable. To eliminate dark-site lockout without requiring dual servers at every small site:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{RTC Dead-Man's Lease Watchdog:} Before entering \texttt{S3}, every worker node arms a hardware Real-Time Clock (RTC) or BMC wake timer of duration $T_{\text{lease}}$ (e.g., $5\text{--}15$\,min). Upon RTC wake, if the worker fails to verify a live local sentry heartbeat within $T_{\text{grace}}$, it \textbf{latches into fail-open \texttt{ALWAYS\_IDLE}} (inhibiting further \texttt{S3} sleep) and initiates direct NATS failover until sentry health restores.
+  \item \textbf{Dual-Sentry Failover (Critical Industrial Sites):} Multi-rack deployments pair the primary Alpha Node sentry with an independent low-power secondary sentry sharing local WoL/BMC broadcast reachability under lease arbitration.
+\end{enumerate}
+
+\subsection{Epistemic Knock Ladder and Cost-Consistent Break-Even Wake Rule}
+Requiring more confirmations for distant sites than local ones inverts physical reality: remote and deep-sleep nodes have larger wake latency $\tau_{\text{wake},i}$ and must be triggered \emph{earlier}, while confirmation thresholds must scale with the \emph{cost of a false wake}. We structure waking around three epistemic levels:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Knock 1 (Forecast):} Homestation Hawkes arrival process \cite{hawkes1971spectra}, XGBoost destination router, and ACI lead-time bound predict an order within $\tau_{\text{wake},i}$. \emph{Action:} Pre-stage snapshot pointers on the sentry; ready warm-idle processes (negligible energy cost).
+  \item \textbf{Knock 2 (Cost-Gated Hardware Wake):} Corroborated forecast triggers the \texttt{S3} $\to$ \texttt{IDLE} transition, \textbf{paying the physical wake energy $E_{\text{wake},i}$ ahead of final commit}.
+  \item \textbf{Knock 3 (Order Commit):} Signed \texttt{TaskOrder} arrives on JetStream; awake swarm executes up to \texttt{deadline\_ms}.
+\end{itemize}
+
+Because Knock 2 expends energy before Knock 3 is guaranteed, Knock 2 is governed by a dimensionally consistent ski-rental / dynamic power management rule \cite{karlin1994competitive,irani2003dpm}. Let $p_{i,t}(\tau_{\text{wake},i}) := \mathbb{P}(T_{i,\text{next}} - t \le \tau_{\text{wake},i} \mid \mathcal{F}_t) \in [0,1]$ denote the calibrated probability that a \texttt{TaskOrder} for node $i$ arrives within its wake latency $\tau_{\text{wake},i}$, $C_{\text{late},i} > 0$ the operational/SLA cost (in monetary or normalized loss units) of a late start, $E_{\text{wake},i}$ the transition energy (in Joules), $P_{\text{idle},i} - P_{\text{sleep},i}$ the net idle power draw (in Watts), $\mathbb{E}[W_i \mid \mathcal{F}_t]$ the expected idle wait (in seconds), and $\lambda_E(B_t) > 0$ the explicit \textbf{energy shadow price} (in cost units per Joule, constant on grid power or increasing as battery state-of-charge $B_t$ depletes). Knock 2 wakes node $i$ when expected late-start cost exceeds cost-converted wake-plus-wait energy:
+\begin{equation}
+  p_{i,t}(\tau_{\text{wake},i}) \cdot C_{\text{late},i}
+  \;>\;
+  \lambda_E(B_t)\Bigl(E_{\text{wake},i} + \bigl(P_{\text{idle},i} - P_{\text{sleep},i}\bigr)\,\mathbb{E}[W_i \mid \mathcal{F}_t]\Bigr).
+  \label{eq:wake-rule}
+\end{equation}
+Dividing by $C_{\text{late},i}$ defines the dimensionless \textbf{probability wake threshold} $\theta_{\text{wake},i} \in (0,1]$ directly on $p_{i,t}(\tau_{\text{wake},i})$:
+\begin{equation}
+  \theta_{\text{wake},i} := \min\!\left\{1,\; \frac{\lambda_E(B_t)\bigl(E_{\text{wake},i} + (P_{\text{idle},i} - P_{\text{sleep},i})\,\mathbb{E}[W_i \mid \mathcal{F}_t]\bigr)}{C_{\text{late},i}} \right\}.
+  \label{eq:theta-wake}
+\end{equation}
+To prevent state chattering, return to \texttt{S3} sleep is permitted only after the node has remained awake for at least the physical break-even dwell time $T_{\text{BE},i} = E_{\text{wake},i}/(P_{\text{idle},i} - P_{\text{sleep},i})$ \emph{and} the arrival probability drops below the lower hysteresis threshold $\theta_{\text{sleep},i} := (1 - \delta_{\text{hyst}})\,\theta_{\text{wake},i}$ ($\delta_{\text{hyst}} \in (0,1)$). Each Knock-2 wake that expires without a Knock-3 commit applies multiplicative trust decay to $p_{i,t}$ until recalibrated.
+
+\subsection{Site-Level Sentry Energy Amortization}
+Equation~\eqref{eq:wake-rule} optimizes per-node transitions given an active sentry, but a dedicated sentry drawing continuous power $P_{\text{sentry}}$ can erase sleep savings if poorly amortized. Over horizon $T_{\text{day}} = 86{,}400\,\text{s}$ across $N$ managed compute nodes with sleep duty fractions $\phi_i \in [0,1]$ and daily wake counts $K_i$, predictive sleeping yields net site energy savings if and only if:
+\begin{equation}
+  \sum_{i=1}^N \Bigl[\phi_i\bigl(P_{\text{idle},i} - P_{\text{sleep},i}\bigr) T_{\text{day}} - K_i E_{\text{wake},i}\Bigr]
+  \;>\;
+  P_{\text{sentry}}^{\text{marg}} \, T_{\text{day}},
+  \label{eq:sentry-amort}
+\end{equation}
+where $P_{\text{sentry}}^{\text{marg}}$ is the \emph{marginal} power added by the sentry role. For example, adding a dedicated $4\,\text{W}$ Pi sentry ($345.6\,\text{kJ/day}$) solely to sleep one $12\,\text{W}$ node for $\phi = 20\%$ of the day saves only $2.4\,\text{W}$ gross ($207.4\,\text{kJ/day}$), \emph{losing} $138\,\text{kJ/day}$ net (triggering Kill Criterion \textbf{K2}). Conversely, when the sentry daemon runs co-resident on an already-mandatory site gateway ($P_{\text{sentry}}^{\text{marg}} \approx 0.2\,\text{W}$), or when a $4\,\text{W}$ sentry manages two $25\,\text{W}$ Jetson Orin nodes sleeping at $\phi = 0.70$ ($35\,\text{W}$ gross savings vs.\ $4\,\text{W}$ sentry overhead), Eq.~\eqref{eq:sentry-amort} holds with wide margin.
+
+\subsection{Security, Delivery Completeness vs.\ Timeliness, and Degraded Quorum}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Authenticated, Non-Replayable Wake Intents:} \texttt{WakeIntent.v1} packets carry Ed25519/NKeys signatures, monotonic nonces, short TTLs, and sentry token-bucket rate limits so adversaries cannot force battery-drain DoS wakes. Wake packets carry data pointers only, never actuation commands.
+  \item \textbf{Delivery Completeness $\neq$ Real-Time Correctness:} Persisting \texttt{TaskOrders} in NATS JetStream guarantees \emph{delivery completeness} within stream retention $T_{\text{ret}}$ (orders are not silently dropped while a node wakes), \textbf{not timeliness}. For delay-tolerant analytical jobs (\texttt{deadline\_ms} $\gg \tau_{\text{wake},i}$), late wakes incur latency only. For time-critical operational evaluations where process state evolves faster than $\tau_{\text{wake},i}$, a late wake misses \texttt{deadline\_ms} and triggers \texttt{DEGRADED\_QUORUM} or \texttt{ABSTAIN}---preserving \emph{fail-closed safety} (\texttt{NO\_AUTHORITY}), not timely control.
+  \item \textbf{Target Latency Envelopes (Measurement Plan, Not Claimed Performance):} Stage E2 profiling must measure $t_{\text{total}} = t_{\text{wake}} + \max(t_{\text{SDE}}, t_{\text{XGB}}, t_{\text{KAN}}) + t_{\text{ACI}} + t_{\text{arbiter}}$ separately for warm-idle pools (target budget $50\text{--}250\,\text{ms}$) and \texttt{S3} suspend wakes (target budget $2\text{--}15\,\text{s}$).
+\end{enumerate}
+
+\section{Self-Contained Subsystem Mapping}
+\label{sec:integration}
+
+For readers outside the Resonance Systems codebase, Table~\ref{tab:integration} summarizes the five target architectural boundaries in self-contained terms: (i) an edge sensor gateway (\texttt{hsp-gateway}) that collects and buffers immutable telemetry envelopes without running heavy inference; (ii) a multi-scale surrogate mesh (\texttt{distributed-knowledge-mesh}, DKM) that currently falls back from local tile models to a global surrogate whenever inter-tile scalar spread exceeds a threshold (\texttt{PATCH\_DISAGREEMENT\_MAX}); (iii) an in-process conformance kernel (\texttt{observer-frame-system}, OFS) enforcing lineage and \texttt{NO\_AUTHORITY} (Definition~\ref{def:no-authority}); (iv) a transport-agnostic capability router (\texttt{model-interface-gateway}, MIG); and (v) an inspect-only human/policy control plane (\texttt{TypedWorld}).
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Subsystem Boundary} & \textbf{Self-Contained Baseline Role} & \textbf{Proposed SML \& Edge-Wake Extension (E0)} \\
+\midrule
+Sensor Gateway (\texttt{HSP}) & Thin telemetry collector/buffer publishing immutable envelopes to JetStream. & Unchanged; SML workers run strictly as downstream observer stations, never inside the sensor collector. \\
+Multi-Scale Mesh (\texttt{DKM}) & Node/tile KAN surrogates with scalar spread fallback (\texttt{PATCH\_DISAGREEMENT\_\allowbreak MAX}). & Replace scalar spread guard with normalized cross-family discrepancy $D_{\text{cross}}(t)$ (Eq.~\ref{eq:dcross}) and ACI tube health. \\
+Conformance Kernel (\texttt{OFS}) & Enforces frame lineage, explicit abstention, and \texttt{NO\_AUTHORITY} tags. & Stamp every \texttt{BeliefEnvelope.v1} and \texttt{TaskOrderReceipt.v1} with coverage certificates and \texttt{NO\_AUTHORITY}. \\
+Capability Router (\texttt{MIG}) & Schema-validated HTTP/gRPC/NATS provider invocation runtime. & Expose SDE, XGBoost, MFKAN, and ACI workers as versioned capability descriptors declaring \texttt{semantic\_loss}. \\
+Execution Gate (\texttt{TypedWorld}) & Human/policy authorization boundary isolating models from actuation. & Consume VoI-escalated envelopes; invoke LLMs only for operator explanation and constraint authoring. \\
+\bottomrule
+\end{tabularx}
+\caption{Self-contained mapping of proposed E0 components onto platform boundaries.}
+\label{tab:integration}
+\end{table}
+
+\section{Stage E2 Validation Protocol and Quantitative Kill Criteria}
+\label{sec:validation}
+
+To ensure the proposed middleware earns its coordination complexity, we specify a pre-registered Stage E2 benchmark inside a deterministic industrial pump-train simulator (\texttt{refinery-simulation}), evaluating hidden P-101 bearing degradation and P-102 duty-switchover proposals across noisy temperature/vibration streams and three built-in negative controls (single-sensor drift, stale telemetry, and conflicting inspection artifacts).
+
+\paragraph{Normalized Cost Unit and Baselines.}
+Operational loss is measured in normalized switchover-cost units where $1.0$ unit equals the cost of a planned P-101 $\to$ P-102 transfer, $0.5$ units penalizes chattering reversals within $1\,\text{h}$, and $25.0$ units penalizes unmitigated active-pump trip/failure. Four frozen-model-plus-Bellman pipelines are compared across $N_{\text{ep}} = 256$ paired random seeds:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{B1 (Tabular Quantile):} Multi-horizon XGBoost + independent-step ACI rollout $\to$ Bellman proposer.
+  \item \textbf{B2 (Pure KAN Surrogate):} Standalone MFKAN multi-step forecaster + ACI residuals $\to$ Bellman proposer.
+  \item \textbf{B3 (Standalone Grey-Box SDE):} Single parametric conservation-plus-wear SDE + ACI tube $\to$ Bellman proposer.
+  \item \textbf{B4 (Proposed SML Swarm):} $M=3$ Grey-Box KAN-SDEs + XGBoost regime simplex $\pi_m(X_t,z_t)$ + MFKAN + ACI/$D_{\text{cross}}$ sentinel $\to$ Bellman proposer.
+\end{itemize}
+
+\paragraph{Falsifiable Hypotheses and Hard Kill Gates.}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{H1 (Swarm Dominance Over All Simpler Baselines, Including B3):} Across $N_{\text{ep}} = 256$ paired episodes spanning degradation and regime-shock scenarios, \textbf{B4} achieves strictly lower mean cumulative decision cost and lower $\text{CVaR}_{95}$ tail cost than \textbf{B1}, \textbf{B2}, \emph{and} standalone Grey-Box SDE \textbf{B3}, even if B1 achieves lower 1-step pinball loss.
+  \item \textbf{H2 (Negative-Control Abstention Precision):} Across single-sensor drift, stale telemetry, and conflicting-inspection injections, B4's joint $(D_{\text{cross}}, \text{ACI})$ gate achieves higher $F_1$ abstention precision/recall than single-family ACI wrappers (B1--B3).
+  \item \textbf{H3 (Amortized Edge-Wake Energy Savings):} Across $N_{\text{trace}} = 100$ synthetic 30-day Hawkes \texttt{TaskOrder} traces parameterized from measured Jetson/Pi power profiles, the Knock-2 rule (Eq.~\ref{eq:wake-rule}) yields positive net site energy savings under Eq.~\eqref{eq:sentry-amort} while holding \texttt{deadline\_ms} misses within $\alpha_{\text{target}} + 0.02$.
+  \item \textbf{Kill Criterion K1 (Reject SML Swarm):} \emph{Retire the four-role SML middleware in favor of standalone Grey-Box SDE + ACI (\textbf{B3})} unless B4 achieves \textbf{$\ge 5.0\%$ relative reduction in mean cumulative cost} OR \textbf{$\ge 10.0\%$ relative reduction in $\text{CVaR}_{95}$} over B3 across $N_{\text{ep}} = 256$ paired seeds, verified by a one-sided paired bootstrap test at $\alpha = 0.01$ (Benjamini--Hochberg adjusted), with median single-node CPU epoch overhead $\le 15\,\text{ms}$ over B3.
+  \item \textbf{Kill Criterion K2 (Retire Deep-Sleep Predictive Waking):} \emph{Retire \texttt{S3} predictive waking in favor of always-warm idle worker pools} unless net site-wide energy---explicitly charging marginal sentry energy $P_{\text{sentry}}^{\text{marg}} T$, false Knock-2 wakes, and RTC lease wakes---improves by \textbf{$\ge 20.0\%$} over always-warm idle across $N_{\text{trace}} = 100$ 30-day traces while keeping \texttt{deadline\_ms} miss rates $\le \alpha_{\text{target}} + 0.02$.
+\end{itemize}
+
+\section{Conclusion}
+
+Minimizing 1-step marginal forecast error does not guarantee low sequential decision cost when downstream controllers depend on multi-step path covariance, conservation laws, and non-stationary regime context. Rather than claiming empirical superiority ahead of controlled testing, this RFC specifies a concrete, falsifiable middleware architecture---combining Grey-Box KAN-SDE trajectory generators, discrete-context XGBoost regime weights, MFKAN spatial surrogates, online ACI calibration sentinels, and a fault-tolerant split-sentry edge-wake protocol---together with the exact statistical and energetic kill gates required to reject any component that fails to justify its complexity.
+
+\small
+\begin{thebibliography}{19}
+
+\bibitem{elmachtoub2022spo}
+A.~N.\ Elmachtoub and P.~Grigas,
+``Smart `predict, then optimize',''
+\emph{Management Science}, vol.~68, no.~1, pp.~9--26, 2022.
+
+\bibitem{donti2017task}
+P.~L.\ Donti, B.~Amos, and J.~Z.\ Kolter,
+``Task-based end-to-end model learning in stochastic optimization,''
+in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2017.
+
+\bibitem{mandi2024dfl}
+J.~Mandi, J.~Kotary, S.~Berden, M.~Mulamba, V.~Bucarey, T.~Guns, and F.~Fioretto,
+``Decision-focused learning: Foundations, state of the art, benchmark and future opportunities,''
+\emph{Journal of Artificial Intelligence Research (JAIR)}, vol.~80, pp.~1623--1701, 2024.
+
+\bibitem{gneiting2007proper}
+T.~Gneiting and A.~E.\ Raftery,
+``Strictly proper scoring rules, prediction, and estimation,''
+\emph{Journal of the American Statistical Association}, vol.~102, no.~477, pp.~359--378, 2007.
+
+\bibitem{romano2019cqr}
+Y.~Romano, E.~Patterson, and E.~J.\ Cand\`es,
+``Conformalized quantile regression,''
+in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2019.
+
+\bibitem{gibbs2021aci}
+I.~Gibbs and E.~J.\ Cand\`es,
+``Adaptive conformal inference under distribution shift,''
+in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2021.
+
+\bibitem{barber2023beyond}
+R.~F.\ Barber, E.~J.\ Cand\`es, A.~Ramdas, and R.~J.\ Tibshirani,
+``Conformal prediction beyond exchangeability,''
+\emph{The Annals of Statistics}, vol.~51, no.~2, pp.~816--845, 2023.
+
+\bibitem{xu2021enbpi}
+C.~Xu and Y.~Xie,
+``Conformal prediction interval for dynamic time-series,''
+in \emph{Proc.\ International Conference on Machine Learning (ICML)}, 2021.
+
+\bibitem{stankeviciute2021conformal}
+K.~Stankeviciute, A.~M.\ Alaa, and M.~van~der~Schaar,
+``Conformal time-series forecasting,''
+in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2021.
+
+\bibitem{blom1988imm}
+H.~A.~P.\ Blom and Y.~Bar-Shalom,
+``The interacting multiple model algorithm for systems with Markovian switching coefficients,''
+\emph{IEEE Transactions on Automatic Control}, vol.~33, no.~8, pp.~780--783, 1988.
+
+\bibitem{rackauckas2020ude}
+C.~Rackauckas, Y.~Ma, J.~Martensen, C.~Warner, K.~Zubov, R.~Supekar, D.~Skinner, A.~Ramadhan, and A.~Edelman,
+``Universal differential equations for scientific machine learning,''
+arXiv:2001.04385, 2020.
+
+\bibitem{liu2024kan}
+Z.~Liu, Y.~Wang, S.~Vaidya, F.~Ruehle, J.~Halverson, M.~Solja\v{c}i\'c, T.~Y.\ Hou, and M.~Tegmark,
+``KAN: Kolmogorov--Arnold Networks,''
+arXiv:2404.19756, 2024.
+
+\bibitem{hawkes1971spectra}
+A.~G.\ Hawkes,
+``Spectra of some self-exciting and mutually exciting point processes,''
+\emph{Biometrika}, vol.~58, no.~1, pp.~83--90, 1971.
+
+\bibitem{karlin1994competitive}
+A.~R.\ Karlin, M.~S.\ Manasse, L.~A.\ McGeoch, and S.~Owicki,
+``Competitive randomized algorithms for non-uniform problems,''
+\emph{Algorithmica}, vol.~11, no.~6, pp.~542--571, 1994.
+
+\bibitem{irani2003dpm}
+S.~Irani, S.~Shukla, and R.~Gupta,
+``Online strategies for dynamic power management in systems with multiple power-saving states,''
+\emph{ACM Transactions on Embedded Computing Systems}, vol.~2, no.~3, pp.~325--346, 2003.
+
+\bibitem{zhou2026}
+W.~Zhou,
+``XGBoost + CQR vs.\ Seasonal Ornstein--Uhlenbeck SDE under Bellman optimal control (informal 256-simulation research post and author follow-up clarification comment, Dec.\ 14--15, 2026),''
+Unreviewed LinkedIn Research Note, Dec.\ 2026. [Cited as illustrative anecdote only; no code or DGP published].
+
+\bibitem{nickens2026internal}
+Z.~C.\ Nickens,
+``Edge Intelligence Platform (ID 0001), Multi-Scale KAN Zoom Specification (\texttt{DKM}), and Observer-Frame Conformance Contracts (\texttt{OFS}),''
+Unpublished Resonance Systems Internal Specifications, 2026. [Relevant invariants summarized self-contained in Definition~\ref{def:no-authority} and Section~\ref{sec:integration}].
+
+\end{thebibliography}
+
+\end{document}
