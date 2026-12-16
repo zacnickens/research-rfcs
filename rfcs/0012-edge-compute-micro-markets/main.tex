@@ -297,6 +297,14 @@ Let $\mathrm{LCB}_{99\%}$ be the one-sided bootstrap lower confidence bound, $t_
 
 \textbf{Instrument validity.} If the oracle does not beat the static control by at least $5\%$, or the random-feasible control beats the static control, the testbed lacks discriminating headroom and the verdict is \texttt{K3-INCONCLUSIVE}, not pass or fail. Inconclusive results are recorded, not explained away.
 
+\subsection{Reference Instrument}
+
+A reference harness accompanies this RFC in \texttt{k3/}. It implements the clearing program of Eq.~\eqref{eq:clearing}, the static/random/oracle controls, synthetic Hawkes traces, the \texttt{I1--I9} checks, the four wire artifacts with a dependency-free JSON Schema subset validator, and the decision function of Eq.~\eqref{eq:k3}. It discharges \texttt{H1} by conformance test across 360 parameter points and partially exercises \texttt{H2} with positive and negative fixtures.
+
+The harness also contains a pinned, non-vendoring \texttt{RefineryRunSource} adapter over a refinery pump-demo run directory. It consumes only operational \texttt{Observation.v1} records from \texttt{observations.jsonl}; it never reads \texttt{evaluation/}, fault labels, or simulator ground truth, and the \texttt{refinery\_sim} package is neither imported nor copied. Provenance (source path, revision, contract version, consumed fields, excluded artifacts) is recorded alongside the harness.
+
+A \texttt{K3} verdict is gated on an explicit protocol lock that freezes source, node grid, trace count, horizon, epoch, power cap, and seed. Supplying a lock is a pre-registration act by the researcher; the harness verifies consistency and reports the lock hash, not the lock's scientific legitimacy. Without a matching lock, the verdict is \texttt{EXPLORATORY}.
+
 \subsection{What Is Not Tested Here}
 
 Adversarial settlement, multi-tenant credits, and grid-service revenue belong to Stages B/C and require their own gates (\texttt{K4+}). This RFC pre-registers only the scaling question that justifies further work.

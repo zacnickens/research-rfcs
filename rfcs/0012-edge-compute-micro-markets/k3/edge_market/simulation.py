@@ -18,7 +18,8 @@ from .contracts import Bid, ClearingReceipt, Node, TaskOrder, det_id
 from .invariants import i1_conservation, i3_feasibility, i4_authority, i5_safety_reserved, \
     i8_hysteresis, i9_replay
 from .prices import lambda_energy, theta_wake
-from .traces import HawkesParams, hawkes_events, intensity_at, make_nodes, make_tasks
+from .sources import HawkesSource, TraceSource
+from .traces import make_nodes
 
 POLICIES = ("static", "market", "random", "oracle")
 MAX_LOTS_PER_CAP = 8
@@ -181,7 +182,8 @@ def _cvar95(samples: list[float]) -> float:
     return _mean(ordered[-k:])
 
 
-def run_trace(cfg: SimConfig, policy: str, trace_seed: int) -> TraceResult:
+def run_trace(cfg: SimConfig, policy: str, trace_seed: int,
+              source: TraceSource | None = None) -> TraceResult:
     assert policy in POLICIES
     n = cfg.n_nodes
     node_list = make_nodes(n, trace_seed)
@@ -190,13 +192,12 @@ def run_trace(cfg: SimConfig, policy: str, trace_seed: int) -> TraceResult:
     safety = {nd.node_id for nd in node_list if nd.safety_reserved}
     serviceable = [nd for nd in node_list if not nd.safety_reserved]
 
-    params = HawkesParams(mu=cfg.hawkes_mu * max(1.0, n / 4.0),
-                          alpha=cfg.hawkes_alpha, beta=cfg.hawkes_beta)
-    events = hawkes_events(cfg.horizon_s, params, trace_seed)
-    tasks = make_tasks(events, trace_seed)
     n_epochs = max(1, int(cfg.horizon_s // cfg.epoch_s))
     epoch_times = [k * cfg.epoch_s for k in range(n_epochs)]
-    intensities = intensity_at(events, epoch_times, params)
+    if source is None:
+        source = HawkesSource(mu=cfg.hawkes_mu, alpha=cfg.hawkes_alpha, beta=cfg.hawkes_beta)
+    trace = source.load(n, trace_seed, cfg.horizon_s, epoch_times)
+    events, tasks, intensities = trace.events, trace.tasks, trace.intensities
     mean_late = _mean([t.late_cost for t in tasks], 20.0)
 
     rng = random.Random(trace_seed ^ 0x5EED)
@@ -343,7 +344,8 @@ def run_trace(cfg: SimConfig, policy: str, trace_seed: int) -> TraceResult:
 
 
 def run_grid(cfg: SimConfig, nodes_list: list[int], policies: tuple[str, ...] = POLICIES,
-             traces: int | None = None) -> dict[tuple[int, str], list[TraceResult]]:
+             traces: int | None = None,
+             source: TraceSource | None = None) -> dict[tuple[int, str], list[TraceResult]]:
     traces = traces if traces is not None else cfg.traces
     out: dict[tuple[int, str], list[TraceResult]] = {}
     for n in nodes_list:
@@ -351,7 +353,7 @@ def run_grid(cfg: SimConfig, nodes_list: list[int], policies: tuple[str, ...] = 
             results = []
             for seed in range(cfg.seed, cfg.seed + traces):
                 c = SimConfig(**{**cfg.__dict__, "n_nodes": n, "seed": seed})
-                results.append(run_trace(c, policy, seed))
+                results.append(run_trace(c, policy, seed, source))
             out[(n, policy)] = results
     return out
 

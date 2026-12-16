@@ -1,24 +1,54 @@
 #!/usr/bin/env python3
-"""Exploratory K3 grid runner for RFC-0012.
+"""K3 grid runner for RFC-0012.
 
-This is a harness run, not the pre-registered K3 evaluation: the
-refinery-simulation adapter is not present, so the verdict is always
-EXPLORATORY. Gate inputs are printed for inspection.
+The verdict is EXPLORATORY unless a matching ``--protocol-lock`` is supplied.
+The lock is an explicit pre-registration act: it freezes the source, node grid,
+trace count, horizon, epoch, power cap, and seed before execution.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import statistics
+from pathlib import Path
 
 from edge_market.simulation import (
     POLICIES, SimConfig, bootstrap_lcb, k3_verdict, paired_deltas, run_grid,
 )
+from edge_market.sources import RefineryRunSource
 
 
 def _mean(xs):
     return sum(xs) / len(xs) if xs else 0.0
+
+
+def _lock_matches(lock: dict, args: argparse.Namespace) -> tuple[bool, str]:
+    required = ("source", "nodes", "traces", "horizon_s", "epoch_s",
+                "power_cap_w_per_node", "seed", "adapter_version")
+    missing = [k for k in required if k not in lock]
+    if missing:
+        return False, f"lock missing fields {missing}"
+    expected = {
+        "source": args.source,
+        "nodes": list(args.nodes),
+        "traces": args.traces,
+        "horizon_s": args.horizon,
+        "epoch_s": args.epoch,
+        "power_cap_w_per_node": args.power_cap,
+        "seed": args.seed,
+    }
+    for key, value in expected.items():
+        if lock[key] != value:
+            return False, f"lock {key}={lock[key]!r} does not match run {value!r}"
+    if lock["adapter_version"] != "refinery-run.v1":
+        return False, f"unsupported adapter version {lock['adapter_version']!r}"
+    if args.source != "refinery":
+        return False, "a K3 verdict requires --source refinery"
+    if 256 not in args.nodes or args.traces < 100:
+        return False, "frozen grid requires N=256 and at least 100 traces"
+    return True, "ok"
 
 
 def main() -> int:
@@ -30,18 +60,45 @@ def main() -> int:
     ap.add_argument("--power-cap", type=float, default=6.0,
                     help="site power cap per managed node, watts")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--source", choices=("hawkes", "refinery"), default="hawkes")
+    ap.add_argument("--run-dir", type=str, default=None,
+                    help="refinery pump-demo run directory (contains observations.jsonl)")
+    ap.add_argument("--max-events", type=int, default=None,
+                    help="deterministically subsample refinery events to this count")
+    ap.add_argument("--protocol-lock", type=str, default=None,
+                    help="JSON protocol lock; matching it enables a K3 verdict")
     ap.add_argument("--json", type=str, default=None)
     args = ap.parse_args()
 
+    if args.source == "refinery" and not args.run_dir:
+        ap.error("--run-dir is required with --source refinery")
+    source = (RefineryRunSource(Path(args.run_dir), max_events=args.max_events)
+              if args.source == "refinery" else None)
+
+    preregistered = False
+    lock_sha256 = None
+    if args.protocol_lock:
+        raw = Path(args.protocol_lock).read_bytes()
+        lock_sha256 = hashlib.sha256(raw).hexdigest()
+        ok, why = _lock_matches(json.loads(raw), args)
+        if not ok:
+            ap.error(f"protocol lock rejected: {why}")
+        preregistered = True
+
     print("=" * 78)
-    print("EXPLORATORY HARNESS RUN - NOT THE PRE-REGISTERED K3 TESTBED")
-    print("refinery-simulation adapter absent; verdict is EXPLORATORY by construction.")
+    print("K3 HARNESS RUN - " + ("PROTOCOL-LOCKED" if preregistered else "EXPLORATORY"))
+    print(f"source: {args.source}" + (f" ({args.run_dir})" if args.run_dir else ""))
+    if not preregistered:
+        print("verdict is EXPLORATORY: no matching --protocol-lock "
+              "(pre-registration is an explicit act, not a default).")
+    else:
+        print(f"protocol lock sha256: {lock_sha256}")
     print("=" * 78)
 
     cfg = SimConfig(n_nodes=args.nodes[0], seed=args.seed, horizon_s=args.horizon,
                     epoch_s=args.epoch, power_cap_w_per_node=args.power_cap,
                     traces=args.traces)
-    grid = run_grid(cfg, args.nodes, POLICIES, traces=args.traces)
+    grid = run_grid(cfg, args.nodes, POLICIES, traces=args.traces, source=source)
 
     summary: dict[str, dict] = {}
     print(f"\n{'N':>4} {'policy':>8} {'cost/done':>10} {'miss%':>7} {'energy J':>10} "
@@ -84,7 +141,7 @@ def main() -> int:
         delta64=deltas[ref], lcb64=lcbs[ref], monotone=monotone,
         clearing_ms_p50=clear_ms, violations=violations,
         oracle_gap=oracle_gap, random_beats_static=random_beats,
-        preregistered=False,
+        preregistered=preregistered,
         miss_bound_ok=summary[f"{ref}:market"]["miss_rate"] <=
                       summary[f"{ref}:static"]["miss_rate"] + 0.02,
     )
@@ -106,7 +163,10 @@ def main() -> int:
                     "violations": violations, "clearing_ms_p50": clear_ms,
                 },
                 "verdict": verdict,
-                "evidence_class": "E0 harness; H1-H3 NOT_EVALUATED",
+                "protocol_lock_sha256": lock_sha256,
+                "evidence_class": ("E0 harness; H1-H3 NOT_EVALUATED"
+                                   if verdict == "EXPLORATORY"
+                                   else "E2 bounded internal validation (simulated K3)"),
             }, fh, indent=2, sort_keys=True)
         print(f"Wrote {args.json}")
     return 0

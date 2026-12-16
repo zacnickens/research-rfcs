@@ -1,0 +1,25 @@
+{
+  "adapter": "edge_market.sources.RefineryRunSource",
+  "source_repo": "refinery-simulation",
+  "source_path": "~/Projects/InvariantComputer/refinery-simulation",
+  "source_revision": "68d4fed",
+  "contract": "observation.v1",
+  "contract_schema": "schemas/observation.v1.schema.json",
+  "consumed_artifact": "observations.jsonl",
+  "consumed_fields": [
+    "observation_id",
+    "schema_version",
+    "observed_at",
+    "signal_class",
+    "value",
+    "confidence"
+  ],
+  "excluded": [
+    "evaluation/",
+    "fault_labels.parquet",
+    "faults.csv",
+    "simulator ground truth"
+  ],
+  "vendored": false,
+  "notes": "Artifact-level adapter only; refinery_sim is not imported and no source is copied."
+}

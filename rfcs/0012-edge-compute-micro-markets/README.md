@@ -11,7 +11,7 @@
 - **Repository PDF:** [main.pdf](main.pdf) (11 pages)
 - **LaTeX Source:** [main.tex](main.tex)
 - **Normative Schemas:** [schemas/](schemas/)
-- **K3 Harness:** [k3/](k3/) (`E0/E1` reference instrument; `H1` conformance discharged, `H3 = NOT_EVALUATED`)
+- **K3 Harness:** [k3/](k3/) (`E0/E1` reference instrument; `H1` conformance discharged; refinery-run adapter pinned; `H3 = NOT_EVALUATED`)
 
 > **Numbering note:** RFC-0011 remains reserved for the withheld Distributed Knowledge Mesh rewrite. This document takes RFC-0012.
 
@@ -317,7 +317,11 @@ interface SettlementReceiptV1 {
 
 ## 10. Reference Instrument
 
-[`k3/`](k3/) implements the clearing program, the static/random/oracle controls, Hawkes workload traces, the `I1–I9` invariant checks, the four wire artifacts with a dependency-free JSON Schema validator, and the `K3` decision function. It discharges `H1` by conformance test (360 parameter points) and partially exercises `H2` with positive/negative fixtures. It cannot produce a `K3` verdict: the pre-registered `refinery-simulation` adapter is absent, so the harness reports `EXPLORATORY` by construction. See [k3/README.md](k3/README.md).
+[`k3/`](k3/) implements the clearing program, the static/random/oracle controls, Hawkes workload traces, the `I1–I9` invariant checks, the four wire artifacts with a dependency-free JSON Schema validator, and the `K3` decision function. It discharges `H1` by conformance test (360 parameter points) and partially exercises `H2` with positive/negative fixtures.
+
+A pinned, non-vendoring `RefineryRunSource` adapter consumes only operational `Observation.v1` records from a refinery pump-demo run directory (`observations.jsonl`); provenance is recorded in [`k3/refinery_pin.json`](k3/refinery_pin.json), `refinery_sim` is never imported, and no source is copied.
+
+A `K3` verdict is gated on an explicit `--protocol-lock` that freezes source, node grid, trace count, horizon, epoch, power cap, and seed. Without one, the harness reports `EXPLORATORY`, and no `K3-PASS` or `K3-FAIL` can be claimed. See [k3/README.md](k3/README.md).
 
 ---
 
