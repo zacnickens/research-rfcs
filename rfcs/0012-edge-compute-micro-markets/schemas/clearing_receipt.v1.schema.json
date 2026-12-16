@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:resonance:edge-market:clearing-receipt:v1",
+  "title": "ClearingReceipt.v1",
+  "description": "Auditable record of one planning-epoch clearing: accepted reservations, rejected bids, and dual prices. Confers no execution authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "clearing_id",
+    "epoch_id",
+    "rule",
+    "accepted",
+    "rejected",
+    "prices",
+    "conservation",
+    "validity",
+    "issued_at",
+    "signature",
+    "authority_state"
+  ],
+  "properties": {
+    "schema": { "const": "resonance.edge_market.clearing_receipt.v1" },
+    "clearing_id": { "type": "string", "minLength": 1 },
+    "epoch_id": { "type": "string", "minLength": 1 },
+    "rule": { "enum": ["second_price", "vickrey_clarke_groves", "ascending_clock"] },
+    "accepted": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bid_id",
+          "node_id",
+          "task_order_id",
+          "allocated_energy_j",
+          "clearing_price",
+          "reservation_id"
+        ],
+        "properties": {
+          "bid_id": { "type": "string", "minLength": 1 },
+          "node_id": { "type": "string", "minLength": 1 },
+          "task_order_id": { "type": "string", "minLength": 1 },
+          "allocated_energy_j": { "type": "number", "minimum": 0 },
+          "clearing_price": { "type": "number" },
+          "reservation_id": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "rejected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["bid_id", "reason"],
+        "properties": {
+          "bid_id": { "type": "string", "minLength": 1 },
+          "reason": {
+            "enum": [
+              "price_below_reserve",
+              "infeasible_deadline",
+              "power_budget_exhausted",
+              "thermal_budget_exhausted",
+              "safety_reserved",
+              "invalid_signature",
+              "expired",
+              "bond_missing",
+              "no_matching_demand"
+            ]
+          }
+        }
+      }
+    },
+    "prices": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "energy_shadow_price_per_j",
+        "thermal_shadow_price_per_j",
+        "power_cap_w",
+        "price_ttl_ms"
+      ],
+      "properties": {
+        "energy_shadow_price_per_j": { "type": "number" },
+        "thermal_shadow_price_per_j": { "type": "number" },
+        "power_cap_w": { "type": "number", "minimum": 0 },
+        "price_ttl_ms": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "conservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allocated_energy_j", "budget_energy_j", "residual_j"],
+      "properties": {
+        "allocated_energy_j": { "type": "number", "minimum": 0 },
+        "budget_energy_j": { "type": "number", "minimum": 0 },
+        "residual_j": { "type": "number", "minimum": 0 }
+      }
+    },
+    "validity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["power_cap_ok", "deadline_feasible", "hysteresis_ok"],
+      "properties": {
+        "power_cap_ok": { "type": "boolean" },
+        "deadline_feasible": { "type": "boolean" },
+        "hysteresis_ok": { "type": "boolean" }
+      }
+    },
+    "issued_at": { "type": "string", "format": "date-time" },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "key_id", "sig"],
+      "properties": {
+        "alg": { "const": "Ed25519" },
+        "key_id": { "type": "string", "minLength": 1 },
+        "sig": { "type": "string", "minLength": 1 }
+      }
+    },
+    "authority_state": { "const": "NO_AUTHORITY" }
+  }
+}

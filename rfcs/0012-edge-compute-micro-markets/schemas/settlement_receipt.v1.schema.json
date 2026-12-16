@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:resonance:edge-market:settlement-receipt:v1",
+  "title": "SettlementReceipt.v1",
+  "description": "Reconciliation of cleared reservations against meter evidence and realized outcomes (deadline, coverage). Produces credit deltas and slashing. Confers no execution authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "settlement_id",
+    "epoch_id",
+    "window",
+    "entries",
+    "totals",
+    "audit",
+    "signature",
+    "authority_state"
+  ],
+  "properties": {
+    "schema": { "const": "resonance.edge_market.settlement_receipt.v1" },
+    "settlement_id": { "type": "string", "minLength": 1 },
+    "epoch_id": { "type": "string", "minLength": 1 },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "task_order_id",
+          "clearing_id",
+          "meter_reading_id",
+          "energy_delivered_j",
+          "energy_billed_j",
+          "deadline_met",
+          "coverage_realized",
+          "credit_delta",
+          "slash_credit",
+          "dispute_state"
+        ],
+        "properties": {
+          "node_id": { "type": "string", "minLength": 1 },
+          "task_order_id": { "type": "string", "minLength": 1 },
+          "clearing_id": { "type": "string", "minLength": 1 },
+          "meter_reading_id": { "type": "string", "minLength": 1 },
+          "energy_delivered_j": { "type": "number", "minimum": 0 },
+          "energy_billed_j": { "type": "number", "minimum": 0 },
+          "deadline_met": { "type": "boolean" },
+          "coverage_realized": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "credit_delta": { "type": "number" },
+          "slash_credit": { "type": "number", "minimum": 0 },
+          "dispute_state": { "enum": ["none", "open", "resolved"] }
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["credits_issued", "credits_slashed", "energy_unreconciled_j"],
+      "properties": {
+        "credits_issued": { "type": "number" },
+        "credits_slashed": { "type": "number", "minimum": 0 },
+        "energy_unreconciled_j": { "type": "number", "minimum": 0 }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clearing_receipt_hash", "meter_reading_hashes"],
+      "properties": {
+        "clearing_receipt_hash": { "type": "string", "minLength": 1 },
+        "meter_reading_hashes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "key_id", "sig"],
+      "properties": {
+        "alg": { "const": "Ed25519" },
+        "key_id": { "type": "string", "minLength": 1 },
+        "sig": { "type": "string", "minLength": 1 }
+      }
+    },
+    "authority_state": { "const": "NO_AUTHORITY" }
+  }
+}

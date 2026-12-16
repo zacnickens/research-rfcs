@@ -1,0 +1,54 @@
+"""The K3 decision function and bootstrap lower confidence bound."""
+
+from edge_market.simulation import bootstrap_lcb, k3_verdict
+
+BASE = dict(delta64=0.15, lcb64=0.05, monotone=True, clearing_ms_p50=1.0,
+            violations=0, oracle_gap=0.10, random_beats_static=False,
+            preregistered=True)
+
+
+def test_pass_when_all_gates_clear():
+    assert k3_verdict(**BASE) == "K3-PASS"
+
+
+def test_exploratory_without_preregistered_testbed():
+    assert k3_verdict(**{**BASE, "preregistered": False}) == "EXPLORATORY"
+
+
+def test_invariant_violation_is_fatal():
+    assert k3_verdict(**{**BASE, "violations": 1}) == "K3-FAIL"
+
+
+def test_inconclusive_when_oracle_lacks_gap():
+    assert k3_verdict(**{**BASE, "oracle_gap": 0.01}) == "K3-INCONCLUSIVE"
+
+
+def test_inconclusive_when_random_beats_static():
+    assert k3_verdict(**{**BASE, "random_beats_static": True}) == "K3-INCONCLUSIVE"
+
+
+def test_fail_below_delta_threshold():
+    assert k3_verdict(**{**BASE, "delta64": 0.05}) == "K3-FAIL"
+
+
+def test_fail_when_lcb_not_positive():
+    assert k3_verdict(**{**BASE, "lcb64": 0.0}) == "K3-FAIL"
+
+
+def test_fail_when_non_monotone():
+    assert k3_verdict(**{**BASE, "monotone": False}) == "K3-FAIL"
+
+
+def test_fail_when_clearing_too_slow():
+    assert k3_verdict(**{**BASE, "clearing_ms_p50": 20.0}) == "K3-FAIL"
+
+
+def test_fail_when_miss_bound_exceeded():
+    assert k3_verdict(**{**BASE, "miss_bound_ok": False}) == "K3-FAIL"
+
+
+def test_bootstrap_lcb_properties():
+    constant = bootstrap_lcb([0.1] * 50, resamples=300)
+    assert abs(constant - 0.1) < 1e-9
+    noisy = bootstrap_lcb([0.0, 0.2] * 25, resamples=300)
+    assert noisy < 0.1

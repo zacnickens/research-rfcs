@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:resonance:edge-market:bid:v1",
+  "title": "Bid.v1",
+  "description": "Supply or demand bid for one edge-market planning epoch. Carries no execution authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "bid_id",
+    "epoch_id",
+    "node_id",
+    "kind",
+    "price",
+    "cost_breakdown",
+    "attributes",
+    "issued_at",
+    "expires_at",
+    "nonce",
+    "signature",
+    "authority_state"
+  ],
+  "properties": {
+    "schema": { "const": "resonance.edge_market.bid.v1" },
+    "bid_id": { "type": "string", "minLength": 1 },
+    "epoch_id": { "type": "string", "minLength": 1 },
+    "node_id": { "type": "string", "minLength": 1 },
+    "task_order_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Present for task-specific bids; absent for standing bids."
+    },
+    "kind": { "enum": ["supply", "demand"] },
+    "price": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "value"],
+      "properties": {
+        "unit": { "enum": ["credit_per_j", "credit_per_task"] },
+        "value": { "type": "number" }
+      }
+    },
+    "cost_breakdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wake_energy_j",
+        "idle_wait_energy_j",
+        "thermal_debt_j",
+        "data_transfer_j",
+        "cvar_premium_j"
+      ],
+      "properties": {
+        "wake_energy_j": { "type": "number", "minimum": 0 },
+        "idle_wait_energy_j": { "type": "number", "minimum": 0 },
+        "thermal_debt_j": { "type": "number", "minimum": 0 },
+        "data_transfer_j": { "type": "number", "minimum": 0 },
+        "cvar_premium_j": { "type": "number", "minimum": 0 }
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tau_wake_ms",
+        "compute_ms_p50",
+        "compute_ms_p95",
+        "semantic_loss_bound",
+        "coverage_claim"
+      ],
+      "properties": {
+        "tau_wake_ms": { "type": "number", "minimum": 0 },
+        "compute_ms_p50": { "type": "number", "minimum": 0 },
+        "compute_ms_p95": { "type": "number", "minimum": 0 },
+        "semantic_loss_bound": { "type": "number", "minimum": 0 },
+        "coverage_claim": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "bond_ref": { "type": "string", "minLength": 1 },
+    "issued_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "nonce": { "type": "string", "minLength": 16 },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "key_id", "sig"],
+      "properties": {
+        "alg": { "const": "Ed25519" },
+        "key_id": { "type": "string", "minLength": 1 },
+        "sig": { "type": "string", "minLength": 1 }
+      }
+    },
+    "authority_state": { "const": "NO_AUTHORITY" }
+  }
+}

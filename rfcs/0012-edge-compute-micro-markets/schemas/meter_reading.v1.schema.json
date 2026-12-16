@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:resonance:edge-market:meter-reading:v1",
+  "title": "MeterReading.v1",
+  "description": "Energy measurement over a bounded window, with source and accuracy class. Attestation class governs what settlement granularity the reading may support.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "reading_id",
+    "node_id",
+    "epoch_id",
+    "window",
+    "energy_j",
+    "uncertainty_j",
+    "source",
+    "accuracy_class",
+    "nonce",
+    "signature",
+    "authority_state"
+  ],
+  "properties": {
+    "schema": { "const": "resonance.edge_market.meter_reading.v1" },
+    "reading_id": { "type": "string", "minLength": 1 },
+    "node_id": { "type": "string", "minLength": 1 },
+    "epoch_id": { "type": "string", "minLength": 1 },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" }
+      }
+    },
+    "energy_j": { "type": "number", "minimum": 0 },
+    "uncertainty_j": { "type": "number", "minimum": 0 },
+    "source": { "enum": ["bmc", "ina219", "tpm_attested", "smart_pdu"] },
+    "accuracy_class": { "enum": ["unattested", "attested", "reconciled"] },
+    "nonce": { "type": "string", "minLength": 16 },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "key_id", "sig"],
+      "properties": {
+        "alg": { "const": "Ed25519" },
+        "key_id": { "type": "string", "minLength": 1 },
+        "sig": { "type": "string", "minLength": 1 }
+      }
+    },
+    "authority_state": { "const": "NO_AUTHORITY" }
+  }
+}

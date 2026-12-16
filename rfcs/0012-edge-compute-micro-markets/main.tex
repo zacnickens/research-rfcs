@@ -1,0 +1,478 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\definecolor{calloutbg}{RGB}{246,248,250}
+\definecolor{calloutborder}{RGB}{180,192,204}
+\definecolor{nodegray}{RGB}{244,245,247}
+\definecolor{stroke}{RGB}{70,85,105}
+
+\title{\textbf{Edge Compute Micro-Markets:\\
+Power, Latency, and Calibrated Accuracy as Traded Goods\\
+in Dispersed Neural Strata}\\
+\large An Architectural RFC for Price-System Allocation, Typed Clearing Contracts, and a Pre-Registered Scaling Gate}
+
+\author{
+  Zachary C.\ Nickens\\
+  \small Resonance Systems / Invariant Dynamics\\
+  \small \textbf{Architectural Request for Comment (RFC)} --- \texttt{Evidence Class: E0 (Proposed Formalism)}
+}
+
+\date{December 16, 2026 \quad (\textit{Draft Skeleton v0.1})}
+
+\begin{document}
+
+\maketitle
+\vspace{-1.0em}
+
+\noindent
+\fcolorbox{calloutborder}{calloutbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+    \small
+    \textbf{Executive TL;DR --- Proposal, Not Proof (Stage E0 Scope Declaration)}\\[3pt]
+    \textbf{What is proposed:} (1) A three-timescale allocation architecture in which a slow planning market clears reservations and standing energy prices, a millisecond execution path applies those prices locally, and a settlement layer audits delivered energy and realized calibration; (2) four typed wire contracts---\texttt{Bid.v1}, \texttt{ClearingReceipt.v1}, \texttt{MeterReading.v1}, \texttt{SettlementReceipt.v1}---every one stamped \texttt{authority\_state = NO\_AUTHORITY}; and (3) a pre-registered \texttt{K3} scaling gate that retires the market mechanism unless cost per completed \texttt{TaskOrder} improves monotonically with node count at fixed deadline-miss bounds.\\[2pt]
+    \textbf{What is NOT claimed:} No money, token, or blockchain is specified. No production deployment, empirical result, latency benchmark, or validated energy saving is reported. The market allocates \emph{where and when} computation occurs; it never allocates authority to actuate. \texttt{H1--H3 = NOT\_EVALUATED}.\\[2pt]
+    \textbf{What would kill this design (Stage E2):} \texttt{K3} (Section~\ref{sec:k3}) retires the auction unless, at $N = 64$ managed nodes, it reduces normalized cost per completed \texttt{TaskOrder} by $\ge 10\%$ relative to static $\theta_{\text{wake}}$ thresholds at equal deadline-miss bounds ($\alpha_{\text{target}} + 0.02$), with median clearing overhead $\le 15\,\text{ms}$ per planning epoch and zero invariant violations. Non-monotone scaling across $N \in \{1, 4, 16, 64, 256\}$ is also fatal.\\[2pt]
+    \textbf{Critique requested:} Mechanism design under endogenous Hawkes arrivals; meter attestation and settlement trust; thermal-debt accounting; safety ring-fencing; multi-attribute procurement over \texttt{semantic\_loss} and coverage claims.
+  }%
+}
+\vspace{0.45em}
+
+\begin{abstract}
+RFC-0001 prices edge wake decisions with a single energy shadow price $\lambda_E(B_t)$ and asks whether an always-on sentry can amortize itself against worker sleep savings. That formulation is a one-agent economy: a planner knows the price. When many heterogeneous nodes, several owners, and a shared power or thermal envelope exist, $\lambda_E$ must be \emph{discovered} rather than declared, and the natural mechanism is a market. This RFC specifies a market over the intermediate goods of the Neural Stratum and Stochastic Mediation Layer (SML) production DAG: a conformal tube for an epoch, a regime simplex, a quantile surface, calibration health, wake latency, thermal headroom, and data locality. It separates a \emph{price system} (a Lagrangian optimizer inside one operator, safe to build now) from a \emph{market economy} (distinct property owners, defection, settlement, and enforcement, which is a separate socio-technical layer). It defines a three-timescale architecture, a clearing program whose single-node special case reduces exactly to RFC-0001's Knock-2 wake rule, a set of governance invariants anchored on \texttt{NO\_AUTHORITY}, and a pre-registered \texttt{K3} simulation gate. The market is treated as a scaling hypothesis, not a scaling guarantee: dispersion improves matching and statistical multiplexing, but adds clearing latency, metering trust, and power coupling, and the net sign is an empirical question with an explicit kill criterion.
+\end{abstract}
+
+\section{Introduction and Problem Framing}
+
+\subsection{Relation to RFC-0001 and RFC-0004}
+
+RFC-0001 \cite{nickens2026sml_rfc0001} already contains the seed of this document. Its Knock-2 wake rule compares expected late-start cost against cost-converted wake-plus-wait energy using an energy shadow price $\lambda_E(B_t)$; its sentry-amortization inequality is a one-agent micro-economy; and its \texttt{TaskOrder} / \texttt{WakeIntent.v1} / JetStream machinery is a dispatch substrate with authenticated participants. RFC-0004 \cite{nickens2026neural_strata_rfc0004} models a \emph{Neural Stratum} as a sparse population of local control fibers coupled through typed, decaying, provenance-visible field channels, with transient zero-authority \emph{Flights}. Together they define a stratified production system with typed intermediate outputs and a power-constrained execution substrate.
+
+This RFC asks the next question: \textbf{if the strata are dispersed across many edge nodes, what allocates energy and compute among them?} The answer proposed here is a price system over the DAG's intermediate goods, with an optional settlement layer when ownership is distinct.
+
+\subsection{The Cut: Price System vs.\ Market Economy}
+
+Two things are routinely conflated:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Price system as distributed optimizer.} Inside a single operator, prices are Lagrange multipliers. Bidding is a decomposition technique for an assignment problem with a shared power budget. Nobody can defect, so no property rights, money, or settlement are required.
+  \item \textbf{Market economy as an institution.} Once resources are owned by distinct parties who can withhold them, the system needs metering, settlement, dispute resolution, bonds, slashing, and identity. Most of the engineering difficulty moves from control theory into trust and law.
+\end{enumerate}
+This RFC specifies the first, prepares the second, and refuses to pretend they are the same mechanism. Every claim below is scoped accordingly.
+
+\subsection{Thesis: Trade Intermediate Goods, Not Just Joules}
+
+The Neural Stratum is a production chain. $L_0$ emits correlated paths and regime context, $L_1$ emits multi-horizon quantiles, the ACI sentinel emits calibration health and cross-family disagreement, and the arbiter consumes value-of-information. The economically meaningful unit is therefore not a watt-hour in isolation but a \textbf{typed deliverable}: \emph{a conformal tube for the next epoch, at this accuracy, by this deadline, from this node}. The Model Interface Gateway (MIG) already declares \texttt{semantic\_loss} in capability descriptors; that becomes the quality attribute of a bid. The arbiter already decides whether expensive upper-tier computation is worth buying (VoI escalation); the market makes that decision explicit and auditable.
+
+\subsection{Non-Goals}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item No cryptocurrency, token, or on-chain settlement in any stage of this RFC.
+  \item No transfer of actuation authority. \texttt{NO\_AUTHORITY} is preserved end to end.
+  \item No claim that dispersion creates increasing returns. That is \texttt{H3}, tested by \texttt{K3}.
+  \item No real-money market. Stage B uses internal credits; Stage C is out of scope.
+  \item No modification to the safety-critical sentinel path, which is ring-fenced outside the auction (Invariant \texttt{I5}).
+\end{itemize}
+
+\section{Terminology and Scope}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Term} & \textbf{Definition} \\
+\midrule
+Epoch & The atomic planning interval of the market. Must satisfy $\text{epoch} \ge T_{\text{BE}}$ (Invariant \texttt{I8}), where $T_{\text{BE}}$ is the physical break-even dwell time from RFC-0001. \\
+Node & A compute participant with a power state (\texttt{S3}/\texttt{IDLE}/\texttt{COMMIT}), a meter, and a capability descriptor. \\
+\texttt{TaskOrder} & A signed unit of work with \texttt{deadline\_ms}, input pointers, and an accuracy/coverage requirement (RFC-0001). \\
+Flight & A transient, zero-authority unit of control computation in a Neural Stratum (RFC-0004). \\
+Ask ($a_i$) & A node's supply bid: the marginal cost of serving a task, itemized into wake energy, idle-wait energy, thermal debt, data transfer, and a CVaR premium. \\
+Bid ($b_j$) & A buyer's valuation of a task: late cost times deadline-feasibility probability, or a VoI-derived bound. \\
+Clearing price ($p^*$) & The dual variable of the binding site power (or thermal) constraint for an epoch. \\
+Reservation & A cleared right to wake and compute within an epoch. Distinct from a \texttt{TaskOrder}, which is the work itself. \\
+Meter attestation & Evidence that a \texttt{MeterReading.v1} came from a trusted measurement path rather than a self-reported number. \\
+Conformal settlement & Paying against realized coverage rather than claimed coverage, using the ACI sentinel as an ex-post scoring oracle. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Market Architecture}
+
+\subsection{Three Timescales}
+
+A \texttt{deadline\_ms} of $50$--$250\,\text{ms}$ cannot afford a double auction with bid collection. The architecture therefore mirrors real power markets \cite{schweppe1988spot}: slow markets set prices, fast local controllers act on them.
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+\textbf{Layer} & \textbf{Cadence} & \textbf{Clears} & \textbf{Authority} \\
+\midrule
+Planning market & seconds--minutes & Reservations, standing $\lambda_E$, per-node $\theta_{\text{wake}}$, thermal budget & Sentry / Homestation broker; audited; credit-capped \\
+Execution & milliseconds & Wake and compute against a cleared reservation & Local node; \texttt{deadline\_ms}-gated \\
+Settlement & minutes--hours & Delivered energy, deadline met/missed, realized coverage, slashing & Signed receipts on JetStream; no actuation \\
+\bottomrule
+\end{tabularx}
+\caption{Three-timescale separation. The planning market never sits in the critical control path; a node that loses contact with the broker falls back to its locally cached $\theta_{\text{wake}}$ and RTC lease behavior from RFC-0001.}
+\label{tab:timescales}
+\end{table}
+
+\subsection{Traded Goods and Bid Attributes}
+
+Each bid is multi-attribute. Minimally:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Energy} (J): wake transition, idle wait, sustained compute.
+  \item \textbf{Thermal headroom} (J over a window): sustained inference raises temperature and consumes device life; thermal debt must appear in the ask.
+  \item \textbf{Wake latency} ($\tau_{\text{wake},i}$, ms) and compute latency ($c_i$, p50/p95).
+  \item \textbf{Calibrated accuracy}: claimed \texttt{semantic\_loss} bound and claimed coverage, both scored ex post.
+  \item \textbf{Data locality}: transfer bytes and staleness; data gravity frequently dominates the energy term.
+  \item \textbf{Deadline flexibility}: whether the node can commit to the \texttt{TaskOrder} deadline with a declared margin.
+\end{itemize}
+
+\subsection{The Clearing Program}
+\label{sec:clearing}
+
+For epoch $t$, nodes $i \in \mathcal{N}$ and tasks $j \in \mathcal{M}$, with allocation variables $x_{ij} \in \{0,1\}$, node energy $E_i$, node thermal load $H_i$, site power cap $\bar{P}$, thermal cap $\bar{H}$, and epoch length $\Delta t$:
+\begin{equation}
+\begin{aligned}
+  \text{maximize} \quad & \sum_{i \in \mathcal{N}} \sum_{j \in \mathcal{M}} x_{ij}\,(b_j - a_i) \\
+  \text{subject to} \quad
+   & \sum_{j} x_{ij} \le 1, && \forall i \quad \text{(node serves at most one task)} \\
+   & \sum_{i} x_{ij} \le 1, && \forall j \quad \text{(task served at most once)} \\
+   & \sum_{i}\sum_{j} x_{ij} E_i \le \bar{P}\,\Delta t, && \text{(site power budget)} \\
+   & \sum_{i}\sum_{j} x_{ij} H_i \le \bar{H}\,\Delta t, && \text{(thermal budget over window)} \\
+   & \tau_{\text{wake},i} + c_i \le \text{deadline}_j, && \text{for } x_{ij} = 1 \quad \text{(temporal feasibility)} \\
+   & x_{ij} = 0, && \text{for safety-reserved } i \quad \text{(Invariant \texttt{I5})} \\
+   & x_{ij} \in \{0,1\}. &&
+\end{aligned}
+\label{eq:clearing}
+\end{equation}
+
+Let $p^* \ge 0$ be the dual of the power constraint and $h^* \ge 0$ the dual of the thermal constraint. In the single-node, single-task, non-binding case ($p^* = h^* = 0$), the program accepts iff $b_j \ge a_i$. With
+\begin{equation}
+  a_i = \lambda_E(B_t)\,E_{\text{wake},i} + (P_{\text{idle},i} - P_{\text{sleep},i})\,\mathbb{E}[W_i], \qquad
+  b_j = p_{i,t}(\tau_{\text{wake},i})\,C_{\text{late},j},
+\label{eq:ask-bid}
+\end{equation}
+acceptance is exactly RFC-0001's Knock-2 rule:
+\begin{equation}
+  p_{i,t}(\tau_{\text{wake},i})\,C_{\text{late},i} \;>\; \lambda_E(B_t)\bigl(E_{\text{wake},i} + (P_{\text{idle},i} - P_{\text{sleep},i})\,\mathbb{E}[W_i]\bigr).
+\label{eq:knock2}
+\end{equation}
+A market that does not reduce to the paper's own wake rule is a different system, not an extension. This reduction is the consistency requirement for \texttt{H1} (Section~\ref{sec:hypotheses}).
+
+\begin{definition}[\texttt{NO\_AUTHORITY} Market Boundary]
+\label{def:no-authority}
+Every wire artifact in Appendix~A carries an immutable tag: \texttt{authority\_state = NO\_AUTHORITY}. A clearing outcome denotes \emph{epistemic and resource eligibility only}---permission to wake and compute under a declared price and deadline---and \textbf{never confers execution permission}. Actuation or external mutation remains behind an independent policy/human authorization boundary (\texttt{TypedWorld}) with post-action readback verification.
+\end{definition}
+
+\subsection{Price Formation}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item $\lambda_E$ is the dual of the power budget, not an exogenous constant. When the breaker or thermal envelope binds, $p^*$ rises and only high-VoI tasks clear.
+  \item Battery state of charge makes the price state-dependent: high SoC or on-site renewable surplus lowers $\lambda_E$ and permits speculative pre-warming; scarcity raises it.
+  \item Negative prices are permitted during curtailment: nodes may be paid in credits to pre-compute or pre-stage model artifacts.
+  \item Prices carry a TTL and a confidence interval. A stale price is worse than a conservative fixed threshold, and must degrade to one.
+\end{itemize}
+
+\subsection{Settlement, Reputation, and Conformal Settlement}
+
+\texttt{SettlementReceipt.v1} reconciles cleared reservations against \texttt{MeterReading.v1} evidence and realized outcomes. Two design choices matter:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Coverage is scored, not trusted.} The ACI sentinel already measures realized miscoverage \cite{gibbs2021aci,barber2023beyond}. A bid that claims $1-\alpha$ coverage and delivers less is slashed against its bond. Reputation becomes empirical rather than social: \texttt{coverage\_realized} is part of the receipt.
+  \item \textbf{Bonds, not identity, carry risk.} A node that underbids and then misses its deadline forfeits a bond. Multiplicative trust decay (RFC-0001) handles the residual reputation state.
+\end{enumerate}
+No monetary unit is required for either mechanism. Credits are sufficient for Stage B.
+
+\section{Invariants and Authority Boundary}
+
+Every implementation must preserve the following. Invariant violation is an automatic \texttt{K3} failure regardless of performance.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{5.3cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Invariant} & \textbf{Enforcement} \\
+\midrule
+\texttt{I1} & Conservation: allocated energy across reservations never exceeds the site power budget; settled energy never exceeds metered energy plus declared uncertainty. & Clearing conservation block; settlement reconciliation. \\
+\texttt{I2} & No double-spend: a reservation and its settlement cannot both spend the same joule; allocation is idempotent under replay. & Unique reservation IDs; receipt hashing. \\
+\texttt{I3} & Feasibility monotonicity: no bid can cause a node to accept a task whose $\tau_{\text{wake}} + c_i$ exceeds the deadline, nor to exceed its thermal envelope. & Hard constraints in Eq.~\eqref{eq:clearing}. \\
+\texttt{I4} & \texttt{NO\_AUTHORITY} on every artifact. & Schema \texttt{const}; conformance check. \\
+\texttt{I5} & Safety ring-fencing: sentinel work for active alarms, dead-man lease verification, and \texttt{NO\_AUTHORITY} stamping is reserved outside the auction and is not price-elastic. & Static reservation set; $x_{ij}=0$ for reserved nodes. \\
+\texttt{I6} & Meter attestation: unattested meters support only coarse settlement with explicit uncertainty; fine-grained settlement requires an attested path. & \texttt{accuracy\_class} gating in settlement. \\
+\texttt{I7} & Bounded broker credit: the sentry/broker has a hard spending cap and per-issuer credit limits. & Credit accounting in clearing. \\
+\texttt{I8} & Hysteresis floor: $\text{epoch} \ge T_{\text{BE}}$; the market may not undo sleep hysteresis. & Epoch configuration check. \\
+\texttt{I9} & Replay resistance: bids and receipts carry monotonic nonces and short TTLs; expired bids do not clear. & Nonce registry; TTL enforcement. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Failure Modes and Threat Model}
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.1cm}@{}}
+\toprule
+\textbf{Failure} & \textbf{Mechanism} & \textbf{Containment} & \textbf{Test} \\
+\midrule
+Metering theft & Self-reported energy; BMC counters $\pm 10$--$20\%$ & \texttt{I6} attestation classes; coarse settlement without attestation & Inject under-reading meter; check settlement delta \\
+Chattering & Clearing epoch shorter than $T_{\text{BE}}$; oscillation across $\theta_{\text{sleep}}$ & \texttt{I8}; clearing on the hysteresis band & Trace wake-count vs.\ static baseline \\
+Endogenous herding & Hawkes burst raises all arrival probabilities; all nodes wake; price spikes; tail missed & Reservation caps; ACI under feedback; correlated-arrival stress & Synthetic burst traces with price feedback \\
+Underbid-then-default & Cheap-talk bids & Bonds, slashing, trust decay & Red-team epoch with a defaulting node \\
+Price manipulation / sybil & Fake supply or demand to move $p^*$ & Per-issuer credit limits; identity cost; audit receipts & Adversarial bidder in simulation \\
+Battery-drain DoS & Forced high-price wakes & \texttt{I7}; Ed25519 + token bucket + issuer credit & Authenticated drain attempt \\
+Safety erosion & Price pressure starves sentinel work & \texttt{I5} hard reservation & Force price to $\infty$; verify sentinel completes \\
+Market removes hysteresis & Optimizer sleeps/wakes at the boundary & \texttt{I8}; price smoothing & Compare wake energy to static policy \\
+\bottomrule
+\end{tabularx}
+\caption{Failure modes. The two most likely to survive naive review are endogenous herding and metering theft; both are structural, not implementation bugs.}
+\label{tab:failure}
+\end{table}
+
+\section{Scaling Hypothesis and Pre-Registered \texttt{K3} Gate}
+\label{sec:k3}
+
+\subsection{Hypotheses}
+\label{sec:hypotheses}
+
+\textbf{\texttt{H1} (Wake-Rule Reduction; E1 conformance).} With one node, one task, and identical price inputs, the clearing program returns the same wake/no-wake decision as Eq.~\eqref{eq:knock2} within $10^{-9}$ relative tolerance on $p^* C_{\text{late}}$. This is a cheap unit-level conformance test and a precondition for any higher claim.
+
+\textbf{\texttt{H2} (Invariant Preservation).} Under adversarial bid injection (underbidding, sybil supply, stale prices, forged meters, replay), invariants \texttt{I1--I9} hold across all traces. A single violation is fatal regardless of performance.
+
+\textbf{\texttt{H3} (Market Scaling Dominance).} For a fixed deadline-miss bound, an auction-cleared allocation of edge compute achieves lower normalized cost per completed \texttt{TaskOrder} than static $\theta_{\text{wake}}$ thresholds, and the improvement is monotone in the number of managed nodes over $N \in \{1,4,16,64,256\}$.
+
+\texttt{H3} is plausible because aggregate demand variance grows roughly as $\sqrt{N}$ against capacity growing as $N$ (statistical multiplexing), and because heterogeneous latency/accuracy profiles improve assignment quality. It is not guaranteed: clearing cost is $O(NM)$ per epoch, and shared breaker and thermal coupling create diseconomies.
+
+\subsection{Pre-Registration}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Testbed:} the deterministic \texttt{refinery-simulation} pump-train from RFC-0001, extended with synthetic 30-day Hawkes \texttt{TaskOrder} traces \cite{hawkes1971spectra} parameterized from measured Jetson Orin / Raspberry Pi power profiles.
+  \item \textbf{Factors:} $N \in \{1,4,16,64,256\}$; allocator $\in \{$static $\theta$ (control), auction, random-feasible (negative control), oracle (upper bound)$\}$; $N_{\text{trace}} = 100$ traces per cell; paired seeds.
+  \item \textbf{Primary endpoint:} normalized cost per completed \texttt{TaskOrder} (RFC-0001 switchover-cost units), with deadline-miss rate held $\le \alpha_{\text{target}} + 0.02$.
+  \item \textbf{Secondary endpoints:} net site energy (J), $\mathrm{CVaR}_{95}$ of deadline miss, clearing latency p50/p95, price volatility, battery SoC range, wake-count.
+  \item \textbf{Statistics:} one-sided paired bootstrap at $\alpha = 0.01$, Benjamini--Hochberg across secondary endpoints.
+  \item \textbf{Negative controls:} random feasible allocation must not beat static $\theta$; oracle must beat both. A market that fails the oracle-gap test is measuring its own overhead, not allocation quality.
+\end{itemize}
+
+Define the relative improvement at node count $N$:
+\begin{equation}
+  \Delta(N) := 1 - \frac{\bar{C}_{\text{market}}(N)}{\bar{C}_{\text{static}}(N)},
+\label{eq:delta}
+\end{equation}
+where $\bar{C}$ is mean normalized cost per completed \texttt{TaskOrder} at matched deadline-miss bounds.
+
+\subsection{Decision Function}
+
+Let $\mathrm{LCB}_{99\%}$ be the one-sided bootstrap lower confidence bound, $t_{\text{clear},50}$ the median clearing time per epoch, and $V_I$ the total count of \texttt{I1--I9} violations. The pre-registered verdict is:
+\begin{equation}
+\begin{aligned}
+  \texttt{K3-PASS} \;\equiv\;
+  & \bigl[\hat{\Delta}(64) \ge 0.10\bigr]
+  \;\wedge\; \bigl[\mathrm{LCB}_{99\%}(\Delta(64)) > 0\bigr] \\
+  & \wedge\; \bigl[\Delta(N) \text{ non-decreasing on } N \in \{16,64,256\}\bigr]
+  \;\wedge\; \bigl[t_{\text{clear},50} \le 15\,\text{ms}\bigr]
+  \;\wedge\; \bigl[V_I = 0\bigr].
+\end{aligned}
+\label{eq:k3}
+\end{equation}
+
+\texttt{K3} is deliberately triply capped: performance, overhead, and structural safety. A market that wins on energy while violating \texttt{I5} is rejected, not promoted.
+
+\textbf{Instrument validity.} If the oracle does not beat the static control by at least $5\%$, or the random-feasible control beats the static control, the testbed lacks discriminating headroom and the verdict is \texttt{K3-INCONCLUSIVE}, not pass or fail. Inconclusive results are recorded, not explained away.
+
+\subsection{What Is Not Tested Here}
+
+Adversarial settlement, multi-tenant credits, and grid-service revenue belong to Stages B/C and require their own gates (\texttt{K4+}). This RFC pre-registers only the scaling question that justifies further work.
+
+\section{Staged Path}
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Stage A --- Price system} (single operator, one site, no money). Auction vs.\ static thresholds in simulation. No credentials beyond existing sentry auth. Promotion requires \texttt{K3} pass. Deliverables: clearing receipts, \texttt{K3} report, reproducible seeds.
+  \item \textbf{Stage B --- Multi-tenant site with credits.} Bonds, slashing, meter attestation classes, per-issuer credit limits, red-team drain exercises. Promotion requires adversarial review and a separate kill gate for settlement loss.
+  \item \textbf{Stage C --- Federated settlement and grid services.} Cross-owner settlement, legal/regulatory scope, demand-flexibility revenue. Explicitly a separate RFC: the technical market is not the hard part once property is involved.
+\end{enumerate}
+
+\section{Open Questions}
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Mechanism design under endogenous arrivals.} Hawkes arrivals are self-exciting and the market's own wake decisions change contention. Does the ACI exchangeability argument survive clearing feedback, and what is the correct sentinel score under it?
+  \item \textbf{Meter attestation.} What is the cheapest trusted path for joules at an edge node, and what settlement granularity is defensible without it?
+  \item \textbf{Thermal debt.} Is $h^* H_i$ adequately modeled as a second budget, or does device-life consumption require a state variable with its own dynamics?
+  \item \textbf{Safety ring-fencing.} Is a static reservation set sufficient, or must the reserved capacity itself adapt to alarm state?
+  \item \textbf{Multi-attribute procurement.} Scoring claimed \texttt{semantic\_loss} and coverage ex post is straightforward; making truthful revelation dominant ex ante is not.
+  \item \textbf{Market power.} At small $N$, one node may be pivotal. Does that require caps, or does the sentry's ownership of the budget make the question moot in Stage A?
+\end{enumerate}
+
+\appendix
+
+\section{Typed Wire Contracts}
+
+Normative JSON Schemas accompany this RFC in \texttt{schemas/}. Summary shapes:
+
+\begin{verbatim}
+type AuthorityState = "NO_AUTHORITY";
+
+interface BidV1 {
+  schema: "resonance.edge_market.bid.v1";
+  bid_id: string; epoch_id: string; node_id: string;
+  task_order_id?: string;              // absent for standing bids
+  kind: "supply" | "demand";
+  price: { unit: "credit_per_j" | "credit_per_task"; value: number };
+  cost_breakdown: {
+    wake_energy_j: number; idle_wait_energy_j: number;
+    thermal_debt_j: number; data_transfer_j: number; cvar_premium_j: number;
+  };
+  attributes: {
+    tau_wake_ms: number; compute_ms_p50: number; compute_ms_p95: number;
+    semantic_loss_bound: number; coverage_claim: number;
+  };
+  bond_ref?: string;
+  issued_at: string; expires_at: string; nonce: string;
+  signature: { alg: "Ed25519"; key_id: string; sig: string };
+  authority_state: AuthorityState;
+}
+\end{verbatim}
+
+\begin{verbatim}
+interface ClearingReceiptV1 {
+  schema: "resonance.edge_market.clearing_receipt.v1";
+  clearing_id: string; epoch_id: string;
+  rule: "second_price" | "vickrey_clarke_groves" | "ascending_clock";
+  accepted: Array<{
+    bid_id: string; node_id: string; task_order_id: string;
+    allocated_energy_j: number; clearing_price: number; reservation_id: string;
+  }>;
+  rejected: Array<{ bid_id: string; reason: string }>;
+  prices: {
+    energy_shadow_price_per_j: number; thermal_shadow_price_per_j: number;
+    power_cap_w: number; price_ttl_ms: number;
+  };
+  conservation: {
+    allocated_energy_j: number; budget_energy_j: number; residual_j: number
+  };
+  validity: {
+    power_cap_ok: boolean; deadline_feasible: boolean; hysteresis_ok: boolean
+  };
+  issued_at: string;
+  signature: { alg: "Ed25519"; key_id: string; sig: string };
+  authority_state: AuthorityState;
+}
+\end{verbatim}
+
+\begin{verbatim}
+interface MeterReadingV1 {
+  schema: "resonance.edge_market.meter_reading.v1";
+  reading_id: string; node_id: string; epoch_id: string;
+  window: { start: string; end: string };
+  energy_j: number; uncertainty_j: number;
+  source: "bmc" | "ina219" | "tpm_attested" | "smart_pdu";
+  accuracy_class: "unattested" | "attested" | "reconciled";
+  nonce: string;
+  signature: { alg: "Ed25519"; key_id: string; sig: string };
+  authority_state: AuthorityState;
+}
+\end{verbatim}
+
+\begin{verbatim}
+interface SettlementReceiptV1 {
+  schema: "resonance.edge_market.settlement_receipt.v1";
+  settlement_id: string; epoch_id: string;
+  window: { start: string; end: string };
+  entries: Array<{
+    node_id: string; task_order_id: string; clearing_id: string;
+    meter_reading_id: string;
+    energy_delivered_j: number; energy_billed_j: number;
+    deadline_met: boolean; coverage_realized: number | null;
+    credit_delta: number; slash_credit: number;
+    dispute_state: "none" | "open" | "resolved";
+  }>;
+  totals: {
+    credits_issued: number; credits_slashed: number; energy_unreconciled_j: number
+  };
+  audit: { clearing_receipt_hash: string; meter_reading_hashes: string[] };
+  signature: { alg: "Ed25519"; key_id: string; sig: string };
+  authority_state: AuthorityState;
+}
+\end{verbatim}
+
+\section*{Numbering Note}
+\addcontentsline{toc}{section}{Numbering Note}
+RFC-0011 remains reserved for the withheld Distributed Knowledge Mesh rewrite. This document takes RFC-0012.
+
+\begin{thebibliography}{11}
+
+\bibitem{nickens2026sml_rfc0001}
+Z.~C.\ Nickens,
+``Inter-level stochastic mediation and predictive edge-wake swarms: An architectural RFC for decision-conditioned hierarchical modeling,''
+Resonance Systems / Invariant Dynamics, RFC-0001, Draft v2, Evidence Class E0, Dec.\ 2026.
+
+\bibitem{nickens2026neural_strata_rfc0004}
+Z.~C.\ Nickens,
+``Neural strata as observer-bounded control media: Typed provenance, exact transition semantics, and a falsifiable architecture for InvariantComputer and OFS,''
+Resonance Systems / Invariant Dynamics, RFC-0004, Draft v0.2, Evidence Class E0/E1, 2026.
+
+\bibitem{schweppe1988spot}
+F.~C.\ Schweppe, M.~C.\ Caramanis, R.~D.\ Tabors, and R.~E.\ Bohn,
+\emph{Spot Pricing of Electricity},
+Kluwer Academic Publishers, 1988.
+
+\bibitem{vickrey1961counterspeculation}
+W.~Vickrey,
+``Counterspeculation, auctions, and competitive sealed tenders,''
+\emph{The Journal of Finance}, vol.~16, no.~1, pp.~8--37, 1961.
+
+\bibitem{myerson1981optimal}
+R.~B.\ Myerson,
+``Optimal auction design,''
+\emph{Mathematics of Operations Research}, vol.~6, no.~1, pp.~58--73, 1981.
+
+\bibitem{nisan2007algorithmic}
+N.~Nisan, T.~Roughgarden, {\'E}.~Tardos, and V.~V.~Vazirani (eds.),
+\emph{Algorithmic Game Theory},
+Cambridge University Press, 2007.
+
+\bibitem{gibbs2021aci}
+I.~Gibbs and E.~J.\ Cand\`es,
+``Adaptive conformal inference under distribution shift,''
+in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2021.
+
+\bibitem{barber2023beyond}
+R.~F.\ Barber, E.~J.\ Cand\`es, A.~Ramdas, and R.~J.\ Tibshirani,
+``Conformal prediction beyond exchangeability,''
+\emph{The Annals of Statistics}, vol.~51, no.~2, pp.~816--845, 2023.
+
+\bibitem{hawkes1971spectra}
+A.~G.\ Hawkes,
+``Spectra of some self-exciting and mutually exciting point processes,''
+\emph{Biometrika}, vol.~58, no.~1, pp.~83--90, 1971.
+
+\bibitem{karlin1994competitive}
+A.~R.\ Karlin, M.~S.\ Manasse, L.~A.\ McGeoch, and S.~Owicki,
+``Competitive randomized algorithms for non-uniform problems,''
+\emph{Algorithmica}, vol.~11, no.~6, pp.~542--571, 1994.
+
+\bibitem{irani2003dpm}
+S.~Irani, S.~Shukla, and R.~Gupta,
+``Online strategies for dynamic power management in systems with multiple power-saving states,''
+\emph{ACM Transactions on Embedded Computing Systems}, vol.~2, no.~3, pp.~325--346, 2003.
+
+\end{thebibliography}
+
+\end{document}
