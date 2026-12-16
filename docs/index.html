@@ -4,113 +4,775 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Research RFCs &amp; Architectural Specifications — Zachary C. Nickens</title>
+  <meta name="description" content="Read-only public corpus of falsifiable architectural RFCs, formalisms, conformance audits, and bounded empirical manuscripts by Zachary C. Nickens (Resonance Systems / Invariant Dynamics).">
   <style>
-    :root { color-scheme: light; }
-    body {
+    :root {
+      color-scheme: light;
+      --bg: #f6f8fa;
+      --panel: #ffffff;
+      --ink: #17212b;
+      --muted: #56636f;
+      --navy: #163a5f;
+      --blue: #276a9c;
+      --pale-blue: #eaf2f8;
+      --border: #d0d7de;
+      --border-subtle: #e6ebf0;
+      --amber-bg: #fff8eb;
+      --amber-fg: #8a5308;
+      --green-bg: #e9f7ef;
+      --green-fg: #1b6939;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
       margin: 0;
+      height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #f6f8fa;
-      color: #1f2328;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    body {
       display: flex;
       flex-direction: column;
-      height: 100vh;
+      overflow: hidden;
     }
-    header {
-      background: #ffffff;
-      border-bottom: 1px solid #d0d7de;
-      padding: 10px 18px;
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Compact utility topbar (< 8% viewport height) */
+    header.topbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 14px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      min-height: 46px;
+      flex-shrink: 0;
+      z-index: 20;
     }
-    .title-block h1 {
-      font-size: 15px;
-      margin: 0;
-      font-weight: 600;
-    }
-    .title-block p {
-      font-size: 12px;
-      margin: 2px 0 0;
-      color: #57606a;
-    }
-    .tabs, .actions {
+    .brand-group {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
       align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
-    button.tab, a.btn {
-      display: inline-block;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 500;
-      text-decoration: none;
+    .drawer-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 9px;
+      border: 1px solid var(--border);
       border-radius: 6px;
-      border: 1px solid #d0d7de;
-      background: #f6f8fa;
-      color: #24292f;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
-    button.tab.active, a.btn-primary {
-      background: #1f2328;
-      color: #ffffff;
-      border-color: #1f2328;
+    .brand-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--navy);
+      white-space: nowrap;
     }
-    iframe {
+    .brand-sub {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .active-summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      justify-content: center;
+    }
+    .active-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--navy);
+      background: var(--pale-blue);
+      padding: 2px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .active-title {
+      font-weight: 600;
+      font-size: 12.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 480px;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    a.btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 550;
+      text-decoration: none;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    a.btn:hover { background: #eaeef2; }
+    a.btn-primary {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+    a.btn-primary:hover { background: #102b47; }
+
+    /* Workspace split: searchable sidebar + inline PDF viewer */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+    aside.sidebar {
+      width: 345px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .filter-bar {
+      padding: 10px 12px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg);
+    }
+    .filter-bar search {
+      display: block;
+    }
+    .search-input {
+      width: 100%;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--ink);
+    }
+    .search-input:focus {
+      outline: 2px solid var(--blue);
+      outline-offset: 0;
+      border-color: var(--blue);
+    }
+    .filter-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+    .stage-chips {
+      display: flex;
+      gap: 4px;
+    }
+    .chip {
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chip[aria-pressed="true"] {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+    .count-output {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    nav.catalog-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 8px 14px;
+    }
+    details.series-group {
+      margin-bottom: 6px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+    details.series-group > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 7px 10px;
+      background: #f9fbfc;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+    details.series-group > summary::-webkit-details-marker { display: none; }
+    .series-count {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--border-subtle);
+      padding: 1px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .series-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .series-upcoming {
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-style: italic;
+    }
+    button.rfc-item {
+      appearance: none;
+      border: 0;
+      border-bottom: 1px solid var(--border-subtle);
+      background: transparent;
+      text-align: left;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--ink);
+      width: 100%;
+    }
+    button.rfc-item:last-child { border-bottom: 0; }
+    button.rfc-item:hover { background: #f3f7fb; }
+    button.rfc-item:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: -2px;
+    }
+    button.rfc-item[aria-current="true"] {
+      background: var(--pale-blue);
+      box-shadow: inset 3px 0 0 var(--navy);
+    }
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+    }
+    .item-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .item-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      letter-spacing: 0.01em;
+    }
+    .badge-e0 { background: #eef2f6; color: #3b4856; }
+    .badge-e1 { background: var(--amber-bg); color: var(--amber-fg); }
+    .badge-e2 { background: var(--green-bg); color: var(--green-fg); }
+    .item-pages {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .item-title {
+      font-size: 12.2px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .item-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    main.viewer-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #525659;
+    }
+    .doc-banner {
+      background: #fcfDFE;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .doc-tldr {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .doc-tldr strong { color: var(--ink); }
+    iframe#viewer {
       flex: 1;
       width: 100%;
-      border: none;
+      border: 0;
       background: #525659;
+    }
+    .empty-state {
+      padding: 18px 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .backdrop {
+      display: none;
+    }
+
+    @media (max-width: 860px) {
+      .drawer-btn { display: inline-flex; }
+      .brand-sub, .active-summary { display: none; }
+      aside.sidebar {
+        position: absolute;
+        inset: 0 auto 0 0;
+        z-index: 30;
+        width: min(340px, 88vw);
+        transform: translateX(-100%);
+        transition: transform 0.16s ease-out;
+        box-shadow: 4px 0 18px rgba(0, 0, 0, 0.15);
+      }
+      aside.sidebar.open { transform: translateX(0); }
+      .backdrop.open {
+        display: block;
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.35);
+        z-index: 25;
+      }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="title-block">
-      <h1>Research RFC Corpus — Zachary C. Nickens</h1>
-      <p>Resonance Systems / Invariant Dynamics · Read-Only Public Preprints &amp; Architectural RFCs</p>
+  <header class="topbar">
+    <div class="brand-group">
+      <button type="button" class="drawer-btn" id="drawer-toggle" aria-expanded="false" aria-controls="catalog-sidebar">Catalog</button>
+      <div>
+        <h1 class="brand-title">Research RFC Corpus — Zachary C. Nickens</h1>
+        <div class="brand-sub">Resonance Systems / Invariant Dynamics · Read-Only Public Preprints &amp; Specifications</div>
+      </div>
     </div>
-    <div class="tabs">
-      <button class="tab active" id="tab-rfc0003" onclick="selectRFC('rfc0003')">RFC-0003: Perceptual Shadows v4.4 (E2)</button>
-      <button class="tab" id="tab-rfc0002" onclick="selectRFC('rfc0002')">RFC-0002: Model Interface Gateway (E0/E1)</button>
-      <button class="tab" id="tab-rfc0001" onclick="selectRFC('rfc0001')">RFC-0001: Stochastic Mediation &amp; Edge-Wake (E0)</button>
+    <div class="active-summary" aria-live="polite">
+      <span class="active-id" id="active-id">RFC-0007</span>
+      <span class="active-title" id="active-title">Structural Observability Under Computational Irreducibility</span>
     </div>
     <div class="actions">
-      <a class="btn btn-primary" id="direct-pdf" href="./Perceptual_Shadows_Limited_Observability_Nickens_2026.pdf" target="_blank" rel="noopener">Open Direct PDF</a>
-      <a class="btn" id="source-link" href="https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0003-perceptual-shadows">GitHub &amp; LaTeX</a>
+      <a class="btn btn-primary" id="direct-pdf" href="./Structural_Observability_Under_Computational_Irreducibility_Nickens_2026.pdf" target="_blank" rel="noopener">Open PDF</a>
+      <a class="btn" id="release-link" href="https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0007-draft3" target="_blank" rel="noopener">Release</a>
+      <a class="btn" id="source-link" href="https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0007-so-computational-irreducibility" target="_blank" rel="noopener">GitHub &amp; LaTeX</a>
     </div>
   </header>
-  <iframe id="viewer" src="./Perceptual_Shadows_Limited_Observability_Nickens_2026.pdf" title="RFC PDF Viewer"></iframe>
+
+  <div class="workspace">
+    <div class="backdrop" id="drawer-backdrop"></div>
+    <aside class="sidebar" id="catalog-sidebar" aria-label="RFC Series Catalog">
+      <div class="filter-bar">
+        <search>
+          <label for="rfc-search" class="visually-hidden">Filter RFCs by ID, title, evidence stage, or keyword</label>
+          <input type="search" id="rfc-search" class="search-input" placeholder="Filter by RFC ID, title, stage, keyword…" autocomplete="off">
+        </search>
+        <div class="filter-meta">
+          <div class="stage-chips" role="group" aria-label="Filter by highest evidence stage">
+            <button type="button" class="chip" data-stage="ALL" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-stage="E0" aria-pressed="false">E0</button>
+            <button type="button" class="chip" data-stage="E1" aria-pressed="false">E1</button>
+            <button type="button" class="chip" data-stage="E2" aria-pressed="false">E2</button>
+          </div>
+          <output id="result-count" class="count-output" for="rfc-search">7 published</output>
+        </div>
+      </div>
+      <nav class="catalog-nav" id="catalog-nav" aria-label="Published manuscripts by series"></nav>
+    </aside>
+
+    <main class="viewer-pane">
+      <div class="doc-banner">
+        <div class="doc-tldr" id="active-tldr"></div>
+        <span id="active-meta" style="flex-shrink:0;font-variant-numeric:tabular-nums;"></span>
+      </div>
+      <iframe id="viewer" src="./Structural_Observability_Under_Computational_Irreducibility_Nickens_2026.pdf" title="RFC Manuscript PDF Viewer"></iframe>
+    </main>
+  </div>
+
   <script>
-    const RFCS = {
-      rfc0001: {
+    const SERIES = [
+      { id: "I",   title: "Series I · Systems, Runtime & Multi-Model Architecture" },
+      { id: "II",  title: "Series II · Structural Observability & Neural Geometry" },
+      { id: "III", title: "Series III · Complex Systems, Epistemic Compute & Risk" },
+      { id: "IV",  title: "Series IV · Observability Failure & Post-Sacrificial Essays" },
+      { id: "V",   title: "Series V · Computational Historiography & Institutional Authority" }
+    ];
+
+    const RFCS = [
+      {
+        key: "rfc0001",
+        id: "RFC-0001",
+        series: "I",
+        stage: "E0",
+        stageTier: "E0",
+        pages: 11,
+        edition: "Draft v2",
+        title: "Inter-Level Stochastic Mediation and Predictive Edge-Wake Swarms",
+        subtitle: "Epoch-pinned KAN-SDE / XGBoost / MFKAN / ACI mediation DAG and Split-Sentry edge-wake protocol.",
+        tldr: "Stage E0 formal spec & pre-registered K1/K2 kill gates; illustrative benchmark motivation only (zero empirical runs claimed).",
         pdf: "./Inter_Level_Stochastic_Mediation_Edge_Swarms_Nickens_2026.pdf",
-        src: "https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0001-stochastic-mediation-edge-swarms"
+        src: "https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0001-stochastic-mediation-edge-swarms",
+        release: "https://github.com/zacnickens/research-rfcs/releases/tag/v0.2-rfc",
+        keywords: "sde xgboost conformal cqr mfkan edge wake nats ski rental bellman"
       },
-      rfc0002: {
+      {
+        key: "rfc0002",
+        id: "RFC-0002",
+        series: "I",
+        stage: "E0 / E1",
+        stageTier: "E1",
+        pages: 35,
+        edition: "Draft v0.3",
+        title: "Model Interface Gateway: Governed Capability Boundary Across Transports",
+        subtitle: "Versioned capability descriptors projected across HTTP, gRPC, NATS, and partial MCP tool bridging.",
+        tldr: "Stage E0/E1: 276 Go test functions pass ordinary & -race suites; preserves 2 failed staticcheck/gosec gates & conformance = not_evaluated.",
         pdf: "./Model_Interface_Gateway_Governed_Capability_Boundary_Nickens_2026.pdf",
-        src: "https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0002-model-interface-gateway"
+        src: "https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0002-model-interface-gateway",
+        release: "https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0002-v0.3",
+        keywords: "mig gateway http grpc nats mcp capability governance transport equivalence"
       },
-      rfc0003: {
+      {
+        key: "rfc0004",
+        id: "RFC-0004",
+        series: "I",
+        stage: "E0 / E1",
+        stageTier: "E1",
+        pages: 46,
+        edition: "Draft v0.2",
+        title: "Neural Strata as Observer-Bounded Control Media",
+        subtitle: "Typed 8-channel stigmergic provenance fields, Stage 0A/0B exact transition semantics, and OFS authority firewall.",
+        tldr: "Stage E0/E1: 242 repo checks & 5 fixtures pass; static audit records 7 unresolved definitions & 17 open H1 gates (H1 = NOT_EVALUATED, NO_AUTHORITY).",
+        pdf: "./Neural_Strata_Observer_Bounded_Control_Media_Nickens_2026.pdf",
+        src: "https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0004-neural-strata",
+        release: "https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0004-v0.2",
+        keywords: "neural stratum stigmergy provenance flights ofs invariantcomputer stage 0a 0b no_authority"
+      },
+      {
+        key: "rfc0003",
+        id: "RFC-0003",
+        series: "II",
+        stage: "E2",
+        stageTier: "E2",
+        pages: 12,
+        edition: "Preprint v4.4",
+        title: "Perceptual Shadows: Distortion of Local Guidance Under Limited Observability",
+        subtitle: "Mutual Observability Fields and Structural Observability Algorithm on a 64-trial synthetic service mesh.",
+        tldr: "Stage E2 mixed result: beats random/shuffled/degree controls (MRR 0.473 vs 0.440) but loses to time-permuted & best single channel (1/64 strict gate).",
         pdf: "./Perceptual_Shadows_Limited_Observability_Nickens_2026.pdf",
-        src: "https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0003-perceptual-shadows"
+        src: "https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0003-perceptual-shadows",
+        release: "https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0003-v4.4",
+        keywords: "perceptual shadows mutual observability field mof soa service mesh root localization"
+      },
+      {
+        key: "rfc0005",
+        id: "RFC-0005",
+        series: "II",
+        stage: "E0",
+        stageTier: "E0",
+        pages: 36,
+        edition: "Draft 2.3",
+        title: "Knowledge as Replicable Geometry: Neural Tomography & Replicator Dynamics",
+        subtitle: "Structural replication across minds/models, Neural Tomology, PF/PSE/SO/LGDist/OME diagnostics, and H1–H6 protocol.",
+        tldr: "Stage E0 foundational synthesis: distinguishes replication from memorization, formalizes replicator dynamics over candidate geometries; zero empirical runs.",
+        pdf: "./Knowledge_as_Replicable_Geometry_Nickens_2026.pdf",
+        src: "https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0005-knowledge-replicable-geometry",
+        release: "https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0005-v2.3",
+        keywords: "replicable geometry neural tomography tomology replicator dynamics lgdist ome weekday circle"
+      },
+      {
+        key: "rfc0007",
+        id: "RFC-0007",
+        series: "II",
+        stage: "E0",
+        stageTier: "E0",
+        pages: 33,
+        edition: "Draft 3",
+        title: "Structural Observability Under Computational Irreducibility",
+        subtitle: "Factored observer frames, four diagnostic shadows, closure-to-query adequacy bound, and validated Reducibility Atlases.",
+        tldr: "Stage E0 framework & 3-phase H1–H10 benchmark spec (ECA, continuous flows, transformers); disambiguates linear structural systems theory; zero empirical runs.",
+        pdf: "./Structural_Observability_Under_Computational_Irreducibility_Nickens_2026.pdf",
+        src: "https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0007-so-computational-irreducibility",
+        release: "https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0007-draft3",
+        keywords: "computational irreducibility four shadows reducibility atlas closure query adequacy koopman cellular automata"
+      },
+      {
+        key: "rfc0006",
+        id: "RFC-0006",
+        series: "III",
+        stage: "E0 / E1 / E2",
+        stageTier: "E2",
+        pages: 51,
+        edition: "Draft 2.0",
+        title: "Toward a Theory of System Resonance",
+        subtitle: "Structural pressure, intrinsic/extrinsic friction, reducibility-first prerequisite, and 8-component fail-closed certificate.",
+        tldr: "Stage E0/E1/E2 corrective record: Duffing R0 rejects 7/7 false positives; Pythia-410M G4 candidate-only reducibility; G6 nullified SO clipping claim; 0 episodes admitted.",
+        pdf: "./Toward_a_Theory_of_System_Resonance_Nickens_2026.pdf",
+        src: "https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0006-system-resonance",
+        release: "https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0006-v2.0",
+        keywords: "system resonance friction toil reducibility certificate duffing pythia g4 g6 nullified horizon no_authority"
       }
-    };
-    function selectRFC(key) {
-      const item = RFCS[key];
-      if (!item) return;
-      document.getElementById("viewer").src = item.pdf;
-      document.getElementById("direct-pdf").href = item.pdf;
-      document.getElementById("source-link").href = item.src;
-      Object.keys(RFCS).forEach(function (k) {
-        document.getElementById("tab-" + k).classList.toggle("active", k === key);
-      });
-      history.replaceState(null, "", "#" + key);
+    ];
+
+    const RFC_MAP = Object.fromEntries(RFCS.map((r) => [r.key, r]));
+    let activeKey = "rfc0007";
+    let activeStage = "ALL";
+    let searchQuery = "";
+
+    const navEl = document.getElementById("catalog-nav");
+    const searchEl = document.getElementById("rfc-search");
+    const countEl = document.getElementById("result-count");
+    const viewerEl = document.getElementById("viewer");
+    const directPdfEl = document.getElementById("direct-pdf");
+    const sourceLinkEl = document.getElementById("source-link");
+    const releaseLinkEl = document.getElementById("release-link");
+    const activeIdEl = document.getElementById("active-id");
+    const activeTitleEl = document.getElementById("active-title");
+    const activeTldrEl = document.getElementById("active-tldr");
+    const activeMetaEl = document.getElementById("active-meta");
+    const sidebarEl = document.getElementById("catalog-sidebar");
+    const drawerBtn = document.getElementById("drawer-toggle");
+    const backdropEl = document.getElementById("drawer-backdrop");
+
+    function badgeClass(tier) {
+      if (tier === "E2") return "badge badge-e2";
+      if (tier === "E1") return "badge badge-e1";
+      return "badge badge-e0";
     }
-    const initialKey = location.hash ? location.hash.slice(1) : "";
-    if (RFCS[initialKey]) selectRFC(initialKey);
+
+    function matchesFilter(rfc) {
+      if (activeStage !== "ALL" && !rfc.stage.includes(activeStage)) {
+        return false;
+      }
+      if (!searchQuery) return true;
+      const hay = (rfc.id + " " + rfc.title + " " + rfc.subtitle + " " + rfc.stage + " " + rfc.keywords + " " + rfc.tldr).toLowerCase();
+      return searchQuery.split(/\s+/).every((tok) => hay.includes(tok));
+    }
+
+    function renderCatalog() {
+      const filtered = RFCS.filter(matchesFilter);
+      countEl.textContent = filtered.length === RFCS.length
+        ? `${RFCS.length} published`
+        : `${filtered.length} of ${RFCS.length} matched`;
+
+      navEl.replaceChildren();
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No RFCs match the current filter.";
+        navEl.appendChild(empty);
+        return;
+      }
+
+      const filtering = Boolean(searchQuery) || activeStage !== "ALL";
+      SERIES.forEach((s) => {
+        const items = filtered.filter((r) => r.series === s.id);
+        if (filtering && items.length === 0) return;
+
+        const details = document.createElement("details");
+        details.className = "series-group";
+        details.open = items.length > 0;
+
+        const summary = document.createElement("summary");
+        const titleSpan = document.createElement("span");
+        titleSpan.textContent = s.title;
+        const countSpan = document.createElement("span");
+        countSpan.className = "series-count";
+        countSpan.textContent = String(items.length);
+        summary.append(titleSpan, countSpan);
+        details.appendChild(summary);
+
+        const list = document.createElement("div");
+        list.className = "series-list";
+
+        if (items.length === 0) {
+          const note = document.createElement("div");
+          note.className = "series-upcoming";
+          note.textContent = "Scheduled in upcoming publication waves.";
+          list.appendChild(note);
+        } else {
+          items.forEach((r) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "rfc-item";
+            btn.dataset.rfc = r.key;
+            btn.id = "tab-" + r.key;
+            btn.setAttribute("aria-current", r.key === activeKey ? "true" : "false");
+
+            const top = document.createElement("div");
+            top.className = "item-top";
+            const idSpan = document.createElement("span");
+            idSpan.className = "item-id";
+            idSpan.textContent = `${r.id} · ${r.edition}`;
+
+            const badges = document.createElement("span");
+            badges.className = "item-badges";
+            const b = document.createElement("span");
+            b.className = badgeClass(r.stageTier);
+            b.textContent = r.stage;
+            const p = document.createElement("span");
+            p.className = "item-pages";
+            p.textContent = `${r.pages} pp.`;
+            badges.append(b, p);
+            top.append(idSpan, badges);
+
+            const t = document.createElement("div");
+            t.className = "item-title";
+            t.textContent = r.title;
+
+            const sub = document.createElement("div");
+            sub.className = "item-sub";
+            sub.textContent = r.subtitle;
+
+            btn.append(top, t, sub);
+            list.appendChild(btn);
+          });
+        }
+        details.appendChild(list);
+        navEl.appendChild(details);
+      });
+    }
+
+    function setDrawer(open) {
+      sidebarEl.classList.toggle("open", open);
+      backdropEl.classList.toggle("open", open);
+      drawerBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    function selectRFC(key, updateHash = true) {
+      const normalized = key.replace(/^tab-/, "").toLowerCase();
+      const item = RFC_MAP[normalized];
+      if (!item) return;
+      activeKey = item.key;
+      viewerEl.src = item.pdf;
+      directPdfEl.href = item.pdf;
+      sourceLinkEl.href = item.src;
+      releaseLinkEl.href = item.release;
+      activeIdEl.textContent = item.id;
+      activeTitleEl.textContent = item.title;
+
+      activeTldrEl.replaceChildren();
+      const strong = document.createElement("strong");
+      strong.textContent = `${item.id} (${item.stage}): `;
+      activeTldrEl.append(strong, document.createTextNode(item.tldr));
+      activeMetaEl.textContent = `${item.edition} · ${item.pages} pages`;
+
+      navEl.querySelectorAll("button.rfc-item").forEach((btn) => {
+        btn.setAttribute("aria-current", btn.dataset.rfc === activeKey ? "true" : "false");
+      });
+      if (updateHash) {
+        history.replaceState(null, "", "#" + activeKey);
+      }
+      setDrawer(false);
+    }
+
+    navEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button.rfc-item");
+      if (btn && btn.dataset.rfc) {
+        selectRFC(btn.dataset.rfc);
+      }
+    });
+
+    searchEl.addEventListener("input", () => {
+      searchQuery = searchEl.value.trim().toLowerCase();
+      renderCatalog();
+    });
+
+    document.querySelector(".stage-chips").addEventListener("click", (e) => {
+      const chip = e.target.closest("button.chip");
+      if (!chip) return;
+      activeStage = chip.dataset.stage;
+      document.querySelectorAll("button.chip").forEach((c) => {
+        c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+      });
+      renderCatalog();
+    });
+
+    drawerBtn.addEventListener("click", () => {
+      setDrawer(!sidebarEl.classList.contains("open"));
+    });
+    backdropEl.addEventListener("click", () => setDrawer(false));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && sidebarEl.classList.contains("open")) {
+        setDrawer(false);
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      const h = location.hash ? location.hash.slice(1) : "";
+      if (h) selectRFC(h, false);
+    });
+
+    renderCatalog();
+    const initialHash = location.hash ? location.hash.slice(1) : "";
+    if (initialHash && RFC_MAP[initialHash.replace(/^tab-/, "").toLowerCase()]) {
+      selectRFC(initialHash, false);
+    } else {
+      selectRFC(activeKey, false);
+    }
   </script>
 </body>
 </html>

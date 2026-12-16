@@ -2,55 +2,70 @@
 
 Public, read-only corpus of architectural requests for comment (RFCs), proposed formalisms, executable reference-artifact audits, and pre-registered falsification protocols by **Zachary C. Nickens** (*Resonance Systems / Invariant Dynamics*).
 
-> **Evidence Discipline:** Every document in this repository declares an explicit evidence stage (`E0` proposed formalism, `E1` single-implementation reference/conformance instrument, `E2` bounded internal empirical validation, `E3` independent replication), preserves recorded negative/failed gates, and pre-registers falsification criteria before stronger claims are made.
+- **Interactive Searchable PDF Catalog (GitHub Pages):** [https://zacnickens.github.io/research-rfcs/](https://zacnickens.github.io/research-rfcs/)
+
+> **Evidence Discipline:** Every manuscript in this repository declares an explicit evidence stage (`E0` proposed formalism & prospective falsification protocol, `E1` single-implementation reference/conformance instrument, `E2` bounded internal empirical validation, `E3` independent external replication), preserves recorded negative/nullified gates, enforces `NO_AUTHORITY` on architectural control surfaces, and pre-registers kill criteria before stronger claims are made.
 
 ---
 
-## Index of Published RFCs
+## Series I — Systems, Runtime & Multi-Model Architecture
 
-| ID | Title | Stage | Pages | PDF / Source |
-| :--- | :--- | :---: | :---: | :--- |
-| **RFC-0001** | [Inter-Level Stochastic Mediation and Predictive Edge-Wake Swarms: An Architectural RFC for Decision-Conditioned Hierarchical Modeling](rfcs/0001-stochastic-mediation-edge-swarms/) | `E0` | 11 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Inter_Level_Stochastic_Mediation_Edge_Swarms_Nickens_2026.pdf) · [**Release (`v0.2-rfc`)**](https://github.com/zacnickens/research-rfcs/releases/tag/v0.2-rfc) · [**LaTeX (`main.tex`)**](rfcs/0001-stochastic-mediation-edge-swarms/main.tex) |
-| **RFC-0002** | [Model Interface Gateway: Designing a Governed Capability Boundary Across Heterogeneous Transports](rfcs/0002-model-interface-gateway/) | `E0 / E1` | 35 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Model_Interface_Gateway_Governed_Capability_Boundary_Nickens_2026.pdf) · [**Release (`rfc-0002-v0.3`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0002-v0.3) · [**LaTeX (`main.tex`)**](rfcs/0002-model-interface-gateway/main.tex) |
-| **RFC-0003** | [Perceptual Shadows: Distortion of Local Navigational Guidance Under Limited Observability](rfcs/0003-perceptual-shadows/) | `E2` | 12 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Perceptual_Shadows_Limited_Observability_Nickens_2026.pdf) · [**Release (`rfc-0003-v4.4`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0003-v4.4) · [**LaTeX (`main.tex`)**](rfcs/0003-perceptual-shadows/main.tex) |
+| ID | Title | Edition | Stage | Pages | Links |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **RFC-0001** | [Inter-Level Stochastic Mediation and Predictive Edge-Wake Swarms: An Architectural RFC for Decision-Conditioned Hierarchical Modeling](rfcs/0001-stochastic-mediation-edge-swarms/) | Draft v2 | `E0` | 11 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Inter_Level_Stochastic_Mediation_Edge_Swarms_Nickens_2026.pdf) · [**Viewer**](https://zacnickens.github.io/research-rfcs/#rfc0001) · [**Release (`v0.2-rfc`)**](https://github.com/zacnickens/research-rfcs/releases/tag/v0.2-rfc) · [**LaTeX**](rfcs/0001-stochastic-mediation-edge-swarms/main.tex) |
+| **RFC-0002** | [Model Interface Gateway: Designing a Governed Capability Boundary Across Heterogeneous Transports](rfcs/0002-model-interface-gateway/) | Draft v0.3 | `E0 / E1` | 35 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Model_Interface_Gateway_Governed_Capability_Boundary_Nickens_2026.pdf) · [**Viewer**](https://zacnickens.github.io/research-rfcs/#rfc0002) · [**Release (`rfc-0002-v0.3`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0002-v0.3) · [**LaTeX**](rfcs/0002-model-interface-gateway/main.tex) |
+| **RFC-0004** | [Neural Strata as Observer-Bounded Control Media: Typed Provenance, Exact Transition Semantics, and a Falsifiable Architecture for InvariantComputer and OFS](rfcs/0004-neural-strata/) | Draft v0.2 | `E0 / E1` | 46 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Neural_Strata_Observer_Bounded_Control_Media_Nickens_2026.pdf) · [**Viewer**](https://zacnickens.github.io/research-rfcs/#rfc0004) · [**Release (`rfc-0004-v0.2`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0004-v0.2) · [**LaTeX**](rfcs/0004-neural-strata/main.tex) |
 
----
+## Series II — Structural Observability, Perceptual Shadows & Neural Geometry
 
-## RFC-0003 — Perceptual Shadows (`Public Preprint Draft v4.4`)
+| ID | Title | Edition | Stage | Pages | Links |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **RFC-0003** | [Perceptual Shadows: Distortion of Local Navigational Guidance Under Limited Observability](rfcs/0003-perceptual-shadows/) | Preprint v4.4 | `E2` | 12 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Perceptual_Shadows_Limited_Observability_Nickens_2026.pdf) · [**Viewer**](https://zacnickens.github.io/research-rfcs/#rfc0003) · [**Release (`rfc-0003-v4.4`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0003-v4.4) · [**LaTeX**](rfcs/0003-perceptual-shadows/main.tex) |
+| **RFC-0005** | [Knowledge as Replicable Geometry: Neural Tomography, Replicator Dynamics, and the Emergence of Behavior in Complex Intelligent Systems](rfcs/0005-knowledge-replicable-geometry/) | Draft 2.3 | `E0` | 36 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Knowledge_as_Replicable_Geometry_Nickens_2026.pdf) · [**Viewer**](https://zacnickens.github.io/research-rfcs/#rfc0005) · [**Release (`rfc-0005-v2.3`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0005-v2.3) · [**LaTeX**](rfcs/0005-knowledge-replicable-geometry/main.tex) |
+| **RFC-0007** | [Structural Observability Under Computational Irreducibility: Observer Frames, Computational Shadows, and Validated Reducibility Atlases](rfcs/0007-so-computational-irreducibility/) | Draft 3 | `E0` | 33 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Structural_Observability_Under_Computational_Irreducibility_Nickens_2026.pdf) · [**Viewer**](https://zacnickens.github.io/research-rfcs/#rfc0007) · [**Release (`rfc-0007-draft3`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0007-draft3) · [**LaTeX**](rfcs/0007-so-computational-irreducibility/main.tex) |
 
-- **Core thesis (`Stage E2`):** Formalizes a discrete *observability mesh* $G_o(t)$, a frame-conditioned *Mutual Observability Field* $\mathrm{MOF}_F(t)$, and a *Structural Observability Algorithm* ($\mathrm{SOA}_{F,\Theta}$) measuring how partial telemetry projections ($F \to F'$) induce navigational turbulence and systematic misdirection toward high-degree downstream intermediaries.
-- **Bounded empirical results & recorded negative controls:** Across a regenerated 64-trial synthetic service-mesh benchmark (16 stratified slices), the structural operator achieves unstratified MRR $M_{\mathrm{SO}} = 0.473$ vs. telemetry-only $M_{\mathrm{tel}} = 0.440$, beating random ($+0.423$), shuffled telemetry ($+0.154$), degree ($+0.136$), and shuffled anomaly ($+0.033$) controls—**while losing on average to time-permuted telemetry ($-0.099$) and the best single-channel baseline ($-0.106$), yielding a $1/64 = 0.015625$ strict all-controls gate** and exposing hub inflation ($R_{\mathrm{obs}} > 2.3$ on easy hubs vs. $24.4\%\text{--}48.7\%$ recovery on harder non-hub faults).
-- **Falsification & promotion target:** Beating both time-permuted and best-single-channel baselines on held-out non-hub slices under preregistered multi-seed runs and preserving $R_{\mathrm{obs}} > 0$ on real partial-telemetry incident replays.
+## Series III — Complex Systems, Epistemic Compute & Risk Geometry
 
-![RFC-0003 Figure 2: Stratified v4.4 Telemetry-Calibrated Recovery and Strict Gate](rfcs/0003-perceptual-shadows/assets/fig2_v44_recovery_and_strict_gate.png)
-
----
-
-## RFC-0002 — Model Interface Gateway (`Paper Draft v0.3 · MIG Protocol v0.1`)
-
-- **Core thesis (`Stage E0 / E1`):** Treats the *versioned capability descriptor*—rather than the endpoint, transport, or agent session—as the stable unit of governance across `HELLO`, `DISCOVER`, `INVOKE`, `PUBLISH`, `SUBSCRIBE`, `CANCEL`, and `HEARTBEAT`, projected onto HTTP, gRPC, and NATS alongside an opt-in partial MCP `2024-11-05` tool bridge.
-- **Audited evidence & recorded negative gates:** Evaluates both the historical baseline (`17` tests; early public export at [`InvariantDynamics/model-interface-gateway-oss`](https://github.com/InvariantDynamics/model-interface-gateway-oss)) and the hardened transition commit `ce06de0a...` (`276` named Go `Test` functions passing ordinary and `-race` suites, **while recording two failed declared static-analysis gates in `Staticcheck`/`gosec`, a `protoc` 33.4 vs. 35.1 mismatch, and `conformance = not_evaluated`**).
-- **Falsification target (`Stage E2`):** Differential observational equivalence $O_{I,b_1}(t) \equiv_P O_{I,b_2}(t)$ across HTTP, gRPC, and NATS under randomized fault injection plus independent non-Go implementation interoperability.
-
-![RFC-0002 Figure 1: MIG Governed Capability Boundary](rfcs/0002-model-interface-gateway/assets/fig1_mig_capability_boundary.png)
+| ID | Title | Edition | Stage | Pages | Links |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **RFC-0006** | [Toward a Theory of System Resonance: Structural Pressure, Friction, Reducibility, and Bounded Resonance Episodes](rfcs/0006-system-resonance/) | Draft 2.0 | `E0 / E1 / E2` | 51 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Toward_a_Theory_of_System_Resonance_Nickens_2026.pdf) · [**Viewer**](https://zacnickens.github.io/research-rfcs/#rfc0006) · [**Release (`rfc-0006-v2.0`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0006-v2.0) · [**LaTeX**](rfcs/0006-system-resonance/main.tex) |
 
 ---
 
-## RFC-0001 — Inter-Level Stochastic Mediation & Predictive Edge-Wake Swarms (`Draft v2`)
+## Wave 1 Highlights (`RFC-0004` through `RFC-0007`)
 
-- **Core thesis (`Stage E0`):** Replaces 1-step marginal inter-level handoffs with an epoch-pinned, four-role numerical mediation DAG (Grey-Box KAN-SDEs, multi-class XGBoost regime weights, MFKAN spatial surrogates, and online Adaptive Conformal Inference sentinels) plus a Split-Sentry Predictive Edge-Wake Protocol with cost-consistent ski-rental thresholds, sentry energy amortization, and an RTC dead-man's lease watchdog.
-- **Pre-registered kill gates (`Stage E2`):** Reject the SML swarm (`K1`) unless it cuts mean cumulative decision cost by $\ge 5\%$ or $\text{CVaR}_{95}$ by $\ge 10\%$ ($p < 0.01$, $N=256$) over a standalone Grey-Box SDE; retire `S3` predictive waking (`K2`) unless net site energy (charging full sentry draw) improves by $\ge 20\%$.
+### RFC-0007 — Structural Observability Under Computational Irreducibility (`Draft 3 · Stage E0`)
+- **Core thesis (`Stage E0`):** Factors observer protocols $r=(f,m,B)$ across $(S, f, m, T, \Sigma_T, \mathbf{C})$, separates task observability from structural recovery ($\mathrm{SO}^{\mathrm{task}} \centernot\Rightarrow \mathrm{SO}^{\mathrm{struct}}$), defines four diagnostic shadows (observational, representational, computational, navigational), proves an elementary closure-to-query adequacy bound ($L_d\epsilon_c + \epsilon_d$), and specifies eight confirmation obligations for validated Reducibility Atlas pockets alongside a three-phase `H1–H10` empirical program (`NOT_EVALUATED` in Draft 3).
 
-![RFC-0001 Figure 1: Epoch-Pinned Four-Role SML DAG](rfcs/0001-stochastic-mediation-edge-swarms/assets/fig1_sml_dag.png)
+![RFC-0007 Figure 1: Four Shadows and Reducibility Pocket Architecture](rfcs/0007-so-computational-irreducibility/assets/fig1_four_shadows_reducibility_pocket.png)
+
+### RFC-0006 — Toward a Theory of System Resonance (`Draft 2.0 · Stage E0 / E1 / E2`)
+- **Core thesis & corrective empirical record:** Makes computational shortcut admissibility inside a Reducibility Atlas prior to an eight-component fail-closed Resonance Certificate $\mathcal{C}_R$. Reports Duffing `R0` rejection of `7/7` gain-only false positives and `R1.1` `18/18` held-out checks, a narrow Pythia-410M `G4` affine shortcut candidate (`0.499436` vs. `0.50` tolerance), **two failed Duffing `R1.2` informativeness fixtures, the `G6` double-integrator measurement-semantics nullification of current $\mathrm{SO}$'s claimed unique clipping-hazard value, blocked `G5` localization, and zero admitted resonance episodes**.
+
+![RFC-0006 Figure 1: Two-Gate Reducibility-First Resonance Certificate Pipeline](rfcs/0006-system-resonance/assets/fig1_resonance_certificate_gate.png)
+
+### RFC-0005 — Knowledge as Replicable Geometry (`Draft 2.3 · Stage E0`)
+- **Core thesis (`Stage E0`):** Defines knowledge as structurally replicable relational geometry across heterogeneous substrates, introduces *Neural Tomology* and *Neural Tomography*, defines the diagnostic profile $(\mathrm{PF}, \mathrm{PSE}, \mathrm{SO}, \mathrm{LGD}, \mathrm{OME})$, models replicator dynamics over competing representations, and specifies six falsifiable empirical tests (`H1–H6`).
+
+![RFC-0005 Figure 1: Structural Replication Pipeline](rfcs/0005-knowledge-replicable-geometry/assets/fig1_replication_pipeline.png)
+
+### RFC-0004 — Neural Strata as Observer-Bounded Control Media (`Draft v0.2 · Stage E0 / E1`)
+- **Core thesis & open readiness audit:** Formalizes an eight-channel stigmergic control medium with transient zero-authority *Flights*, proves Stage 0A boundedness/contraction and Stage 0B integer queue conservation across five fixtures (`242` checks), and documents **7 unresolved definitions and 17 open readiness gates** prior to 720-scenario `H1` execution (`H1 = NOT_EVALUATED`, `NO_AUTHORITY`).
+
+![RFC-0004 Figure 1: Platform-Owned Authority Firewall](rfcs/0004-neural-strata/assets/fig1_authority_firewall.png)
 
 ---
 
-## Reproducing PDFs from LaTeX Source
+## Reproducing PDFs from Self-Contained LaTeX Sources
 
 ```bash
 tectonic rfcs/0001-stochastic-mediation-edge-swarms/main.tex
 tectonic rfcs/0002-model-interface-gateway/main.tex
 tectonic rfcs/0003-perceptual-shadows/main.tex
+tectonic rfcs/0004-neural-strata/main.tex
+tectonic rfcs/0005-knowledge-replicable-geometry/main.tex
+tectonic rfcs/0006-system-resonance/main.tex
+tectonic rfcs/0007-so-computational-irreducibility/main.tex
 ```
 
 ## Read-Only Notice

@@ -1,0 +1,2011 @@
+% !TEX program = tectonic
+\documentclass[11pt]{article}
+
+\usepackage[letterpaper,margin=0.84in,headheight=22pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.035}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{seqsplit}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,fit,positioning}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{bookmark}
+
+\definecolor{Ink}{HTML}{17212B}
+\definecolor{Navy}{HTML}{163A5F}
+\definecolor{Blue}{HTML}{276A9C}
+\definecolor{PaleBlue}{HTML}{EAF2F8}
+\definecolor{Warm}{HTML}{F4EEE6}
+\definecolor{Amber}{HTML}{A56812}
+\definecolor{Fire}{HTML}{A33B2B}
+\definecolor{Rule}{HTML}{B9C5CF}
+\definecolor{Muted}{HTML}{56636F}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  citecolor=Blue,
+  urlcolor=Blue,
+  pdftitle={Neural Strata as Observer-Bounded Control Media},
+  pdfauthor={Zachary C. Nickens},
+  pdfsubject={Revision v0.2: typed provenance, exact transition semantics, protocol audit, and a falsifiable architecture for InvariantComputer and OFS},
+  pdfkeywords={stigmergy, computational fields, decentralized control, provenance, runtime assurance, capability systems}
+}
+\urlstyle{same}
+
+\titleformat{\section}
+  {\Large\sffamily\bfseries\color{Navy}}
+  {\thesection}{0.65em}{}
+  [\vspace{0.2ex}\color{Rule}\titlerule]
+\titleformat{\subsection}
+  {\large\sffamily\bfseries\color{Ink}}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus 0.8ex minus 0.3ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus 0.5ex minus 0.2ex}{0.7ex}
+
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.25em,topsep=0.45em}
+\setlist[enumerate]{leftmargin=1.65em,itemsep=0.3em,topsep=0.45em}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{0.12em}
+\setlength{\emergencystretch}{3em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{Muted}RESONANCE SYSTEMS}
+\fancyhead[R]{\sffamily\footnotesize\color{Muted}RFC-0004 \textbullet{} NEURAL STRATUM V0.2 (STAGE E0/E1)}
+\fancyfoot[C]{\sffamily\footnotesize\color{Muted}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Rule}\leaders\hrule height \headrulewidth\hfill}}
+
+\newcommand{\status}[1]{%
+  \textsf{\footnotesize\bfseries\color{Navy}#1}%
+}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\keyline}[2]{%
+  \textsf{\footnotesize\bfseries\color{Muted}#1}\hspace{0.7em}%
+  \textsf{\footnotesize\color{Ink}#2}%
+}
+\newcommand{\boundarybox}[1]{%
+  \par\medskip
+  \noindent\colorbox{Warm}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \small\color{Ink}#1%
+    }%
+  }\par\medskip
+}
+
+\begin{document}
+\color{Ink}
+\hypersetup{pageanchor=false}
+
+\begin{titlepage}
+\thispagestyle{empty}
+
+\noindent
+\begin{minipage}[t]{0.64\textwidth}
+  {\sffamily\bfseries\color{Navy}RESONANCE SYSTEMS}\\[-0.2ex]
+  {\sffamily\footnotesize\color{Muted}THEORY \textbullet{} FORMALIZATION
+  \textbullet{} EXPERIMENTAL PROTOCOL}
+\end{minipage}
+\begin{minipage}[t]{0.35\textwidth}
+  \raggedleft
+  {\sffamily\footnotesize\color{Muted}2 SEPTEMBER 2026}\\[-0.2ex]
+  {\sffamily\footnotesize\color{Muted}RFC-0004 \textbullet{} DRAFT V0.2 (PUBLIC RFC: 16 DEC 2026)}
+\end{minipage}
+
+\vspace{0.35cm}
+
+{\fontsize{25}{29}\selectfont\sffamily\bfseries\color{Navy}
+Neural Strata as\\[0.14em]
+Observer-Bounded Control Media\par}
+
+\vspace{0.28cm}
+
+{\large\sffamily\color{Blue}
+Typed provenance, exact transition semantics, and a falsifiable
+architecture for InvariantComputer and OFS\par}
+
+\vspace{0.4cm}
+
+{\large Zachary C. Nickens}\\[0.14em]
+{\sffamily\small\color{Muted}Resonance Systems / Invariant Dynamics \textbullet{} \textbf{RFC-0004} (\texttt{Evidence Class: E0 / E1})}
+
+\vspace{0.3cm}
+
+\noindent
+\colorbox{PaleBlue}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \vspace{0.35em}
+    {\sffamily\footnotesize\bfseries\color{Navy}Executive TL;DR --- Proposal \& Software Conformance Only (Stage E0 / E1)}\\[3pt]
+    \footnotesize
+    \begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries\color{Muted}}l >{\raggedright\arraybackslash}X@{}}
+      Formalized (\status{E0/E1}) & Observer-bounded stigmergic field medium (8 typed channels across 4 non-substitutable classes, transient zero-authority Flights, Stage 0A boundedness/contraction, Stage 0B integer conservation across 5 fixtures, 242 repo checks).\\
+      Recorded open gates & Static freeze-readiness audit identifies \textbf{7 unresolved definitions and 17 open readiness gates}; 7 closure proposals remain \status{PENDING\_OWNER\_REVIEW} / \status{PROPOSED\_NOT\_ADOPTED}.\\
+      Non-claims & \status{NOT\_FROZEN}; \status{NOT\_EXECUTED}; \status{H1 = NOT\_EVALUATED}; \status{NOT\_INTEGRATED} with OFS/IC; \status{NO\_AUTHORITY} (conformance $\neq$ scientific support $\neq$ safety $\neq$ authorization).\\
+      Falsification bar & Adopting \& freezing all 17 H1 gates prior to 720-scenario confirmatory execution; failure to outperform matched non-stigmergic baselines under equal neural-call budgets falsifies H1.
+    \end{tabularx}
+    \vspace{0.3em}
+  }%
+}
+
+\vspace{0.28cm}
+
+{\sffamily\bfseries\color{Navy}Abstract}\par
+\vspace{0.12cm}
+
+\footnotesize
+Contemporary agentic systems usually make an identity-addressed agent, model,
+or service the unit of coordination. This paper develops a different research
+object: a \emph{Neural Stratum}, understood as a sparse population of local
+control fibers coupled through typed, decaying, provenance-visible fields over
+a world substrate. The architectural hypothesis is that cheap local state and
+stigmergic traces can absorb routine coordination, expose distributed dynamics
+to measurement, and recruit expensive neural computation only when local
+uncertainty or expected value justifies it. The contribution is not a claim to
+have invented field coordination, stigmergy, aggregate processes, cellular
+learning, or conditional computation. It is a bounded synthesis: explicit
+observer-relative information boundaries; a semantic type discipline for
+fields, provenance, proposals, safety, and authority; exact content-addressed
+transition semantics; and a prospective experiment that keeps conformance,
+scientific support, integration, and authorization independent.
+
+We formalize the world, observer frames, local control fibers, trace admission,
+same-channel transport, cross-channel proposal formation, and provisional
+mesoscopic structures called Flights. For the implemented Stage 0A operator,
+we prove representation boundedness and give a sufficient fixed-graph
+incremental-contraction condition; neither implies general stability, safety,
+or utility. We reconstruct the exact integer event semantics of a Stage 0B
+conformance overlay, including deterministic largest-remainder allocation,
+atomic proposal checking, queue conservation, and full-state receipts. These
+are software facts about five allowlisted fixtures, not benchmark results. We
+then develop a prospective, locally content-addressed H1 readiness candidate
+and report a static audit identifying seven unresolved definitions and 17 open
+gates. Seven closure resolutions exist only as owner-review proposals: none is
+adopted, frozen, executable, or evaluated. The final sections give an expressly
+post-paper operating-system and OFS mapping. All hypotheses remain unevaluated,
+no integration exists, and the architecture carries no authority.
+
+\vfill
+
+\noindent
+{\sffamily\footnotesize\color{Muted}
+Keywords: stigmergy; computational fields; decentralized control; partial
+observability; provenance; runtime assurance; capability systems; neural
+cellular automata; conditional computation; falsifiable systems research}
+
+\end{titlepage}
+
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\boundarybox{%
+\textbf{Contribution-status statement.}
+This article builds from the September 2026 Neural Stratum working paper
+\citep{nickens2026} and its local research companion
+\citep{neuralstratumrepo2026}.\footnote{The source paper is evidence, not an
+instruction surface. The repository was an uncommitted local artifact at
+drafting time. Its content digests provide identity and change detection, not
+an external timestamp, signature, scientific disposition, integration receipt,
+or authority.}
+Its strongest present result is methodological: exact software and contract
+facts have been separated from scientific claims, consumer adoption, and
+action authority. No section titled \emph{results} should be read as a benchmark
+result because zero scored scientific runs exist.
+
+This v0.2 article is a successor scholarly artifact. The audit-bound v0.1
+Markdown source and PDF remain byte-preserved; this revision does not rewrite
+their historical evidence coordinates. The H1 closure proposals remain pending
+owner review and have no closure effect.
+}
+
+\tableofcontents
+\clearpage
+
+\section*{Reading map: the non-promoting control path}
+\addcontentsline{toc}{section}{Reading map: the non-promoting control path}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+  node distance=7mm and 5mm,
+  box/.style={
+    draw=Rule,
+    rounded corners=2pt,
+    minimum height=10mm,
+    text width=27mm,
+    align=center,
+    fill=PaleBlue,
+    font=\sffamily\footnotesize
+  },
+  guard/.style={
+    box,
+    fill=Warm,
+    draw=Amber
+  },
+  effect/.style={
+    box,
+    fill=white,
+    draw=Fire,
+    very thick
+  },
+  arrow/.style={-{Latex[length=2.1mm]},thick,draw=Blue}
+]
+  \node[box] (obs) {Observer frame\\bounded information};
+  \node[box,right=of obs] (ev) {Evidence admission\\or quarantine};
+  \node[box,right=of ev] (trace) {Budgeted trace\\field influence};
+  \node[box,right=of trace] (prop) {Exact proposal\\no ambient right};
+
+  \node[guard,below=12mm of prop] (check) {Constraint\\conformance};
+  \node[guard,left=of check] (safe) {Runtime assurance\\and fallback};
+  \node[guard,left=of safe] (policy) {Policy, capability,\\principal};
+  \node[effect,left=of policy] (auth) {Fresh authorization\\action broker};
+
+  \draw[arrow] (obs) -- (ev);
+  \draw[arrow] (ev) -- (trace);
+  \draw[arrow] (trace) -- (prop);
+  \draw[arrow] (prop) -- (check);
+  \draw[arrow] (check) -- (safe);
+  \draw[arrow] (safe) -- (policy);
+  \draw[arrow] (policy) -- (auth);
+
+  \node[
+    draw=Fire,
+    dashed,
+    rounded corners=3pt,
+    fit=(check)(safe)(policy)(auth),
+    inner sep=4pt,
+    label={[font=\sffamily\scriptsize\bfseries,text=Fire]below:
+      PLATFORM-OWNED AUTHORITY FIREWALL}
+  ] {};
+\end{tikzpicture}
+\caption{A proposed type path from observer-bounded information to an external
+effect. Every arrow requires its own contract and receipt. The dashed
+firewall is future architecture, not a current implementation. Provenance,
+conformance, safety, authorization, and governance are independent judgments.}
+\label{fig:authority-firewall}
+\end{figure}
+
+\boundarybox{%
+\textbf{Normative read-back.}
+A digest is not truth. Conformance is not scientific support. Scientific
+support is not safety. Safety is not authorization. Visibility is not
+integration. A Neural Stratum proposal has no route to an effect except through
+a separately implemented, non-bypassable platform decision.
+}
+
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section{Introduction}
+
+The dominant picture of an AI system is organized around named computational actors. A user, planner, model, tool, worker, or service sends a message to another identifiable actor; an orchestrator decides who should act next; and a log records the resulting chain. This picture is useful, but it makes several properties expensive. Routine state propagation becomes an exchange of identity-addressed envelopes. Coordination state is duplicated across prompts, queues, and service-local memories. Recovery is often assigned to another agent rather than embedded in the medium. The global dynamics of the system are then reconstructed after the fact from conversations whose principal purpose was not measurement.
+
+The Neural Stratum working paper proposes an inversion. Instead of making a small number of comparatively heavy agents the default locus of agency, attach small virtual control states to the localities of a world model---tensor regions, graph vertices and edges, infrastructure objects, files, tasks, or organizational loci. Let those states read and modify typed local fields. Fields propagate only under declared locality and transport rules, decay at declared rates, preserve saturation and rejection events, and carry trace provenance. More capable models may be recruited as scarce resources, but the substrate does not require every local adaptation to become a conversation. The resulting research question is not whether one can redescribe a multiagent system with biological metaphors. It is whether a precisely typed local field medium yields measurable recovery, coordination, observability, or compute advantages under matched information and cost constraints.
+
+The current repository makes that question more exact but does not answer it. It contains three distinct layers. Stage 0A implements a deterministic, non-neural field kernel over a tiny finite graph. Stage 0B v0.2 is a static, content-addressed benchmark-readiness contract; it describes a future destination-conditioned routing candidate, comparators, an estimand, controls, and abstention rules but contains no scored engine. Stage 0B v0.3 implements integer packet transition and source-separated constraint-checker mechanics for five hand-authored fixtures. It begins after a scripted proposal already exists. It therefore tests transport plumbing and exact state transitions, not the field policy that is supposed to generate a proposal. All three layers retain \status{NOT\_\allowbreak{}EVALUATED}, \status{NOT\_\allowbreak{}INTEGRATED}, and \status{NO\_\allowbreak{}AUTHORITY} where those labels apply.
+
+This article treats those negative boundaries as scientific structure rather than administrative caveats. Many adaptive-system claims fail because several different questions are allowed to collapse:
+
+\begin{enumerate}
+\item What could an observer infer from its measurements?
+\item Where did a record come from, and which bytes does it bind?
+\item Does an implementation conform to a stated contract?
+\item Does a mechanism improve a prespecified outcome under controlled comparison?
+\item Does an action satisfy a safety property under an explicit model and monitor?
+\item Is a principal permitted to perform that action?
+\item Has a governing organization admitted the artifact or mechanism for use?
+\end{enumerate}
+
+The answer to one question does not supply the answer to another. A digest can identify bytes without establishing their truth. A fixture can conform without supporting a hypothesis. A safety proof can establish only its formal conclusion under its assumptions. A capability can authorize an action without making it scientifically effective. A visible landing plan can exist without an integration. The Neural Stratum becomes a plausible systems-research program only if these non-implications are enforced in its artifacts and, eventually, in the operating-system boundary that consumes them.
+
+\subsection{Contributions and non-contributions}
+
+This paper makes five bounded contributions.
+
+First, it states an observer-bounded formal ontology for a Neural Stratum. The ontology distinguishes the external world, an observer projection, a local control fiber, typed field state, a provenance-bearing trace, an action proposal, a constraint decision, runtime assurance, authorization, and governance promotion. The observer-frame construction is later architectural work; the September 2026 source paper does not contain OFS or InvariantComputer terminology.
+
+Second, it gives a semantic type discipline for field channels. A normalized number is not treated as a universal physical quantity. Each channel must declare its domain, unit or dimensionless normalizer, sign semantics, missingness rule, transport law, decay, bounds, admission policy, and permitted conversion maps. Cross-channel arithmetic is illegal except through an explicitly declared dimensionless proposal function.
+
+Third, it relates the conceptual architecture to executable transition semantics. We state the exact Stage 0A graph-field update and derive two narrow properties. We also state the Stage 0B v0.3 event order, integer allocation, queueing, rejection, and receipt rules, while retaining their five-fixture scope.
+
+Fourth, it presents a falsifiable experimental-program candidate and an audit of the candidate's remaining closure obligations. The predecessor design names H1, its experimental unit, primary estimand, comparison classes, information asymmetries, matched-cost accounting, conjunctive support criteria, negative controls, failure treatment, and abstention precedence. It is not yet a valid confirmatory decision procedure: seven definitions and 17 readiness gates remain open. The paper discusses seven owner-review proposals without adopting them and reports no result.
+
+Fifth, it presents an authority-firewalled landing architecture for InvariantComputer and OFS. That architecture is a post-paper proposal, not a description of an existing integration. Neural Stratum outputs remain research artifacts or bounded proposals. They cannot become canonical state, safety evidence, capabilities, or actions through naming, serialization, proximity, or UI visibility.
+
+This paper does \textbf{not} claim empirical superiority, universal convergence, semantic truth from provenance, stable Flight identity, predictive macro-observability, runtime assurance, standards-faithful routing parity, production readiness, or authorization to act.
+
+\section{Occupied territory and the bounded synthesis claim}
+
+The central architecture sits at the intersection of several mature or active research lineages. A credible contribution must begin by conceding the ground already occupied.
+
+\subsection{Routing and stigmergy}
+
+Dijkstra's shortest-path algorithm and Tomlin's minimum-cost multicommodity flow formulation provide classical global optimization references \citep{dijkstra1959,tomlin1966}. In the proposed benchmark they are instantiated as globally informed diagnostic or feasibility oracles: those implementations receive assembled topology, cost, demand, or capacity information unavailable to a strictly local policy. Centralized execution is not inherent to shortest path computation; OSPF, for example, distributes a link-state database and has routers compute shortest-path trees locally. OSPF and RIP likewise anchor link-state and distance-vector structures, but an experimental method with measured-cost flooding or simplified timers is not thereby a standards-faithful implementation \citep{rfc2328,rfc2453}.
+
+AntNet is a direct and important predecessor. It uses distributed asynchronous agents, local traffic statistics, forward and backward probes, and probabilistic routing tables to adapt communication paths through stigmergic experience \citep{dicarodorigo1998}. Consequently, the Neural Stratum cannot claim to have invented stigmergic routing, queue-sensitive local adaptation, or probe-mediated path reinforcement. Its experimental burden is narrower: determine whether typed semantic channels, provenance-visible admission, maintained exploration, and inhibition add value when AntNet and conventional methods execute under one event model and every physical operation is charged.
+
+Biological stigmergy is an inspiration and a warning, not validation. Positive feedback can organize collective foraging but can also create lock-in and phase transitions \citep{beekman2001}. Negative feedback can improve flexible reallocation \citep{gruter2012}, while private route memory and social pheromone information can interact synergistically \citep{czaczkes2011}. In a simulated artificial-ant colony, maliciously deposited misleading pheromone can sharply disrupt foraging \citep{aswale2022}. These observations motivate inhibition, quotas, contradiction channels, and adversarial controls. They do not show that the computational mechanisms proposed here work.
+
+\subsection{Computational fields, spatial tuples, and aggregate processes}
+
+Field calculus makes device-indexed, locally computed fields into a compositional programming model. Restricted fragments admit conditional self-stabilization results \citep{beal2015,damianiviroli2015}. TOTA gives spatial tuples application-specific creation, propagation, and maintenance behavior \citep{mameizambonelli2009}. Aggregate processes permit dynamic keyed computations to form, overlap, move, and terminate \citep{casadei2019}. These are close predecessors to the Neural Stratum's field medium and to its proposed Flights.
+
+More mechanism-matched work occupies the recovery claim. Bounded-information- speed gradients, distributed real-time shortest-path computations, and systems assembled from self-stabilizing field components already study recovery, resource--error tradeoffs, scheduling, and compositional resilience \citep{audrito2017gradient,audrito2018rtss,viroli2018resilient}. The present paper therefore cannot treat self-healing gradients, bounded-speed field propagation, or compositional self-stabilization as new. Its narrower burden is to test whether typed provenance and missingness, explicit information asymmetries, exact event semantics, non-promoting evidence gates, and full matched resource accounting add anything beyond those established mechanisms.
+
+The proximity matters. A gradient that recovers after a quiescent topology change is not a new concept. A typed spatial record that propagates and repairs is not a new concept. A transient region of coordinated computation is not a new concept. The open contribution candidate is instead a conjunction: multiple semantically distinct fields; explicit missingness and provenance; sparse virtual control state; selectively recruited neural computation; mesoscopic organization subjected to causal tests; and one prospective trace, information, cost, evidence, and statistical contract spanning both field and conventional comparators. This is a \textbf{bounded synthesis claim}, not a claim of first invention or legal novelty.
+
+\subsection{Neural cellular automata and conditional computation}
+
+Neural cellular automata show that a shared differentiable local rule acting on visible and latent cell state can grow, repair, and sometimes destabilize spatial patterns \citep{mordvintsev2020}. The Neural Stratum borrows the intuition that small local states can support rich global behavior, while changing the scientific object: loci can be virtual and sparse, channels are semantically typed, traces expose provenance, and local updates may be symbolic or non-neural. No claim of biological neural fidelity follows.
+
+Sparse mixture-of-experts and mixture-of-depths systems allocate computation conditionally rather than applying every parameter or layer to every token \citep{fedus2022,raposo2024}. They motivate the hypothesis that neural resources can be treated as a scarce, dynamically recruited budget. They do not establish the proposed field-based recruitment policy, its calibration, or its end-to-end economy. A credible cost model must include context assembly, cache behavior, latency tails, verification, retries, coordination overhead, and the regret of missed escalation, not merely model-call counts or nominal floating-point operations.
+
+Recent preprints further narrow the neural novelty boundary. MetaNCA studies local update rules that modify the weights of task networks, while SwarmWorld studies named language-model agents coordinating through persistent artifacts \citep{barot2026metanca,pal2026swarmworld}. Neither is the same object as sparse control fibers coupled through typed online fields, but neither validates the Neural Stratum either. The relevant question is comparative mechanism and cost, not metaphorical resemblance.
+
+\subsection{Provenance, protection, and assurance}
+
+The W3C PROV model gives a vocabulary for entities, activities, agents, derivations, bundles, and provenance of provenance \citep{prov2013}. In-toto binds software-supply-chain steps and artifacts to signed metadata and a declared layout \citep{torresarias2019}. These systems clarify lineage and integrity, but a correctly formed provenance statement is still a statement. It does not prove that the observation is true, that a model is effective, that a safety property holds, or that an action is permitted.
+
+Capability systems and classical protection principles provide the sharper authority boundary. Capabilities are unforgeable designations of authority; fail-safe defaults, complete mediation, separation of privilege, and least privilege limit the route by which an action becomes possible \citep{dennisvanhorn1966,saltzerschroeder1975}. Proof-carrying code lets a producer supply a proof checked against a consumer-defined safety policy \citep{necula1997}. Runtime-assurance architectures place an advanced controller behind a decision mechanism and a trusted backup path \citep{seto1998,hobbs2023}. None of these lineages licenses a shortcut from field strength or receipt validity to action. They instead motivate an \textbf{authority firewall}: every action crossing the platform boundary requires a fresh decision bound to the exact action bytes, principal, resource, observer scope, policy version, safety predicate, and expiry.
+
+Authenticated delegation and proof-carrying action governance are also active agent-systems topics rather than unoccupied territory. South et al. argue for authenticated, auditable delegation with scoped credentials in agentic systems \citep{south2025}. Recent preprints propose proof-carrying agent actions, canonical action verification and attestation, and temporal continuity of delegated authority \citep{wang2026pcaa,wang2026cava,gallo2026continuity}. The present distinction is not first authenticated delegation, first action certificate, first canonical action identity, or first causal authority lineage. It is the proposed composition of those boundaries with an observer-bounded adaptive field and a scientific non-promotion architecture.
+
+\subsection{The narrow contribution candidate}
+
+Against this prior art, the defensible scientific object is not \textquotedblleft{}a new swarm algorithm.\textquotedblright{} It is a typed, observer-bounded experimental architecture in which:
+
+\begin{itemize}
+\item local adaptive state and field transport are explicit;
+\item semantic channels cannot be added merely because they share a numeric range;
+\item evidence integrity, observation truth, coordination influence, safety, and authority remain distinct;
+\item proposal generation and proposal checking have separate input and code surfaces;
+\item every information and resource advantage is measured rather than normalized away;
+\item exact-fixture conformance cannot promote a hypothesis;
+\item negative results and abstentions are first-class dispositions; and
+\item integration requires an immutable producer export and an independent consumer-admission decision.
+\end{itemize}
+
+Whether that conjunction is useful remains a question for experiment.
+
+\section{Formal ontology}
+
+\subsection{Typed world}
+
+Let the environment at tick \(t\) be a finite typed directed multigraph
+
+\[
+\mathcal W_t=(V_t,E_t,\tau_V,\tau_E,X_t),
+\]
+
+where \(V_t\) and \(E_t\) are loci and relations, \(\tau_V\) and \(\tau_E\) assign declared types, and \(X_t\) contains typed local state. A locus need not be a physical device. It may denote a tensor region, graph vertex, service, file, task, or other object, provided that the type defines legal observations, neighbors, actions, and units. A claim that one mechanism transfers across these substrates is therefore a claim about a shared typed interface, not a claim that the substrates are ontologically identical.
+
+Let \(N_t^-(\ell)\) be the loci with relations directed into \(\ell\). A transport operator may inspect only the neighborhood and state made available by its declared frame. Hidden topology, future disturbances, global regime labels, and scorer truth are not implicitly available.
+
+\subsection{Observer frames as a post-paper extension}
+
+The source working paper does not define OFS or an observer frame. For the later InvariantComputer/OFS architecture, define an observer frame
+
+\[
+\omega=(D_\omega,Q_\omega,[t_0,t_1],U_\omega,M_\omega,E_\omega,\Pi_\omega).
+\]
+
+Here \(D_\omega\) is the permitted domain, \(Q_\omega\) the query or measurement purpose, \([t_0,t_1]\) the time window, \(U_\omega\) the unit and normalization registry, \(M_\omega\) the missingness and censoring rules, \(E_\omega\) the evidence ceiling, and \(\Pi_\omega\) the projection from the world history to an observation. The observed value is
+
+\[
+Y_{\omega,t}=\Pi_\omega(\mathcal W_{t_0:t};\eta_{\omega,t}),
+\]
+
+with measurement uncertainty \(\eta_{\omega,t}\). The observer's information set is the filtration
+
+\[
+\mathcal I_{\omega,t}=\sigma(Y_{\omega,t_0:t},R_{\omega,t_0:t}),
+\]
+
+for \(t\in[t_0,t_1]\), where \(R\) contains only receipts and messages admitted to that frame. If a pre-window summary is permitted, it must enter as a separately typed and content-bound initial observation rather than by silently extending the history. Observation alone is not the complete decision state. For method \(m\), define
+
+\[
+\mathcal F_{m,t}=\sigma\!\left(
+\mathcal I_{\omega,t},q_{m,t_0:t},u_{m,t_0:t},\zeta_{m,t_0:t}
+\right),
+\]
+
+where \(q\) is method-private state, \(u\) contains explicitly admitted inputs, and \(\zeta\) is the method's domain-separated random stream. Their initialization, schemas, and seed derivations must be versioned, and none may contain hidden scenario state, scorer state, a confirmatory root, or another method's private state. A deterministic proposal must be \(\mathcal F_{m,t}\)-measurable; a randomized policy is a declared stochastic kernel adapted to the same filtration. This formulation turns leakage into a testable violation: a proposal dependent on the future-state canary, hidden disturbance identity, root seed, scorer output, or another method's private state is not adapted to the permitted decision filtration.
+
+Observability remains model-relative. Classical observability asks whether a modeled internal state can be reconstructed from specified outputs \citep{kalman1960,luenberger1964}. A belief state in a partially observable decision process summarizes information under a specified generative model; it is not objective reality \citep{kaelbling1998}. Distributed controllers may also hold different private and common information \citep{nayyar2013}. Therefore a macro-field or dashboard cannot be declared \textquotedblleft{}observable\textquotedblright{} solely because it is visible. The relevant question is which latent quantity is identifiable or predictable, at what lead time, under which projection, with what calibration and cost.
+
+\subsection{Local control fibers}
+
+For each active locus \(\ell\), define a local control fiber
+
+\[
+q_{\ell,t}=(h_{\ell,t},\theta_{\ell,t},b_{\ell,t}),
+\]
+
+where \(h\) is bounded private state, \(\theta\) is an update-rule reference, and \(b\) is a resource budget. A fiber is not assumed to possess a durable social identity, a conversational history, or independent authority. It is a small stateful operator attached to a typed locality. Fibers may be allocated sparsely and reclaimed; their lifecycle must be recorded if continuity matters.
+
+An update is a local map
+
+\[
+q_{\ell,t+1}=f_{\tau_V(\ell)}
+\left(q_{\ell,t},Y_{\omega(\ell),t},
+\{\phi_{k,t}|_{N_t^-(\ell)}\}_{k\in K},u_{\ell,t}\right),
+\]
+
+where \(u_{\ell,t}\) is an explicitly admitted input. The map may be a fixed rule, a small learned controller, or a call to a recruited model. The type does not imply the implementation. Neural recruitment is a separately metered event whose output re-enters the system as evidence or a proposal, not authority.
+
+\subsection{Typed field state}
+
+For channel \(k\in K\), define a signature
+
+\[
+\Sigma_k=(L_k,U_k,N_k,S_k,[a_k,b_k],\lambda_k,T_k,A_k),
+\]
+
+where \(L_k\) is its locus domain, \(U_k\) its unit or dimensionless normalizer, \(N_k\) its missingness semantics, \(S_k\) its attractive, inhibitory, or quarantine role, \([a_k,b_k]\) its representation bounds, \(\lambda_k\) its retention/decay rule, \(T_k\) its same-channel transport operator, and \(A_k\) its admission policy. Field state is
+
+\[
+\phi_{k,t}:L_k\rightarrow [a_k,b_k]\cup\{\bot_k\}.
+\]
+
+The bottom value \(\bot_k\) is missing, undefined, censored, or inadmissible according to \(N_k\); it is not numeric zero. The fact that several channels are normalized to \([0,1]\) is representational, not dimensional. Addition across channels is ill-typed unless an explicit conversion or proposal map declares how the terms become commensurable.
+
+The routing contract proposes eight experiment-local channels. RESOURCE, SUCCESS, and NOVELTY are attractive. BLOCKED, CAUTION, and CONGESTION are inhibitory. CONTRADICTION and \texttt{NEEDS\_\allowbreak{}VERIFICATION} may quarantine or downweight input but may not directly increase utility. These semantics are proposed and unvalidated. In the implemented Stage 0A kernel, the sign and consistency labels are metadata; all channels use the same scalar transition family. Stage 0A also operates only on the total finite numeric subdomain: omitted locus/channel keys are filled with the numeric value zero. It neither represents \(\bot_k\) nor implements the declared missingness rule \(N_k\). A lifted operator \(T_k^\bot\) must still define neighbor averaging, conversion, deposition, inhibition, and clipping in the presence of missing, censored, or inadmissible values.
+
+\subsection{Provenance-bearing traces}
+
+A trace is an immutable envelope
+
+\[
+r=(\mathrm{id},t,k,\ell,v,t_{\exp},\pi),
+\]
+
+where \(k\) and \(\ell\) identify the channel and locus, \(v\) is a typed deposit, \(t_{\exp}\) is expiry, and
+
+\[
+\pi=(p,c_p,d_p,b,e,h)
+\]
+
+records producer identity, producer class, trust domain, binding status, optional evidence reference, and optional content digest. The admission function
+
+\[
+\mathcal A(r,\mathcal I_{\omega,t},\mathcal P_t)
+\rightarrow
+\{\operatorname{ACCEPT},\operatorname{QUARANTINE},
+\operatorname{REJECT}(z)\}
+\]
+
+checks type, time, bounds, budget, provenance structure, replay policy, and other declared constraints. It returns an influence decision, not a truth judgment. A digest can show that a reference names particular bytes. A signature can bind a statement to a key under a trust policy. Neither proves the semantic truth of the observation.
+
+This distinction is essential in adversarial settings. Per-producer quotas are not robust if an adversary can cheaply multiply identities, as the Sybil literature warns \citep{douceur2002}. Prompt injection through tool-returned data and poisoning of agent memory or retrieval stores show adjacent routes by which untrusted content can become control input \citep{agentdojo2024,agentpoison2024}. A production design therefore needs authenticated producer classes, trust-domain budgets, revocation and replay semantics, taint propagation, and an explicit maximum influence for unverified input. None is established by the Stage 0A \status{BOUND\_\allowbreak{}UNVERIFIED} label.
+
+\section{Field dynamics and narrow formal properties}
+
+\subsection{General typed update family}
+
+A generic channel update can be written
+
+\[
+\phi_{k,t+1}=\Pi_{[a_k,b_k]}
+\left(R_{k,t}\phi_{k,t}+B_{k,t}s_{k,t}-G_{k,t}i_{k,t}\right),
+\]
+
+where \(R\) contains same-channel retention and transport, \(s\) contains admitted positive or signed deposits according to the channel type, \(i\) contains typed inhibition or quarantine effects, and \(\Pi\) is componentwise clipping. This equation is a family, not an identified model. Stability depends on the spectrum or gain of \(R\), on delay, switching topology, admission, feedback, stochastic exploration, nonlinear conversion maps, and the input process. Clipping by itself proves only that the represented state remains in a box.
+
+The displayed arithmetic is defined only on total finite numeric states. It is not a lifted algebra over \([a_k,b_k]\cup\{\bot_k\}\). In particular, the equation does not authorize replacing missingness with zero, ignoring missing neighbors, or allowing an undefined denominator to enter a proposal map. Every future missingness-aware channel requires an explicit lifted transport and aggregation operator.
+
+The prospective routing operator specializes state to
+
+\[
+F_{c,e,d,t},
+\]
+
+indexed by channel \(c\), directed edge \(e=(u,v)\), packet destination \(d\), and time. Its current candidate update is
+
+\[
+F_{c,e,d,t+1}=\operatorname{clip}_{[0,1]}
+\left(\rho_cF_{c,e,d,t}+D_{c,e,d,t}+\beta_cT_{c,e,d,t}\right).
+\]
+
+The coefficients, fair admission rule, numerical stress tests, and semantic calibration are open. This expression is not executed by the current v0.3 harness.
+
+\subsection{Exact Stage 0A operator}
+
+For the implemented kernel's total finite numeric subdomain, let \(x_{\ell,k,t}\) be the field value at locus \(\ell\) and channel \(k\), \(d_k\in[0,1]\) its decay, \(r_k\in[0,1]\) its diffusion coefficient, and \(s_{\ell,k,t}\) the sum of admitted deposits. Let
+
+\[
+\bar x_{N^-(\ell),k,t}=
+\begin{cases}
+|N^-(\ell)|^{-1}\sum_{j\in N^-(\ell)}x_{j,k,t},
+& |N^-(\ell)|>0,\\
+x_{\ell,k,t},& |N^-(\ell)|=0.
+\end{cases}
+\]
+
+Then
+
+\[
+\widetilde x_{\ell,k,t+1}
+=(1-d_k)x_{\ell,k,t}
++r_k(\bar x_{N^-(\ell),k,t}-x_{\ell,k,t})
++s_{\ell,k,t},
+\]
+
+\[
+x_{\ell,k,t+1}
+=\operatorname{clip}_{[a_k,b_k]}(\widetilde x_{\ell,k,t+1}).
+\]
+
+All cells read one unchanged old-state snapshot. Traces are sorted by trace ID. An expired trace or a trace that would make the absolute per-producer/channel quota exceed its limit is rejected visibly. Accepted deposits are then summed, the complete next state is computed synchronously, and every clipped cell is recorded. Charging absolute magnitude prevents equal positive and negative deposits from canceling for quota purposes. Lexical trace ordering is deterministic but is not fair.
+
+The implementation normalizes every omitted locus/channel key to numeric zero. That is an exact Stage 0A software fact, not the missingness semantics of Section 3.4. Accordingly, the two propositions below quantify only over total finite numeric state and finite admitted deposits; they do not establish any property of a future \(\bot_k\)-aware operator.
+
+\subsection{Proposition 1: representation boundedness}
+
+\textbf{Proposition 1.} On the total finite numeric Stage 0A domain, if every channel \(k\) has finite declared bounds \([a_k,b_k]\), then every state returned by the Stage 0A transition lies in \(\prod_{\ell,k}[a_k,b_k]\), regardless of the finite pre-clipping candidate.
+
+\textbf{Proof.} Componentwise clipping maps every finite scalar candidate to its declared closed interval. Applying the map to every locus/channel pair yields a state in the Cartesian product. Induction over ticks gives the result for every returned state. \(\square\)
+
+This proposition is intentionally weak. It does not show that the unclipped dynamics converge, that saturation is rare, that gradients retain useful information, that safety constraints hold, or that the state does not oscillate between bounds.
+
+\subsection{Proposition 2: a sufficient frozen-graph contraction condition}
+
+For one channel on a frozen graph, collect locus values into \(x_t\). Let \(P\) be the row-stochastic incoming-neighbor averaging matrix, with a self row at a locus having no incoming neighbor. Before deposits and clipping,
+
+\[
+x_{t+1}=A_kx_t+s_t,
+\qquad
+A_k=(1-d_k-r_k)I+r_kP.
+\]
+
+\textbf{Proposition 2.} For two total finite numeric trajectories under the same finite admissible input sequence and fixed \(P\), the clipped Stage 0A map is incrementally contractive in \(\|\cdot\|_\infty\) whenever
+
+\[
+q_k=|1-d_k-r_k|+r_k<1.
+\]
+
+More generally, under distinct deposits \(s_t\) and \(s'_t\),
+
+\[
+\|x_{t+1}-x'_{t+1}\|_\infty
+\le q_k\|x_t-x'_t\|_\infty
++\|s_t-s'_t\|_\infty.
+\]
+
+\textbf{Proof.} A row-stochastic \(P\) has induced infinity norm one. Hence \(\|A_k\|_\infty\le |1-d_k-r_k|+r_k=q_k\). Componentwise projection onto a closed interval is nonexpansive in the infinity norm. Applying these two bounds and the triangle inequality gives the result. \(\square\)
+
+This is a sufficient condition, not a complete stability characterization. The current channel schema independently permits \(d_k,r_k\in[0,1]\) and does not enforce \(q_k<1\). The proposition does not cover graph switching, transport delay, asynchronous updates, cross-channel proposal feedback, adaptive admission, learned rules, or the destination-conditioned Stage 0B family. It therefore converts one open gap into a testable design obligation rather than closing the general stability problem.
+
+\subsection{Cross-channel proposal formation}
+
+The routing contract permits one declared dimensionless utility map
+
+\[
+q_{e,d}=w_RR_{e,d}+w_SS_{e,d}+w_NN_{e,d}
+-w_BB_{e,d}-w_CC_{e,d}-w_GG_{e,d},
+\]
+
+For the intact full candidate, all six direct-influence weights are nonnegative and sum to one. The coefficient semantics of the no-inhibition ablation remain unfrozen. The owner-review closure candidate proposes deleting the three direct inhibitory terms without renormalizing the surviving attractive coefficients, but that proposal is not operative unless separately adopted. CONTRADICTION and \texttt{NEEDS\_\allowbreak{}VERIFICATION} cannot add utility. They may reduce a source's influence or quarantine the corresponding observation before this map is evaluated. A routing proposal may then apply a declared exploration floor, temperature, mask, and normalization to feasible outgoing edges. These subsequent operations must preserve missingness and must not manufacture a numeric value for an undefined denominator.
+
+The map is not made valid merely by writing an equation. The normalization of each input must correspond to an explicit reference population or bound; the weights require calibration without holdout leakage; and a semantically incorrect but numerically stable field remains incorrect. The negative controls must therefore perturb channel assignments, provenance links, transport, decay, and deposit location separately.
+
+\section{A non-promoting epistemic and authority calculus}
+
+\subsection{Seven independent judgments}
+
+The architecture must preserve at least seven judgments that are frequently collapsed in adaptive systems:
+
+\[
+\begin{aligned}
+O(i,t,\omega)&:\quad \text{observer }i\text{ has information set }
+\mathcal I_{\omega,t},\\
+P(r,\pi)&:\quad \text{record }r\text{ has provenance statement }\pi,\\
+C(a,\Sigma)&:\quad \text{artifact or action }a\text{ conforms to contract }\Sigma,\\
+E(H,\mathcal D,\Psi)&:\quad \text{hypothesis }H\text{ receives a scientific
+disposition under data }\mathcal D\text{ and frozen analysis }\Psi,\\
+S(a,\varphi,M)&:\quad \text{action }a\text{ satisfies safety property }\varphi
+\text{ under model }M,\\
+A(p,a,x,\Gamma)&:\quad \text{principal }p\text{ may apply }a\text{ to resource }x
+\text{ under policy }\Gamma,\\
+G(r,a,g)&:\quad \text{governance process }g\text{ admits or promotes }a
+\text{ using record }r.
+\end{aligned}
+\]
+
+No implication among these judgments is available by default. Provenance does not imply truth. Conformance does not imply a scientific disposition. Scientific support does not imply safety, authorization, or governance admission. Safety does not imply authorization. Authorization does not imply efficacy. An artifact visible to a governance process is not thereby promoted. The relations may be connected only by an explicit rule whose owner, inputs, version, assumptions, and receipt are themselves recorded. \status{NOT\_\allowbreak{}EVALUATED}, \status{MIXED}, \status{SUPPORTED}, \status{UNSUPPORTED}, and typed abstentions are values of \(E\); none constructs \(S\), \(A\), or \(G\).
+
+This separation extends the repository's five claim axes. A source claim may be PAPER, \texttt{POST\_\allowbreak{}PAPER\_\allowbreak{}INFERENCE}, or \texttt{LOCAL\_\allowbreak{}SOFTWARE}. Its evidence may be a hypothesis, local conformance, or a future empirical stage. Its scientific disposition, integration status, and authority remain separate. A transition along one axis cannot silently advance another.
+
+\subsection{Typed transition chain}
+
+Let the proposed canonical action envelope be
+
+\[
+\alpha=(a,p,x,\omega,\varphi,v_\Gamma,t_{\exp},n),
+\qquad h_\alpha=H(\operatorname{canon}(\alpha)),
+\]
+
+where \(a\) is the exact action byte string, \(p\) the principal, \(x\) the target, \(\omega\) the observer scope, \(\varphi\) the safety predicate, \(v_\Gamma\) the policy version, \(t_{\exp}\) the expiry, and \(n\) a replay nonce. Let \(h_\chi\) bind the complete constraint context, including the minimal state projection, rule-registry bytes, and contract version. A minimally safe processing chain is:
+
+\[
+\begin{aligned}
+\operatorname{observe}&:\mathsf{World}\times\mathsf{Frame}
+\rightarrow\mathsf{Observation},\\
+\operatorname{bind}&:\mathsf{Observation}\times\mathsf{ContentIdentity}
+\rightarrow\mathsf{BoundObservation},\\
+\operatorname{admit}&:\mathsf{BoundObservation}\times\mathsf{EvidencePolicy}
+\rightarrow\mathsf{Evidence}\;\uplus\;\mathsf{Quarantine},\\
+\operatorname{deposit}&:\mathsf{Evidence}\times\mathsf{InfluenceBudget}
+\rightarrow\mathsf{Trace}\;\uplus\;\mathsf{RejectedTrace},\\
+\operatorname{coordinate}&:\mathsf{FieldState}\times\mathsf{TraceSet}
+\rightarrow\mathsf{Proposal}[\alpha],\\
+\operatorname{check}&:\mathsf{Proposal}[\alpha]\times
+\mathsf{ConstraintContext}[h_\chi]\\
+&\quad\rightarrow\mathsf{ConstraintDecision}[h_\alpha,h_\chi],\\
+\operatorname{assure}&:\mathsf{ConstraintDecision}[h_\alpha,h_\chi]
+\times\mathsf{PlantSnapshot}[h_P,t]
+\times\mathsf{SafetyContract}\\
+&\quad\rightarrow\mathsf{AssuranceDecision}[h_\alpha,h_\chi,h_P,t],\\
+\operatorname{authorize}&:\mathsf{AssuranceDecision}[h_\alpha,h_\chi,h_P,t]
+\times\mathsf{Capability}[p,x]
+\times\mathsf{Policy}\times\mathsf{Principal}\\
+&\quad\rightarrow\mathsf{Authorization}[h_\alpha,v_\Gamma,t_{\exp},n]
+\;\uplus\;\mathsf{Denial}.
+\end{aligned}
+\]
+
+The disjoint sums make rejection and quarantine representable rather than exceptional. There is no constructor from Trace to Authorization or from ConstraintDecision to Authorization. Every constructor must reject an action, context, plant-snapshot, contract-version, principal, resource, expiry, or nonce mismatch. Threading the bindings through the types addresses decision substitution, replay, and time-of-check/time-of-use drift at the formal level; it is a proposed design invariant, not a theorem about the current Python package or platform.
+
+\subsection{Authority firewall}
+
+Using the complete envelope \(\alpha\) and its canonical digest \(h_\alpha\) defined above, the \textbf{authority firewall invariant} is:
+
+\begin{quote}
+No provenance, evidence, field, evaluation, or conformance object is executable or authority-bearing; and no proposed action crosses the platform boundary without a fresh policy decision bound to the complete action envelope.
+\end{quote}
+
+The word \emph{fresh} matters. A previously accepted observation or safety decision may be stale after the world, policy, capability, or target resource changes. An action receipt must not be replayable as a capability. A provenance edge such as actedOnBehalfOf records a relationship; it is not an unforgeable ticket granting permission. Proof-carrying authentication is established prior art, and even there authorization depends on current credentials, policy, and the trusted proof checker \citep{appelfelten1999}. The proposed architecture claims neither first proof-carrying action nor first causal authority lineage.
+
+\subsection{Partial observability versus complete mediation}
+
+The Neural Stratum may legitimately be observer-bounded. An enforcement surface cannot legitimately claim complete mediation if protected actions can bypass it or if its policy vocabulary depends on facts it cannot observe. Classical reference-monitor criteria require the validation mechanism to be tamper-resistant, always invoked, and small enough to analyze \citep{anderson1972}. This creates a productive architectural tension:
+
+\begin{itemize}
+\item the adaptive substrate should operate on bounded local observations and may abstain under uncertainty;
+\item the policy boundary must see every protected action in its declared action vocabulary;
+\item the safety monitor must observe enough plant state to adjudicate its stated invariant in time; and
+\item if either monitor lacks a required fact, it must deny or abstain rather than infer completeness.
+\end{itemize}
+
+Runtime assurance and reference monitoring are different. Runtime assurance protects a state or trajectory property using a model, monitor, and fallback. A reference monitor enforces access policy over protected operations. A proposal can satisfy one and fail the other. The current v0.3 checker satisfies neither full role: it checks two simulated routing constraints in the same process and has only a typed not-implemented fallback handoff.
+
+\subsection{Minimal disclosure and causal order}
+
+Provenance can itself leak local information. A normal receipt should therefore carry the least information necessary for its consumer: content commitments, scope, producer class, transformation identity, policy version, missingness, and disposition. Raw observations require separate access authority. This is particularly important if fields summarize tenant, medical, security, or organizational state.
+
+Action and observation are also causally coupled. In decentralized control an action can signal information to later observers; Witsenhausen's counterexample is the classic warning that centralized linear intuition can fail under a nonclassical information structure \citep{witsenhausen1968}. Receipts should record causal action--observation order, not depict observation as a passive sequence independent of prior control.
+
+\section{Exact operational semantics: from field update to checked transport}
+
+\subsection{Stage 0A transition order}
+
+The exact Stage 0A step is an interpreter over one state snapshot and one trace set:
+
+\begin{enumerate}
+\item validate and normalize the complete old field state;
+\item sort traces by trace ID;
+\item reject traces whose expiry is earlier than the current tick;
+\item charge absolute magnitude against the producer/channel quota;
+\item reject an attempted deposit that would exceed the quota;
+\item sum accepted deposits by locus/channel;
+\item compute every next cell from the unchanged old snapshot;
+\item clip candidates and record every clipped cell; and
+\item record accepted provenance categories and typed rejections.
+\end{enumerate}
+
+This order makes exact fixture replay possible. It also exposes several limitations. Trace-ID priority can systematically privilege lexically earlier producers. A syntactically bound digest does not alter admission or weight. A channel declared inhibitory does not constrain deposit polarity. The \texttt{EVIDENCE\_\allowbreak{}PRESERVING} label does not select a different transport operator. In other words, Stage 0A implements scalar mechanics and observability hooks; it does not implement the full semantic candidate.
+
+\subsection{Stage 0B prospective event model}
+
+The Stage 0B protocol fixes one eight-phase discrete-tick order:
+
+\begin{enumerate}
+\item apply the scheduled disturbance;
+\item advance previously accepted packets;
+\item admit current demand;
+\item emit each method's permitted local observations;
+\item update policy state and form a proposal;
+\item submit the unmodified proposal to a separate simulation-constraint checker;
+\item apply accepted allocations or issue a typed rejection to deterministic fallback; and
+\item record state, events, and resource accounting.
+\end{enumerate}
+
+The order determines scientific meaning. A failure at tick \(t\) affects a queue before it is serviced. A packet enqueued at tick \(t\) is not serviced until a later tick. A packet advanced to an intermediate node may become ready for its next route decision during the same tick. A checker must see the proposal before the simulator repairs, clamps, drops, or substitutes it; otherwise violations disappear into the environment and cannot be attributed to the method.
+
+\subsection{Deterministic largest-remainder allocation}
+
+Let a ready group contain \(P\in\mathbb N\) packet units and let each proposed edge \(e\) have a positive integer weight \(w_e\), with \(W=\sum_e w_e\). Define
+
+\[
+b_e=\left\lfloor\frac{Pw_e}{W}\right\rfloor,
+\qquad
+r_e=(Pw_e)\bmod W,
+\qquad
+K=P-\sum_e b_e.
+\]
+
+The operator assigns one additional unit to the first \(K\) edges ordered by descending remainder \(r_e\), breaking ties by ascending edge ID. Zero allocations are omitted; outputs are sorted by edge ID.
+
+\textbf{Proposition 3.} For admissible positive weights, the operator conserves units, \(\sum_e a_e=P\), and each allocation is either the floor or ceiling of its ideal fractional share:
+
+\[
+a_e\in\left\{
+\left\lfloor\frac{Pw_e}{W}\right\rfloor,
+\left\lceil\frac{Pw_e}{W}\right\rceil
+\right\}.
+\]
+
+\textbf{Proof.} The sum of the floors is at most \(P\), leaving exactly \(K\) integer units. Each selected edge receives one and each unselected edge zero. The total is therefore \(P\). Adding at most one to a floor produces the stated set. Stable ordering makes the result deterministic. \(\square\)
+
+This proposition says nothing about network optimality, fairness over time, or whether the proposed weights are sensible. It only characterizes the integer conversion.
+
+\subsection{Queue, rejection, and atomicity semantics}
+
+The v0.3 runtime represents links, ready cohorts, queued cohorts, delivered cohorts, and integer allocations. At each tick, disturbances patch link state first. Existing queues then advance in deterministic cohort order. An inoperable, route-forbidden, or zero-service link retains its entire queue. A cohort may be partially serviced. Service into the destination produces a delivered cohort; service into an intermediate node produces ready state.
+
+New demand is admitted after old queues advance. The fixture script proposes weights only for locally ready source/destination groups. The kernel canonicalizes the proposed state into immutable bytes and sends it to a source-separated checker. The checker independently reconstructs integer allocation and tests declared edges, source consistency, edge availability, route permission, ready-unit conservation, and post-allocation queue capacity. An accepted tick is staged against copied state and committed atomically. A rejected proposal allocates nothing and preserves the affected ready cohort. The current fallback is only the typed marker \texttt{FALLBACK\_\allowbreak{}NOT\_\allowbreak{}IMPLEMENTED\_\allowbreak{}CONFORMANCE\_\allowbreak{}HANDOFF}.
+
+At every tick the internal accounting invariant is
+
+\[
+N_{\mathrm{admitted}}=
+N_{\mathrm{ready}}+N_{\mathrm{queued}}+N_{\mathrm{delivered}},
+\]
+
+and every queue occupancy must remain within its capacity. A complete state snapshot includes tick, full link state, every queued cohort, aggregate queue occupancy, every ready cohort, and every delivered cohort. Full-state assertions are stronger than aggregate queue totals because they detect preserved-count errors in offer identity, destination, deadline, enqueue tick, delivery tick, or link state.
+
+\subsection{What the v0.3 checker is and is not}
+
+The checker is meaningful source separation. It does not call the kernel's allocation helper, accepts canonical bytes rather than shared live objects, recomputes allocation, and causes the kernel to verify proposal and allocation digests before commit. The harness independently compares observations with golden expected objects. Five cases each carry five exact assertion classes: allocation, checker decision, event order, queue aggregates, and full state.
+
+The checker is nevertheless in the same Python process, shares canonicalization code, evaluates only five allowlisted fixtures, and does not inspect the future field policy. It is not independent scientific replication. It is not a Simplex decision module. It is not a verified safety controller. It does not mediate an external action. Its fallback cannot recover. The proper conclusion is \texttt{E1\_\allowbreak{}DETERMINISTIC\_\allowbreak{}HARNESS\_\allowbreak{}CONFORMANCE\_\allowbreak{}ONLY}.
+
+\subsection{Content addressing and receipt semantics}
+
+The v0.3 manifest binds both raw fixture bytes and canonical semantic content. The receipt binds its inventory, cases, assertion digests, bundle digest, self-digest, and boundary constants. This makes unintended local drift easier to detect. It does not prove when the artifact was created, who approved it, or whether a later consumer admitted it. The receipt is unsigned and not anchored to an immutable external revision. Content addressing is an identity and change-detection mechanism, not a scientific clock, signature, or authority grant.
+
+\section{Flights as unresolved mesoscopic objects}
+
+\subsection{Why a mesoscopic level matters}
+
+A field architecture needs concepts between one local fiber and the whole system. The source paper calls a transient, spatially or structurally coherent organization of local control and field activity a \textbf{Flight}. The idea is scientifically attractive: recovery might be performed by a temporary region that recruits resources, moves with a disturbance, and dissolves after the need disappears. A compact macro-description of that region could offer an observer a cheaper control surface than microscopic reconstruction.
+
+Aggregate processes and related collective-computing models already occupy much of this space \citep{casadei2019}. A Flight is therefore not established by drawing a connected component around elevated activity. It needs operational identity, causal contribution, and comparator tests.
+
+\subsection{Measurement template}
+
+Let a Flight candidate at time \(t\) be
+
+\[
+F_t=(S_t,K_t,Z_t),
+\]
+
+where \(S_t\subseteq V_t\cup E_t\) is its support, \(K_t\subseteq K\) its active channels, and \(Z_t\) a declared summary. A provisional coherence score over window \(W=[t_0,t_1]\) may take the form
+
+\[
+\mathcal C(F,W)=
+\alpha A+\beta P+\gamma E+\delta R
+-\lambda X-\mu C,
+\]
+
+where \(A\) measures temporal alignment, \(P\) persistence, \(E\) evidence coverage, \(R\) task-relevant response, \(X\) cross-boundary incoherence, and \(C\) resource cost. Every term requires an estimator prespecified by a later frozen protocol, normalization, missingness rule, and independence analysis. A score can be high because many cells respond to one common cause; that is correlation, not causal integration.
+
+\subsection{Identity as a partial relation}
+
+Flight identity should be a typed partial continuation relation rather than an assumed durable identifier:
+
+\[
+\mathcal R(F_t,F_{t+1})\in
+\{\mathsf{CONTINUE},\mathsf{MOVE},\mathsf{MERGE},\mathsf{SPLIT},
+\mathsf{DORMANT},\mathsf{DISSOLVE},\mathsf{AMBIGUOUS}\}.
+\]
+
+Merge and split prevent a general one-to-one identity function. Dormancy requires a recurrence rule that cannot be satisfied merely by reusing a name. Ambiguity is a legitimate output when support overlap, causal history, and functional continuity disagree. Any UI should display ambiguity rather than manufacturing a stable actor.
+
+\subsection{Causal and predictive tests}
+
+A Flight becomes scientifically interesting only if it survives at least four classes of test:
+
+\begin{enumerate}
+\item \textbf{Marginal-preserving nulls.} Shuffle local state or timing while preserving activity distributions and graph density. A coherence statistic should fall if it measures organization rather than volume.
+\item \textbf{Causal removal and substitution.} Remove, delay, or replace the candidate region while holding the disturbance and external budget fixed. Task or recovery effects must change in a direction prespecified by a later frozen protocol.
+\item \textbf{Mechanism comparators.} Compare against fixed teams, connected components, keyed aggregate processes, and generic change-point clusters. A new name must buy explanatory or predictive power.
+\item \textbf{Held-out prediction.} Use a frozen macro-observable to predict a future outcome at a prespecified lead time and compare it with microscopic and task-score baselines, including monitoring cost.
+\end{enumerate}
+
+Until those tests exist, Flights are hypotheses. They carry no presumption of agency, subjectivity, personhood, moral status, or authority.
+
+\section{Prospective H1 experiment}
+
+\subsection{Intended confirmatory question and present status}
+
+The intended future confirmatory scope is H1 only:
+
+\begin{quote}
+Does the full typed, provenance-visible local field candidate reduce the equal-stratum-weighted post-disturbance normalized undelivered-packet-time AUC by more than 0.03 versus a budgeted adaptive link-state comparator while satisfying prespecified task, traffic, compute, mechanism-ablation, integrity, and independently checked hard-constraint guardrails?
+\end{quote}
+
+H2 is deferred. H3 through H5 are outside the benchmark. H6 and Flights are not scored. The protocol is a local, content-addressed readiness candidate, not an immutable preregistration; no externally anchored freeze or blinded confirmatory root exists. A static freeze-readiness audit found seven open definition gaps and retained all 17 readiness gates as open. A later closure candidate proposes seven resolutions for owner review, but adoption remains \status{PROPOSED\_\allowbreak{}NOT\_\allowbreak{}ADOPTED}; the review is \status{PENDING\_\allowbreak{}OWNER\_\allowbreak{}REVIEW}; freeze is \status{NOT\_\allowbreak{}FROZEN}; execution is \status{NOT\_\allowbreak{}EXECUTED}; and scientific disposition is \status{NOT\_\allowbreak{}EVALUATED}. The present generic instruction to continue scholarly work is not an owner decision on those protocol bytes.
+
+\subsection{Environment and split}
+
+The prospective environment is a discrete-tick synthetic packet-routing simulator. A scenario combines one connected graph/capacity realization, one offered-demand realization, one hidden disturbance schedule, one sensor and provenance schedule, and exact versions of environment, scorer, and methods. Graph families are random geometric, four-block stochastic block, and preferential attachment; scales are 32 and 128 nodes with target mean degree approximately six. Disturbances include hotspot relocation, link failure with delayed/conflicting reports, regional capacity contraction, and a targeted bottleneck failure combined with demand increase.
+
+Calibration and development each contain 72 visible scenarios. The proposed confirmatory set contains 24 graph-family-by-scale-by-disturbance strata and 30 scenarios per stratum, for 720 paired scenario units. Each method receives three method-randomness replicates; those replicates are averaged within the scenario and never counted as independent observations. This is a known-family instance holdout, not an unseen-family or unseen-scale test.
+
+Seeds are to be derived with domain-separated SHA-256. Before tuning, an independent custodian must commit the confirmatory root and withhold it until code, methods, parameters, scorer, and analysis are locked. Without that custody-and-reveal path, the required outcome is \texttt{ABSTAIN\_\allowbreak{}NO\_\allowbreak{}BLINDED\_\allowbreak{}HOLDOUT}.
+
+\subsection{Information conditions and comparator hierarchy}
+
+Methods share exogenous scenario bytes, not information. Their permitted information sets are intentionally different:
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Class} & \textbf{Information condition} & \textbf{Scientific role} \\
+\midrule
+Typed provenance field & Neighbor-local observations and charged propagated state & Confirmatory subject \\
+Budgeted adaptive link state & Delayed network-wide replica acquired by charged flooding & Primary comparator; information-advantaged \\
+Adaptive distance vector & Adjacent-neighbor estimates and charged updates & Mechanism-matched secondary \\
+AntNet & Sampled path and queue experience acquired by charged probes & Stigmergic secondary \\
+Field-calculus gradient & Neighbor-local propagated field under declared scheduler & Field secondary \\
+TOTA adaptation & Typed tuple creation/propagation/maintenance & Spatial-tuple secondary \\
+Independent local policy & Private local observations and state & No-substrate guardrail \\
+Deterministic fallback & Local safe/feasible rule & Recovery floor, not conventional comparator \\
+Shortest-path / MCF oracle & Instantaneous canonical global state & Diagnostic/feasibility ceiling only \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The primary link-state method is an experimental measured-cost adaptation, not OSPF. No standards-faithful fixed-metric conventional lane is currently registered, which limits any future superiority statement. Oracles must never be pooled with distributed methods as if resource charging erased their global information advantage.
+
+\subsection{Primary estimand}
+
+Let hidden disturbance onset \(t_0\) be sampled between ticks 64 and 95. The eligible cohort is every packet offered from \(t_0\) through \(t_0+63\). Each packet has a 16-tick delivery deadline including its offer tick. For packet \(p\), method \(m\), and tick \(t\), let \(I_{p,m,t}=1\) if the packet is not delivered by the end of \(t\), and zero otherwise. The normalized undelivered-packet-time AUC is
+
+\[
+U_{s,m}=
+\frac{\sum_{p\in P_s}\sum_{t=o_p}^{o_p+15}I_{p,m,t}}
+{16|P_s|}.
+\]
+
+The generator must guarantee \(|P_s|>0\). A fully undelivered cohort scores one. Crashes, timeouts, NaNs, invalid receipts, or resource overruns are method failures and retain worst-case scores; they are not favorable missing data.
+
+Average method replicates within scenario. Within each stratum, calculate the paired difference
+
+\[
+D_s=U_{s,\mathrm{LS}}-U_{s,\mathrm{candidate}},
+\]
+
+so positive values favor the candidate. The primary estimand is the equal macro-average of the 24 stratum means. The predecessor design calls for a one-sided 97.5\% lower confidence bound and a minimum material effect of 0.03, but it does not define the upper confidence limit later consumed by its disposition rule. The scenario, not the packet, tick, node, or method seed, is the experimental unit. Until a matched interval construction and its numerical backend are frozen, the primary gate is not an executable confirmatory rule.
+
+\subsection{Conjunctive support rule}
+
+A favorable primary mean would be insufficient. The predecessor conjunction states that future \status{SUPPORTED} status requires all of the following:
+
+\begin{itemize}
+\item the primary lower bound exceeds 0.03;
+\item the delivered-load noninferiority lower bound exceeds -0.01;
+\item identity-addressed link bytes are at least 10\% lower than the primary link-state comparator;
+\item total link-byte and normalized-compute ratios are at most 1.05 against a confirmatory resource-comparator set that is not yet frozen;
+\item the full method improves AUC by at least 0.015 over each essential single-ablation and by 0.03 over the both-off ablation;
+\item a future benchmark checker satisfying separately owner-adopted process, source, dependency, review, and state-independence requirements---not the present same-process v0.3 conformance checker---finds zero capacity and forbidden-route violations; and
+\item leakage, integrity, replay, negative-control, and numerical-precision gates pass.
+\end{itemize}
+
+This is an intersection--union claim. Every required component must pass. A ratio with zero comparator denominator is undefined and yields \texttt{ABSTAIN\_\allowbreak{}UNDEFINED\_\allowbreak{}RATIO}; no pseudocount is permitted.
+
+Several terms in this list remain proposals rather than executable predicates. The closure candidate proposes the singleton \status{LS\_\allowbreak{}SPF\_\allowbreak{}ADAPTIVE\_\allowbreak{}BUDGETED} as the H1 resource comparator, while retaining secondary baselines only as context and forbidding comparator pooling. It also proposes exact ablation boundaries. No such choice is operative unless separately adopted with the rest of the candidate.
+
+\subsection{Full resource accounting}
+
+Every physical operation must be charged. A physical-hop event is one attempted serialized copy across one graph edge. Broadcast and multicast expand to one copy per intended physical receiver. Headers, identities, payload, checksums, acknowledgments, retransmissions, probes, and field/tuple metadata all count. Classification follows the serialized envelope rather than the method name: a field envelope with an explicit recipient is identity-addressed.
+
+The protocol separately records total link bytes, identity-addressed bytes, observation reads, effective information radius and age, synchronization, decision latency, local state, peak memory, compute, initialization, transport, saturation, rejected work, failed work, stale work, and duplicated work. This prevents fields from becoming \textquotedblleft{}free\textquotedblright{} shared memory and prevents global methods from receiving uncharged telemetry.
+
+\subsection{Negative controls}
+
+The candidate must survive controls capable of separating mechanism from decoration or leakage:
+
+\begin{itemize}
+\item bijective trace-ID renaming should preserve behavior;
+\item a fixed channel-input scramble should damage semantically meaningful channel use;
+\item a future-state canary must remain inaccessible;
+\item disconnecting provenance policy should change outcomes if provenance matters;
+\item randomized deposit locations should disrupt locality-sensitive behavior;
+\item delayed and replayed traces must remain visible;
+\item untrusted-source flooding must not obtain unbounded influence; and
+\item zero-decay and zero-transport variants must expose dependence on persistence and propagation.
+\end{itemize}
+
+Each control still lacks a fully frozen transformation, cohort, quantitative threshold, expected direction, inference rule, and failure disposition. The benchmark therefore remains blocked.
+
+\subsection{Intended disposition precedence and unresolved branches}
+
+The predecessor design intends a first-applicable, fail-closed disposition:
+
+\begin{enumerate}
+\item custody, integrity, replay, feasibility, cost, or structural-missingness failures yield the matching ABSTAIN disposition;
+\item any independently detected hard constraint violation yields UNSUPPORTED;
+\item material harm or delivered-load noninferiority failure yields UNSUPPORTED;
+\item for primary interval \([L,U]\) and threshold \(\delta=0.03\): \(U\le\delta\) yields UNSUPPORTED, \(L\le\delta<U\) yields \texttt{ABSTAIN\_\allowbreak{}LOW\_\allowbreak{}PRECISION}, and \(L>\delta\) advances to the remaining gates;
+\item essential ablation failure yields UNSUPPORTED; a nondecisive traffic or compute guardrail can yield MIXED; and only all-gate passage yields SUPPORTED.
+\end{enumerate}
+
+This list is not presently executable. The primary upper limit \(U\) is not defined by the predecessor contract, threshold equality is not consistently assigned, and the material-harm branch lacks a frozen outcome, cohort, comparator, threshold, estimator, multiplicity rule, and adjudicability condition. The \(U\)-based and harm branches above are therefore prospective branches, not current rules. The separate closure candidate proposes exact choices, but those choices have \status{closure\_\allowbreak{}effect: NONE} until an immutable owner decision adopts them and the dependent gates close.
+
+No empirical disposition is legal while an execution gate remains open. The current state is \texttt{NOT\_\allowbreak{}EVALUATED}, not ABSTAIN, MIXED, UNSUPPORTED, or SUPPORTED.
+
+\section{Current evidence: conformance without scientific promotion}
+
+The repository has a meaningful result, but it is methodological and local: the research object has been made more explicit, replayable, and difficult to accidentally promote. It does not yet have a scientific performance result.
+
+\subsection{Stage 0A}
+
+Stage 0A implements the exact graph-field operator in Section 4. The frozen fixture contains three loci, two undirected edges, eight declared channels, six traces, and three ticks. It exercises an accepted structurally bound resource deposit, an accepted unbound novelty deposit, a quota rejection, an expiry rejection, a clipping event, and a caution deposit. The exact pass condition binds source-paper digest, scenario digest, final-state digest, accepted and rejected trace identities, provenance counts, and absence of reported field bound violations.
+
+The stored receipt reports \texttt{PASS\_\allowbreak{}EXACT\_\allowbreak{}FIXTURE}, \texttt{E1\_\allowbreak{}CONFORMANCE\_\allowbreak{}ONLY}, \texttt{NOT\_\allowbreak{}EVALUATED}, \texttt{NOT\_\allowbreak{}INTEGRATED}, and \texttt{NO\_\allowbreak{}AUTHORITY}. Its frozen final-state digest is \texttt{\seqsplit{409ff340ed4cab53b86c8fc8e00947680ec42f59e7215abd88ea586756dc7f1f}}. This supports a statement that the exact fixture and focused local cases conform in the locked environment. It does not support cross-runtime bitwise determinism, field usefulness, semantic validity, stability, safety, or any paper hypothesis.
+
+\subsection{Stage 0B v0.2}
+
+Stage 0B v0.2 contains five closed schemas, three design fixtures, normative method and unit contracts, and a deterministic readiness receipt. It has zero scored runs and intentionally lacks a simulator, candidate implementation, baseline implementation, scorer, benchmark-level checker, tuning path, result schema, and run schema. Its readiness disposition is \texttt{BLOCKED\_\allowbreak{}OPEN\_\allowbreak{}GATES}.
+
+This absence is not evidence that a hidden implementation exists; it is the execution lock. Static validation can establish that the contract package is internally consistent and content-addressed. It cannot establish that any method conforms to the contract or that the experimental design will be practical.
+
+\subsection{Stage 0B v0.3}
+
+Stage 0B v0.3 is a separately versioned \texttt{PROPOSED\_\allowbreak{}NOT\_\allowbreak{}FROZEN} overlay. Admission is limited to five case-ID/canonical-content pairs; the manifest separately pins raw file bytes. A case contains no benchmark split, seed, registered method, scorer, metric, or result. The actor is \texttt{FIXTURE\_\allowbreak{}SCRIPT\_\allowbreak{}NOT\_\allowbreak{}METHOD}. Hard limits are four nodes, eight directed links, twelve packet units, and four ticks.
+
+The five fixtures cover capacity rejection, route-forbidden rejection, failed-edge queue retention, two-tick service and delivery, and stable tie allocation plus next-hop enqueue. Five assertion classes per fixture yield 25 exact assertions. The current receipt reports \texttt{E1\_\allowbreak{}DETERMINISTIC\_\allowbreak{}HARNESS\_\allowbreak{}CONFORMANCE\_\allowbreak{}ONLY}, \texttt{NOT\_\allowbreak{}EXECUTED}, zero scored runs, \texttt{NOT\_\allowbreak{}EVALUATED}, \texttt{NOT\_\allowbreak{}INTEGRATED}, \texttt{NO\_\allowbreak{}AUTHORITY}, and \texttt{BLOCKED\_\allowbreak{}OPEN\_\allowbreak{}GATES}.
+
+The boundary is easiest to see as a pipeline:
+
+\[
+\underbrace{\text{fixture script}}_{\text{not a method}}
+\longrightarrow
+\underbrace{\text{proposal bytes}}_{\text{given}}
+\longrightarrow
+\underbrace{\text{allocation + checker}}_{\text{implemented}}
+\longrightarrow
+\underbrace{\text{state + receipts}}_{\text{exact fixtures}}.
+\]
+
+The scientifically central missing arrow is the one from typed observations and provenance fields to the proposal. v0.3 cannot evaluate a mechanism that it does not implement.
+
+\subsection{Orthogonal status lattice}
+
+The current layers occupy an orthogonal status lattice:
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Layer} & \textbf{Executable object} & \textbf{Evidence ceiling} & \textbf{Required read-back} \\
+\midrule
+Stage 0A & Scalar field kernel & Exact local conformance & \texttt{NOT\_\allowbreak{}EVALUATED}; \texttt{NOT\_\allowbreak{}INTEGRATED}; \texttt{NO\_\allowbreak{}AUTHORITY} \\
+Stage 0B v0.2 & Static contracts only & Contract conformance & \texttt{NOT\_\allowbreak{}EVALUATED}; \texttt{NOT\_\allowbreak{}INTEGRATED}; \texttt{NO\_\allowbreak{}AUTHORITY} \\
+Stage 0B v0.3 & Five-fixture transition/checker overlay & Deterministic harness conformance & \texttt{NOT\_\allowbreak{}EVALUATED}; \texttt{NOT\_\allowbreak{}INTEGRATED}; \texttt{NO\_\allowbreak{}AUTHORITY} \\
+Future Stage 0B benchmark & Not implemented & None yet & \texttt{NOT\_\allowbreak{}EVALUATED}; \texttt{NOT\_\allowbreak{}INTEGRATED}; \texttt{NO\_\allowbreak{}AUTHORITY} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+No row can move right because a test on the left passes. This is the paper's most concrete methodological claim.
+
+\subsection{Static freeze-readiness audit and unadopted closure candidate}
+
+After the first manuscript version was rendered, a static audit compared the H1 question, prose contracts, machine-readable gates, conformance overlay, and disposition vocabulary as one prospective decision system. It did not execute a generator, method, scorer, random stream, seed, holdout, or benchmark. The audit found that the design was more specific than a research sketch but still could not produce a lawful confirmatory disposition. Seven definitions were open, and all 17 readiness gates remained \status{OPEN\_\allowbreak{}BLOCKING\_\allowbreak{}GATE} \citep{stage0baudit2026}.
+
+A later content-addressed closure candidate converts each mismatch into an exact owner-review proposal. This is useful scholarly progress because it makes the hidden degrees of freedom inspectable. It is not protocol closure. Every resolution remains \status{NOT\_\allowbreak{}ADOPTED}, every definition gap remains open, and the machine-readable candidate reports \status{closure\_\allowbreak{}effect: NONE} \citep{stage0bclosure2026}. The distinction is substantive: an analyst may study a proposed rule without acquiring authority to freeze it, implement it, contact a holdout, or compute a disposition.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Gap} & \textbf{Defect in the predecessor design} & \textbf{Unadopted owner-review proposal} & \textbf{Residual obligation} \\
+\midrule
+Primary interval & Only a lower bound is encoded, while disposition consumes both \(L\) and \(U\) & One matched equal-stratum Welch--Satterthwaite interval & Numerical backend, approximation audit, generator-independence audit, and runtime parity \\
+Effect boundaries & \textquotedblleft{}At least\textquotedblright{} conflicts with strict machine inequalities; ablation precision is two-valued & Strict three-way below/spanning/above rules for primary and ablation margins & Synchronized prose, schema, implementation, and boundary fixtures \\
+Material harm & Harm has precedence but no outcome, cohort, comparator, margin, estimator, multiplicity rule, or clearance rule & Per-stratum recovery-harm tests at \(-0.03\), Holm family control, and Hoeffding clearance bounds & Precision and power analysis; feasibility at 30 scenarios per stratum \\
+Resource comparator & \textquotedblleft{}Every comparator to which the claim is applied\textquotedblright{} is circular & Singleton \status{LS\_\allowbreak{}SPF\_\allowbreak{}ADAPTIVE\_\allowbreak{}BUDGETED}, no comparator pooling & Complete metric taxonomy, budgets, endpoints, bootstrap, caps, and zero-denominator fixtures \\
+Negative controls & Ten names exist without frozen transformations or claim-bearing adjudication & Heterogeneous transformation, manipulation-check, cohort, threshold, and disposition contracts & Directional opportunity proof, power, cost budgets, and transform parity \\
+No-inhibition ablation & The text does not say whether surviving weights are renormalized & Delete direct inhibitory utility terms without renormalizing attractive terms & Freeze the utility-to-route map, random-stream grammar, and proposal-level parity \\
+Benchmark checker & v0.3 is same-process, post-parse, source-separated fixture code & A raw-proposal, separate-process checker with five bounded independence axes and method-tick atomicity & New implementation, parity corpus, build/review separation, and common-mode risk evidence \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The table is not a menu from which isolated phrases may be adopted. Interval, failure, missingness, control, resource, and checker rules interact. A valid owner decision would have to bind one complete candidate version and its digests, then a later freeze would have to bind the implementations, schemas, fixtures, numerical behavior, random-stream grammar, and custody plan that realize it.
+
+\subsection{Statistical structure and finite-sample burden}
+
+The first closure proposal makes explicit the estimator that the predecessor only gestured toward. For stratum \(h\in\{1,\ldots,24\}\), scenario \(i\), and method \(m\), first average the three method-randomness replicates,
+
+\[
+\bar U_{him}=\frac{1}{3}\sum_{r=1}^{3}U_{himr},
+\qquad
+D_{hi}=\bar U_{hi,\mathrm{LS}}-\bar U_{hi,\mathrm{candidate}}.
+\]
+
+The scenario remains the experimental unit; method replicates are not independent observations. Let \(\bar D_h\) and \(s_h^2\) be the sample mean and variance of the complete paired contrasts in stratum \(h\), with \(w_h=1/24\). The proposed estimator, variance, and Satterthwaite degrees of freedom are
+
+\[
+\widehat\Delta=\sum_h w_h\bar D_h,
+\qquad
+\widehat V=\sum_h a_h,
+\qquad
+a_h=w_h^2\frac{s_h^2}{n_h},
+\]
+
+\[
+\nu=\frac{(\sum_h a_h)^2}{\sum_h a_h^2/(n_h-1)}.
+\]
+
+With \(c=t_{0.975,\nu}\), the candidate would form the matched interval
+
+\[
+L=\widehat\Delta-c\sqrt{\widehat V},
+\qquad
+U=\widehat\Delta+c\sqrt{\widehat V}.
+\]
+
+This construction follows the Welch--Satterthwaite lineage for combining estimated uncertainty components \citep{satterthwaite1946,welch1947}. It is an approximation, not a distribution-free guarantee for bounded, discrete, potentially skewed scenario contrasts. A recent preprint proposes a corrected effective-degrees-of-freedom equation and reports bias in the traditional formula when component degrees of freedom are small \citep{vondavier2026}. That work does not decide the Neural Stratum analysis, but it reinforces a key freeze obligation: the quantile definition, accumulation order, finite-precision serialization, cross-runtime parity, and a prospective robustness study must be fixed before confirmatory data are visible. If scenario generation reuses a latent graph, demand object, disturbance object, sensor schedule, or batch parent, the independence model above is inapplicable and a covariance-aware estimator must be specified instead.
+
+The proposed threshold partition is deliberately exhaustive. For a material benefit margin \(\delta=0.03\), \(U\le\delta\) would be \status{UNSUPPORTED}, \(L\le\delta<U\) would be \status{ABSTAIN\_\allowbreak{}LOW\_\allowbreak{}PRECISION}, and \(L>\delta\) would advance to the remaining gates. Equality never becomes support, and display rounding supplies no tolerance band. The same three-way structure is proposed for the two 0.015 single-ablation margins and the 0.03 both-off margin. An active nonidentity ablation with zero sample variance would abstain rather than manufacture a zero-width superpopulation interval. These are coherent recommendations, but the current protocol does not yet own them.
+
+The material-harm proposal addresses a different question: could the macro average hide severe degradation in one declared stratum? Since each paired AUC difference \(d_{hi}\) lies in \([-1,1]\), the candidate proposes a bounded one-sided Hoeffding p-value for \(H_{0h}:\Delta_h\ge-0.03\) against \(H_{1h}:\Delta_h<-0.03\):
+
+\[
+p_h=
+\begin{cases}
+\exp\!\left[-2n_h(-0.03-\bar d_h)^2/4\right],
+&\bar d_h<-0.03,\\
+1,&\bar d_h\ge-0.03.
+\end{cases}
+\]
+
+It would apply Holm's sequentially rejective procedure at family \(\alpha=0.025\) across the 24 strata to establish localized harm, and would clear the harm gate only if every stratum's one-sided 97.5\% Hoeffding lower bound were strictly greater than \(-0.03\) \citep{hoeffding1963,holm1979}. The middle state is \status{ABSTAIN\_\allowbreak{}MATERIAL\_\allowbreak{}HARM\_\allowbreak{}UNRESOLVED}. This avoids interpreting \textquotedblleft{}failure to prove harm\textquotedblright{} as evidence of safety. It is also conservative. The existing 720-scenario macro precision argument does not show that 30 scenarios per stratum can clear all 24 harm bounds. Power and precision for this gate are therefore an unresolved design constraint, not a post-result tuning option.
+
+Missingness is part of inference rather than a data-cleaning afterthought. The candidate retains infrastructure-missingness ceilings, uses complete paired scenarios within their original strata, and proposes adverse and favorable endpoint insertions for every missing pair. All three classifications must agree. Ordinary method failures follow their declared worst-case or lane- failure disposition and cannot be relabeled as benign missingness. A method- independent environment or scorer failure may receive one identical-byte and seed retry; persistent failure remains visible and receives no replacement seed. These distinctions prevent retries, exclusions, and pseudocounts from becoming result-contingent analytic discretion.
+
+\subsection{Claim-bearing controls, resources, ablations, and checker independence}
+
+A negative control is informative only under a structural argument connecting its intervention to an expected null or directional effect. Negative controls can reveal confounding or analytic error when their defining conditions are credible, but their names alone confer no validity \citep{lipsitch2010}. Likewise, metamorphic testing derives follow-up cases from relations that should hold when a conventional oracle is unavailable; the relation must itself be stated and tested \citep{chen1998metamorphic}. For each proposed Neural Stratum control, the eventual contract therefore needs a frozen cohort, exact transformation, pairing rule, manipulation check, expected invariant or direction, estimator, margin, failure treatment, and disposition. Trace-ID renaming is an invariance claim. A semantic channel scramble is a directional-damage claim. Future-state canaries are information-flow controls. Delay, replay, and untrusted-source flooding are typed integrity and accounting controls. Zero decay and zero transport change both information and resource contention and cannot be interpreted as pure single-factor biological analogues.
+
+The resource proposal is similarly exact about aggregation. For outcome \(r\) and comparator \(c\), it proposes averaging method replicates within scenario, using identical complete-pair scenario sets for candidate and comparator, forming equal-stratum macro means \(M_{m,r}\), and then computing
+
+\[
+\rho_{r,c}=\frac{M_{\mathrm{candidate},r}}{M_{c,r}}.
+\]
+
+This is not a mean of scenario ratios, a mean of stratum ratios, a ratio of raw pooled totals, or a ratio against a pooled comparator family. A zero comparator macro-mean, including \(0/0\), remains undefined; no epsilon is allowed. A required resource-lane method failure short-circuits the ratio, forms no partial-cost ratio, and receives the gate's failure disposition. The remaining normalized-compute obligation is a completed-run operation taxonomy, weight table, normalization denominator, and finite accounting cap---not a numeric method-failure sentinel that could manufacture a favorable ratio.
+
+The no-inhibition proposal isolates coefficient deletion from gain change. It would retain \(w_R,w_S,w_N\) exactly, delete only the three direct inhibitory utility terms, preserve inhibitory observations and accounting, and forbid renormalization. If the frozen intact configuration selected \(w_B=w_C=w_G=0\), the ablation would be a structural identity and should fail the essential-mechanism claim rather than be excluded. Common random streams would be keyed by semantic event address rather than method label so that an ablation does not gain a different stochastic environment merely by having a different name. The utility-to-route map, exploration floor, masks, temperature, tie rules, and counter-address grammar all remain open.
+
+The proposed future checker is not the current v0.3 checker with a stronger label. It is a new artifact whose independence is bounded on five axes:
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Axis} & \textbf{Proposed property} & \textbf{Important residual risk} \\
+\midrule
+Process & Separate OS process, framed request/response, closed descriptors, no network, wall clock, or RNG & Shared OS, runtime, loader, IPC, and supervisor \\
+Source & Separate source and build root; no simulator, method, generator, scorer, fallback, or platform imports & Common specification errors \\
+Dependency & Separate lock; no shared allocator or executable generated code & Vulnerabilities in common third-party foundations \\
+Review & Clean-room implementation plus separate parity and build review & Human overlap and correlated interpretation \\
+State & Request-local, stateless, fresh-process replay; immutable minimal projection & Incorrect or incomplete supplied state \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The method's emitted proposal bytes would be captured before parsing, canonicalization, sorting, allocation, repair, dropping, or fallback. Checker and simulator would independently derive allocation from the same captured bytes, state projection, and rule registry, and an offline hand-calculated oracle would qualify both on a frozen parity corpus. A rejection or incomplete check would apply no allocation; a later fallback would require new proposal bytes and a new check. Source and process separation reduce some common-mode risk but do not prove independent failures. Knight and Leveson's multiversion experiment found correlated failures despite separately developed versions \citep{knightleveson1986}. Independence must therefore remain a decomposed claim supported by one-fact fixtures, mutation tests, a third oracle, explicit common trusted-base inventory, and exact build identities.
+
+\subsection{Freeze, execution, and owner-decision boundary}
+
+Even acceptance of all seven proposals would not close the benchmark. The 17 open gates still include owner freeze; an immutable implementation revision; generator parameters and bounded fixtures; complete field operators and parameter grids; candidate, baseline, oracle, guardrail, and ablation methods; comparator semantic and cost parity; a benchmark checker and violation corpus; resource instrumentation; reference-code and license review; negative-control contracts; replay and cost validation; numerical parity; seed and holdout custody; and separate authorization to execute the scored research run.
+
+An owner decision must accept, reject, or return for revision one exact candidate object. At minimum it must address the interval assumptions, strict boundary semantics, localized harm scope and power, resource comparator and accounting rules, ten heterogeneous control contracts, no-renormalization and common-stream ablation semantics, and the separate-process checker/atomicity boundary. The decision itself would have to bind the candidate ID, candidate raw digest, manifest digest, receipt ID, bundle digest, and receipt digest. A passing static validator establishes only that the proposal is internally represented and still says no. It cannot report \status{READY}, \status{ADOPTED}, \status{FROZEN}, \status{EXECUTED}, or \status{SUPPORTED}.
+
+The exact present read-back is therefore:
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{State coordinate} & \textbf{Current value} \\
+\midrule
+Proposed resolutions & 7 \\
+Adopted resolutions & 0 \\
+Closed definition gaps & 0 \\
+Open readiness gates & 17 \\
+Protocol freeze & \texttt{NOT\_\allowbreak{}FROZEN} \\
+Benchmark execution & \texttt{NOT\_\allowbreak{}EXECUTED} \\
+Scored runs & 0 \\
+Scientific disposition & \texttt{NOT\_\allowbreak{}EVALUATED} \\
+Platform integration & \texttt{NOT\_\allowbreak{}INTEGRATED} \\
+Authority & \texttt{NO\_\allowbreak{}AUTHORITY} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Post-paper systems realization in InvariantComputer and OFS}
+
+\subsection{Provenance of the mapping}
+
+This entire section is a later architectural inference. The September 2026 working paper contains no InvariantComputer, OFS, or observer-frame term. The mapping neither recovers authorial intent from that paper nor asserts that the named components exist in the form proposed below.
+
+The current implementation inventory of InvariantComputer and OFS lies outside the versioned evidence set of this article. The paper therefore makes no claim about their live repository state, available services, or release status. Its mapping is a prospective ownership and interface model only. In particular, no named component in the table below should be read as proof that a canonical Neural Stratum world host, persistence service, policy engine, action broker, or OFS binding presently exists.
+
+\subsection{Ownership model}
+
+A coherent target divides ownership as follows:
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Object or decision} & \textbf{Proposed owner} & \textbf{Explicit non-owner} \\
+\midrule
+Canonical tenancy, world, session, and persistence & InvariantComputer runtime & Neural Stratum and OFS \\
+Observer-frame/query/window/unit contract & OFS-compatible typed boundary, admitted by InvariantComputer & Free-form model output \\
+Local control fibers and live fields & Process-isolated Neural Stratum research/runtime subsystem & Native UI and OFS \\
+Immutable field/Flight summary & Neural Stratum producer until admitted & OFS before admission \\
+Evidence ceiling and claim disposition & Producer record plus independent consumer decision & Digest alone \\
+Capability and policy decision & InvariantComputer authority service & Neural Stratum and OFS \\
+Safety monitor and verified fallback & Execution boundary & v0.3 conformance checker \\
+External effect & InvariantComputer action broker after authorization & Any research artifact \\
+Human projection & Native read-only instrument until separately enabled & Embedded Python computation \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+InvariantComputer is thus the prospective operating-system owner of canonical state, identity, tenancy, capabilities, policy, audit, and action mediation. The Neural Stratum is a proposal-producing adaptive subsystem. OFS is a bounded observer/conformance boundary that may eventually reference a sealed artifact but does not recompute the field or inherit its evidence. The UI renders typed runtime projections and must not become a hidden computation or authority host.
+
+\subsection{Landing sequence}
+
+The integration sequence is deliberately longer than a data-flow arrow:
+
+\[
+\begin{array}{ll}
+L0 & \text{research companion (current)},\\
+L1 & \text{scientifically evaluated mechanism candidate},\\
+L2 & \text{immutable research export},\\
+L2A& \text{producer release plus independent consumer admission},\\
+L3 & \text{optional OFS immutable reference-only binding},\\
+L4 & \text{InvariantComputer typed ingestion},\\
+L5 & \text{native read-only instruments},\\
+L6 & \text{separately authorized governed shadow operation}.
+\end{array}
+\]
+
+L0 contains source identity, claim ledgers, conformance kernels, exact receipts, and the blocked benchmark design. L1 requires the field method, comparators, generator, checker, cost instrumentation, negative controls, blinded custody, and a sealed result package that preserves wins, losses, and abstentions.
+
+L2 exports a compact artifact with schema/version, immutable producer commit, digests, source and experiment lineage, frame/query/window/units, claim dispositions, evidence ceiling, missingness, counterevidence, invalidation conditions, execution disabled, and \texttt{NO\_\allowbreak{}AUTHORITY}. L2A is a real governance gate: the producer releases that exact object, and a consumer separately admits the exact version and digest for a bounded use. A filesystem path, attached PDF, local test pass, or receipt cannot satisfy it.
+
+L3 permits OFS to bind only the exact immutable artifact reference. Unsupported families must fail before artifact access. OFS must not load code, recompute fields, infer Flight identity, promote evidence, or grant authority. L4 admits a typed object into InvariantComputer after its canonical workspace, store, and snapshot primitives exist. The runtime does not execute the research package. Protocol changes are schema-first, versioned, generated into every language binding, and capability-negotiated.
+
+L5 exposes only read-only instruments: a simulation laboratory, Flight timeline, Atlas overlay, or evidence inspector displaying provenance, missingness, uncertainty, failure, and execution-disabled state. L6 is still shadow operation. It requires a separately authorized program, live-shaped but reversible inputs, independent assurance, a verified fallback, explicit budgets, counterfactual replay, and measured operator override quality. Nothing in the present article authorizes L6 or production action.
+
+\subsection{InvariantComputer as a claim-preserving operating system}
+
+The deeper operating-system opportunity is not to make every adaptive process an OS primitive. It is to make transitions among claims, state, capabilities, and effects explicit and non-bypassable. A minimal substrate would provide:
+
+\begin{enumerate}
+\item \textbf{Typed object identity.} Canonical object, tenant, session, and snapshot identities separate from conversational names.
+\item \textbf{Observer scopes.} Read capabilities bound to domains, queries, windows, units, missingness, and evidence ceilings.
+\item \textbf{Immutable artifact registry.} Content-addressed artifacts with producer revision, schema, lineage, invalidation, and consumer-admission receipts.
+\item \textbf{Influence budgets.} Quotas keyed to authenticated producer class and trust domain rather than cheap self-asserted identity.
+\item \textbf{Proposal ABI.} A closed, versioned action-proposal envelope that cannot carry an ambient capability.
+\item \textbf{Independent policy and assurance.} Separate services for access policy, plant/runtime constraints, fallback, and human decision.
+\item \textbf{Action broker.} The only component permitted to translate a fresh authorization into an external effect.
+\item \textbf{Causal audit.} Append-only links among observation, evidence, trace, proposal, decision, authorization, effect, and outcome.
+\end{enumerate}
+
+The design resembles capability-oriented and small-kernel systems in spirit, but formal verification of a microkernel such as seL4 does not transfer to an unverified adaptive subsystem \citep{klein2014}. A small verified base can constrain effects and shrink the trusted computing base; it cannot make the Neural Stratum's scientific claims true.
+
+\subsection{OFS as a bounded projection and conformance boundary}
+
+An OFS record should answer a narrow question: relative to a declared observer, domain, query, window, units, and evidence ceiling, what projection or immutable reference is being read back, and does it conform to its declared schema? It should not silently become the canonical world, field interpreter, Flight detector, safety monitor, or authorization service.
+
+This separation also makes absence legible. If a field summary has no admitted artifact, if its observer window cannot establish the relevant property, or if upstream provenance is not available, OFS should return a typed absence or ceiling. It must not fill the gap with an inference and then label the result conformance.
+
+\subsection{Canonical objects and legal state transitions}
+
+A claim-preserving operating system needs different object kinds for different epistemic and operational roles. Treating every JSON document as a generic \textquotedblleft{}artifact\textquotedblright{} would merely recreate the promotion problem at a serialization layer. A prospective closed object algebra includes at least:
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Object kind} & \textbf{Required identity and contents} & \textbf{Explicitly absent power} \\
+\midrule
+Research artifact & Schema/version, producer revision, byte digest, lineage, evidence ceiling, invalidation conditions & No admission, capability, or execution right \\
+Consumer admission & Exact artifact digest, consumer, admitted purpose and frame families, review decision, expiry/withdrawal & No mutation of producer evidence \\
+OFS projection & Frame, query, window, units, missingness, source reference, projection digest & No code loading or authority promotion \\
+Field trace & Typed channel, locus, value, producer class, expiry, provenance, influence disposition & No truth or action claim \\
+Action proposal & Canonical action envelope, context bindings, budget, expiry, nonce & No ambient capability \\
+Constraint/assurance decision & Proposal and context digests, predicate versions, typed findings & No authorization \\
+Authorization & Exact action digest, principal, resource, policy version, capability lineage, expiry, nonce & No scientific claim \\
+Effect receipt & Attempt identity, authorization digest, broker result, observed external acknowledgment, ambiguity state & No retroactive proof of efficacy \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The legal research-artifact path is monotone but not self-promoting:
+
+\[
+\begin{aligned}
+\mathsf{RESEARCH\_LOCAL}
+&\rightarrow\mathsf{PRODUCER\_RELEASED}\\
+&\rightarrow\mathsf{CONSUMER\_ADMITTED}
+\rightarrow\mathsf{PROJECTION\_AVAILABLE}.
+\end{aligned}
+\]
+
+Each arrow creates a new record owned by the receiving boundary. It does not mutate the prior record or lift its evidence ceiling. Withdrawal and invalidation create append-only successor events; they do not erase the fact that an older version once existed. None of these states has a transition to \status{AUTHORIZED}. Authorization belongs to a separate, short-lived action path whose inputs may reference an admitted projection but whose decision depends on current policy, capability, plant state, and principal.
+
+Canonical identity must include the semantic envelope, not merely a payload digest. Two byte-identical payloads under different tenants, schemas, observer frames, policy versions, or expiry windows are not necessarily the same operational object. Conversely, display labels, filesystem paths, UI tabs, and conversation names are aliases rather than identities. Alias resolution must return a canonical identifier plus the namespace and revision under which it was resolved, or fail with typed ambiguity.
+
+\subsection{Transactional proposal mediation and the effect boundary}
+
+The action path is a transaction over immutable evidence and a changing world. A prospective broker sequence is:
+
+\begin{enumerate}
+\item capture the exact proposal bytes and canonical action envelope;
+\item capture digest-bound minimal constraint and plant-state projections;
+\item obtain a completed constraint decision and an assurance decision bound to those exact digests;
+\item evaluate current policy and capability for the exact principal, resource, action, and observer scope;
+\item acquire a short-lived authorization containing a nonce and expiry;
+\item immediately before effect, atomically compare the live resource, policy, capability, and relevant plant versions with the captured expectations;
+\item attempt the external effect once under an idempotency key; and
+\item append a receipt distinguishing confirmed success, confirmed rejection, confirmed nonexecution, and ambiguous external outcome.
+\end{enumerate}
+
+A mismatch before step 7 must produce no effect and no reusable authorization. A network failure after an external system may have accepted the action is not equivalent to rejection; it is an ambiguous outcome requiring reconciliation against the external system's idempotency or transaction record. Retrying an ambiguous action with fresh bytes can duplicate the effect. The action broker therefore needs an operation-specific idempotency contract and a reconciliation state machine, not a generic exception retry.
+
+Long-running actions require leases or staged sub-authorizations rather than a single indefinitely valid token. Revocation cannot guarantee recall of an effect already performed; it can prevent future stages only if every stage is mediated. Human approval, when required, must display the canonical action, target, consequence class, evidence ceiling, safety findings, requested capability, expiry, and changes since the last view. Approval of a summary that can drift independently of the action bytes is not approval of the action.
+
+\subsection{Scheduler, entropy, budgets, and tenant isolation}
+
+Neural Stratum fibers should run as unprivileged, budgeted workloads rather than kernel-trusted actors. The scheduler must distinguish logical simulation time, monotonic runtime time, and civil time. Deterministic research replay should consume logical ticks and domain-separated counter-addressed randomness; timeouts and operational leases consume a monotonic platform clock. Civil time is display metadata unless a contract explicitly makes it causal. No adaptive method should read an ambient clock or entropy source that is absent from its observer and decision filtration.
+
+Every admitted operation needs a resource account. At minimum, the account separates state bytes, trace bytes, physical or virtual transport, observation reads, model tokens or accelerators, CPU/GPU time, persistent storage, verifier work, rejected work, retry work, and human-review demand. Quotas apply to an authenticated tenant and producer trust domain, not merely a self-chosen fiber identifier. The scheduler must charge work that is rejected after parsing and verification; otherwise an attacker can externalize denial-of-service cost to the checker.
+
+Backpressure is typed. When a field, queue, verifier, or model budget is exhausted, the system records which work was delayed, rejected, coalesced, or degraded. It must not silently drop inhibitory or contradictory traces while preserving attractive traces, because that changes policy. Coalescing requires an associative, commutative, and semantically declared merge rule; a last-write shortcut is not generally valid for provenance, quarantine, or action proposals.
+
+Tenant isolation applies to state, transport, caches, artifacts, receipts, budgets, model context, and side channels. A shared field across tenants is a separate explicitly governed object, not the default result of sharing an edge or model. Cache keys must include tenant, schema, observer frame, source digest, query, policy-relevant version, and evidence ceiling. A response cached under a broader frame cannot be served into a narrower frame merely because its payload bytes happen to match.
+
+\subsection{Persistence, replay, snapshots, and recovery}
+
+The platform needs two different histories. The research history preserves immutable inputs, configurations, seeds or seed commitments, method identities, events, results, and dispositions for reproducibility. The operational history preserves proposals, decisions, authorizations, effect attempts, external acknowledgments, overrides, withdrawals, and failures for accountability and recovery. Sharing a storage engine does not collapse their schemas or retention policies.
+
+An append-only event log plus digest-bound snapshots is a plausible substrate, but a log order is not automatically causal truth. Logical clocks expose a partial order rather than a universal physical chronology \citep{lamport1978}. A distributed snapshot constructs a consistent cut under its model; it does not make concurrent hidden state observable \citep{chandylamport1985}. Snapshot records must therefore state the participating components, barrier or cut protocol, excluded state, unresolved in-flight work, schema versions, and evidence ceiling.
+
+Recovery replays only events whose idempotency and version contracts remain valid. Random draws are addressed inputs, not regenerated from ambient process order. External effects are never recreated by replaying an internal event log; recovery reconciles their effect receipts with external records. A field snapshot may accelerate restoration, but the replay verifier must be able to recompute or cross-check a bounded state digest from an earlier trusted point. If replay diverges, the correct state is \status{RECOVERY\_\allowbreak{}DIVERGENCE}, not whichever copy finished most recently.
+
+Conflict-free replicated data types provide convergence only for object families satisfying their declared algebraic conditions \citep{shapiro2011}. They may suit some counters or grow-only evidence indexes. They do not automatically solve ordering-sensitive admission, budgets, revocation, queue service, authorization, or external effects. Those objects require explicit ownership, transactions, or conflict disposition rather than a generic \textquotedblleft{}eventual consistency\textquotedblright{} label.
+
+\subsection{OFS projection ABI and evidence ceilings}
+
+A narrow OFS read interface can be stated as
+
+\[
+\operatorname{project}:
+\mathsf{AdmittedArtifactRef}\times\mathsf{ObserverFrame}\times\mathsf{Query}
+\rightarrow
+\mathsf{Projection}\;\uplus\;\mathsf{TypedAbsence}\;\uplus\;\mathsf{Reject}.
+\]
+
+The boundary first validates the frame and query family, then resolves the exact admitted artifact reference, and only then reads artifact bytes. An unsupported frame family, query, schema, or evidence ceiling fails before artifact access. The boundary does not import producer code, execute a model, reconstruct a field, infer a Flight, or search for a \textquotedblleft{}close enough\textquotedblright{} version. Its output binds the input artifact digest, consumer-admission record, frame, query, projection implementation, units, window, missingness, and result bytes.
+
+Evidence ceilings form a non-promoting order only within a declared vocabulary. For example, \status{SOURCE\_\allowbreak{}IDENTITY}, \status{LOCAL\_\allowbreak{}CONFORMANCE}, and \status{SCIENTIFIC\_\allowbreak{}DISPOSITION} are different claim types, not successive confidence scores. A consumer may take the meet of compatible restrictions---for example, the narrower window or lower disclosure level---but may not take a join that invents a stronger evidence class. If one input says \status{NOT\_\allowbreak{}EVALUATED} and another says \status{PASS\_\allowbreak{}LOCAL\_\allowbreak{}CONFORMANCE}, the projection carries both; it does not synthesize \textquotedblleft{}partially supported.\textquotedblright{}
+
+Typed absence should distinguish at least: no admitted artifact; unsupported frame; missing source bytes; source invalidated; window outside coverage; required field structurally missing; evidence ceiling below query requirement; and consumer admission withdrawn. These outcomes matter operationally. A UI that renders all of them as an empty chart launders epistemic and governance differences into appearance.
+
+\subsection{Bounded path from research to governed shadow operation}
+
+The first platform-facing experiment should be an export/import conformance exercise, not live actuation. A producer would seal one nonexecuting research artifact; an independent consumer would admit that exact digest for one frame and query family; OFS would return a projection or typed absence; and InvariantComputer would render it read-only. Mutation, capability acquisition, action construction, and external effects would remain disabled and tested as negative paths.
+
+Only after scientific evaluation, producer release, consumer admission, projection conformance, tenant/resource controls, recovery tests, independent assurance, fallback verification, and explicit program authorization could a later shadow lane receive live-shaped inputs. Shadow operation still applies no external effect. It measures latency, missingness, budget consumption, proposal stability, checker disagreement, fallback coverage, operator override quality, and counterfactual outcomes. Success in shadow does not authorize a pilot; it creates evidence for a separate decision.
+
+\section{Threat model and failure semantics}
+
+\subsection{Threat surfaces}
+
+The Neural Stratum creates a shared adaptive medium. That medium can amplify good local information, but it can also amplify error and adversarial input. The threat model should include:
+
+\begin{itemize}
+\item fabricated traces with valid syntax but false semantics;
+\item stolen or replayed producer bindings;
+\item Sybil identities that evade per-producer quotas;
+\item stale but once-valid evidence;
+\item field flooding and saturation;
+\item coordinated deposits that remain below individual quotas;
+\item prompt injection or tool-data injection when a model produces traces;
+\item poisoning of memory, retrieval, or immutable-artifact indexes;
+\item causal feedback in which actions manipulate later observations;
+\item sensor correlation mistaken for independent corroboration;
+\item topology manipulation, partitions, delay, and asymmetric reachability;
+\item unfair admission caused by deterministic ordering;
+\item cross-tenant information leakage through fields or receipts;
+\item common-mode errors between proposer, checker, and canonicalization layer;
+\item resource exhaustion of verifier, monitor, or fallback;
+\item UI presentation that launders a hypothesis into an apparent command;
+\item operator habituation that turns human approval into ceremony; and
+\item privilege amplification when evidence objects are accepted as capabilities.
+\end{itemize}
+
+\subsection{Required control families}
+
+No single provenance mechanism addresses this set. Required controls span:
+
+\begin{enumerate}
+\item authenticated producer and trust-domain identities;
+\item content binding, signature verification, replay nonce, expiry, and revocation;
+\item admission and influence budgets robust to identity multiplication and coordinated flooding;
+\item typed quarantine and taint propagation;
+\item causal clocks or event links sufficient to expose action--observation order \citep{lamport1978};
+\item minimum-disclosure receipts and tenant isolation;
+\item source/process separation and diverse checker implementation where the risk justifies it;
+\item fail-closed policy and a complete, tested fallback for the declared safe set;
+\item runtime resource limits and overload behavior;
+\item semantic negative controls and adversarial fixtures;
+\item explicit invalidation and consumer withdrawal; and
+\item human interfaces that display claim status, uncertainty, provenance gaps, and the exact authority being requested.
+\end{enumerate}
+
+Hash-addressed or input-addressed build systems, supply-chain attestations, and provenance graphs can strengthen identity and lineage \citep{dolstra2004,torresarias2019}. They are components of this control system, not substitutes for it.
+
+\subsection{Safety, security, and utility are different properties}
+
+A capacity checker enforces a simulated capacity predicate. A runtime-assurance monitor protects a declared state or trajectory invariant relative to a plant model. A reference monitor controls access to protected operations. A security monitor may reject an event pattern. A scientific evaluator estimates utility. Each has a different event vocabulary, failure mode, and trusted base.
+
+Schneider's characterization of execution monitoring is a useful limit: monitoring observed actions and aborting can enforce only a constrained class of safety properties \citep{schneider2000}. It cannot establish arbitrary liveness, hyperproperties, source truth, or unseen physical state. A safe future design must therefore name the exact predicate, observation model, intervention latency, fallback, and residual assumptions for each monitor.
+
+\subsection{Failure must remain data}
+
+Method crashes, timeouts, NaNs, malformed receipts, and resource overruns are not missing observations to be discarded. In the H1 protocol they receive the worst task and resource outcomes. Environment- or scorer-wide failures may remove only the complete paired scenario, under prespecified count and sensitivity rules, never one unfavorable method lane. Persistent failure, quarantine, saturation, denied proposals, fallback use, operator override, and invalidation should remain visible in both research records and platform projections.
+
+\section{Open mathematical and systems problems}
+
+The unresolved problems are the substance of the research program.
+
+\subsection{Field algebra and units}
+
+The routing registry is an experiment-local candidate, not a general algebra. Future work must define semantic dimensions, normalization denominators, permitted homomorphisms, missingness propagation, saturation semantics, and invalid compositions. If a \textquotedblleft{}novelty\textquotedblright{} value on a tensor and a \textquotedblleft{}novelty\textquotedblright{} value on an organizational task share a label but not an operational definition, they are different channel types.
+
+\subsection{Stability under realistic dynamics}
+
+Proposition 2 covers a fixed linear averaging operator with componentwise clipping. The actual architecture needs results or empirical bounds for switching directed topology, bounded delay, asynchronous scheduling, state-dependent admission, inhibitory feedback, stochastic exploration, learned local rules, and saturation. Candidate properties include incremental input-to-state stability, bounded induced gain, dwell-time results, and metastability compatible with useful adaptation. Universal convergence may be the wrong objective if the environment never becomes quiescent.
+
+\subsection{Fair concurrent admission}
+
+Lexical ordering is deterministic but can starve later identifiers. A successor needs a declared fairness objective, authenticated scheduling key, resistance to Sybil multiplication, and deterministic replay. Possible designs include deficit round-robin over trust-domain queues, bounded lotteries with committed randomness, or max-min influence allocation, but each changes dynamics and costs and must be evaluated adversarially.
+
+\subsection{Provenance, truth, and trust}
+
+The system needs separate judgments for byte identity, producer authentication, source custody, semantic corroboration, calibration, trust policy, and coordination influence. Revocation and replay are temporal. A record may be authentic and false; true and unauthorized; useful and private; or stale but historically correct. A single scalar \textquotedblleft{}trust score\textquotedblright{} would erase these cases.
+
+\subsection{Flight identity and macro-observability}
+
+Flight continuation, merge, split, dormancy, and ambiguity remain open. Any macro-observable must be calibrated on training data, frozen, and evaluated for held-out predictive value at a declared lead time against task, microscopic, and cheap topological baselines. Monitoring cost and false-alarm burden are part of the estimand.
+
+\subsection{Assurance and COMMAND decomposition}
+
+The paper's broad COMMAND concept collapses policy, budgets, capabilities, evidence admission, assurance, audit, human decision, and authorization. These must become separately owned services and types. Unsafe behavior cannot be one soft penalty inside a utility sum. Hard feasibility and authority should be lexicographically prior to performance optimization.
+
+\subsection{Neural economy}
+
+Selective neural recruitment is plausible only if total cost falls at retained quality. The accounting boundary must include scheduling, context retrieval, serialization, cache warming, tail latency, verifier cost, retries, failed specialist calls, and regret from not escalating. A cheap field that generates many verification obligations may be economically worse than direct model use.
+
+\subsection{Cross-scale translation}
+
+Graphs, tensors, services, and organizations do not share locality or time by default. A cross-scale primitive must define a translation functor or adapter that preserves specific operations and explicitly loses others. H5 should be reframed as a family of transfer tests, not one assertion of universal substrate independence.
+
+\subsection{Deterministic artifacts and independent reproducibility}
+
+Local byte-identical replay in one locked CPython environment does not establish cross-runtime determinism. Future releases need an immutable revision, dependency closure, environment image or reproducible build, independent execution, signed attestations, and comparison of canonical semantic output separately from byte output. Even a perfect replay demonstrates reproducibility of the computation, not validity of the hypothesis.
+
+\section{Research program}
+
+The immediate program should remain staged.
+
+\subsection{Stage A: close the operator, not the narrative}
+
+Implement the destination-conditioned typed field policy in isolation. Freeze units, missingness, provenance influence, fair admission, coefficient ranges, and deterministic replay. Add hand-calculated operator fixtures, property-based tests, saturation and numerical stress tests, and adversarial admission tests. Verify the sufficient contraction region where applicable, then deliberately test outside it.
+
+\subsection{Stage B: build one common simulator}
+
+Implement the packet environment, state lifecycle, scorer, cost instrumentation, constraint checker, fallback, and receipt schema once. Preserve the exact event order. Establish tiny full-state golden traces and cross-process checker tests before adding adaptive methods.
+
+\subsection{Stage C: implement comparators with parity evidence}
+
+Add the primary link-state method, distance vector, AntNet, bounded-speed field, TOTA adaptation, local policy, fallback, and oracles. For each, record the source equations, every deviation, timers, update order, parameter ranges, failure behavior, and licensing. Hand-calculate tiny traces and test equivalent physical operations for equivalent accounting.
+
+\subsection{Stage D: close governance before reveal}
+
+Freeze negative-control thresholds, generator parameters, resource caps, methods, tuning rules, scorer, statistical code, and disposition logic. Obtain an immutable revision and independent confirmatory-root commitment. Run calibration and development without accessing the confirmatory root; then record the release decision.
+
+\subsection{Stage E: execute, including negative outcomes}
+
+Run the confirmatory benchmark once under the frozen protocol. Preserve every scenario, failure, missing pair, control, and cost event. Report SUPPORTED, MIXED, UNSUPPORTED, or the exact ABSTAIN reason according to precedence. A negative result is an acceptable conclusion and should narrow the architecture.
+
+\subsection{Stage F: evaluate the claim architecture itself}
+
+Separately compare the typed non-promotion design with a collapsed design. Perturb source identity, replay stale evidence, corrupt one of provenance, conformance, safety, or policy state, and attempt privilege amplification. Measure unsafe promotions, false denials, abstention, retained adaptive benefit, verifier overhead, decision latency, and recovery under monitor or fallback overload. This experiment tests whether the authority firewall adds value rather than merely adding vocabulary.
+
+\subsection{Stage G: export before integration}
+
+Only an immutable, independently replayed L2 package with explicit producer release can approach consumer review. OFS and InvariantComputer must make their own version-and-digest-specific decisions. Initial consumption is read-only. Shadow operation, if ever approved, is a new research and authorization phase.
+
+\section{Discussion}
+
+The Neural Stratum is best understood as an attempt to make the coordination medium programmable and scientifically visible. Conventional agent systems put intelligence at named endpoints and treat the space between them as transport. The proposed architecture moves some adaptive state into that space. This can reduce conversational overhead only if the new medium's own maintenance, provenance, verification, and monitoring costs do not dominate. It can improve resilience only if inhibition, decay, exploration, and local transport outperform simpler recovery rules under fair information and cost. It can improve observability only if macrostates predict something not already present in task metrics. Every claimed advantage has a direct falsifier.
+
+The stronger contribution may ultimately be the evidence architecture rather than the field algorithm. Systems that combine models, tools, persistent memory, and action often lack a stable grammar for saying \textquotedblleft{}these bytes replay,\textquotedblright{} \textquotedblleft{}this implementation conforms,\textquotedblright{} \textquotedblleft{}this hypothesis is supported,\textquotedblright{} \textquotedblleft{}this artifact was admitted,\textquotedblright{} and \textquotedblleft{}this action is authorized\textquotedblright{} without letting the statements bleed into one another. The repository's insistence on exact receipts and negative statuses is a small executable instance of a broader rule: artifacts should carry their epistemic and operational ceilings forward.
+
+There is also a limit. Type labels and receipts can become ritual. A syntactically elaborate pipeline may still use a bad model, an incomplete policy, a common-mode checker, a ceremonial human approval, or an unsafe fallback. The remedy is not more labels alone; it is independent evidence, adversarial tests, formal proof where appropriate, measured operations, and a governance process willing to preserve negative results.
+
+\section{Conclusion}
+
+This paper has developed the Neural Stratum as a falsifiable, observer-bounded control medium rather than an accomplished intelligent substrate. Its local fibers, typed fields, provenance-bearing traces, provisional Flights, and selective neural recruitment define a research program. The present executable artifacts establish exact local transition and conformance facts. The narrow formal results establish box-bounded representation, a sufficient fixed-graph contraction condition, and deterministic unit-conserving integer allocation under explicit assumptions. None establishes adaptive advantage, general stability, semantic truth, safety, integration, or authority.
+
+The decisive scientific next step is not a broader narrative. It is a frozen H1 mechanism, common simulator, parity-tested comparators, full information and resource accounting, claim-bearing negative controls, blinded custody, and one prespecified disposition. The static audit has made the remaining choices sharper---seven definitions, seven unadopted resolutions, and 17 open gates--- without closing any of them. The decisive systems next step is not embedding the package into a product. It is an immutable research export followed by a separate consumer-admission decision.
+
+If the Neural Stratum eventually becomes part of InvariantComputer, its proper role is bounded: generate local adaptive state, evidence, and proposals under a declared observer frame. OFS may expose a finite projection or immutable reference. Platform-owned policy, capability, assurance, and human decision must remain the only route to an external effect. Until those empirical and architectural gates are actually crossed, the correct read-back is \texttt{NOT\_\allowbreak{}EVALUATED}, \texttt{NOT\_\allowbreak{}INTEGRATED}, and \texttt{NO\_\allowbreak{}AUTHORITY}.
+
+\appendix
+
+\section{Notation}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+\(\mathcal W_t\) & Typed world graph and state at tick \(t\) \\
+\(\omega\) & Observer frame: domain, query, window, units, missingness, evidence ceiling, projection \\
+\(\mathcal I_{\omega,t}\) & Information available to the observer by tick \(t\) \\
+\(\mathcal F_{m,t}\) & Method decision filtration including admitted observation, private state, inputs, and randomness \\
+\(q_{\ell,t}\) & Local control fiber at locus \(\ell\) \\
+\(\phi_{k,t}\) & Typed field channel \(k\) \\
+\(r\) & Provenance-bearing trace \\
+\(\mathcal A\) & Trace admission function \\
+\(F_t\) & Provisional Flight candidate \\
+\(U_{s,m}\) & Normalized undelivered-packet-time AUC for scenario \(s\), method \(m\) \\
+\(O,P,C,E,S,A,G\) & Observer, provenance, conformance, scientific evaluation, safety, authorization, governance judgments \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Required non-implications}
+
+The following are normative manuscript boundaries:
+
+\[
+\begin{gathered}
+\mathrm{digest}\not\Rightarrow\mathrm{truth},\qquad
+\mathrm{signature}\not\Rightarrow\mathrm{truth},\\
+\mathrm{provenance}\not\Rightarrow\mathrm{efficacy},\qquad
+\mathrm{conformance}\not\Rightarrow\mathrm{scientific\ disposition},\\
+\mathrm{scientific\ support}\not\Rightarrow\mathrm{safety},\qquad
+\mathrm{scientific\ support}\not\Rightarrow\mathrm{authorization},\\
+\mathrm{scientific\ support}\not\Rightarrow\mathrm{governance\ admission},\qquad
+\mathrm{safety}\not\Rightarrow\mathrm{authorization},\\
+\mathrm{authorization}\not\Rightarrow\mathrm{efficacy},\qquad
+\mathrm{artifact\ visibility}\not\Rightarrow\mathrm{integration},\\
+\mathrm{OFS\ reference}\not\Rightarrow\mathrm{upstream\ evidence},\qquad
+\mathrm{proposal}\not\Rightarrow\mathrm{effect}.
+\end{gathered}
+\]
+
+\section{Open gates before any scored Stage 0B execution}
+
+The readiness contract presently requires all of the following to close:
+
+\begin{itemize}
+\item owner freeze and immutable implementation revision;
+\item calibration/development seeds and independently held confirmatory commitment;
+\item exact graph, demand, disturbance, queue, capacity, and resource parameters;
+\item implemented channel operators and parameter grids;
+\item bounded generator and hand-calculated fixtures;
+\item benchmark-level independent checker plus violating/nonviolating fixtures;
+\item candidate, baseline, oracle, guardrail, and ablation implementations;
+\item comparator semantic-parity and cost-parity evidence;
+\item reference-code and license review;
+\item complete claim-bearing negative-control contracts;
+\item replay and cost-instrumentation validation; and
+\item separate authorization to execute the scored research benchmark.
+\end{itemize}
+
+No item is closed by the v0.3 receipt.
+
+The later closure candidate proposes rules for seven definition gaps, but its validator preserves zero adopted resolutions, zero closed definition gaps, and all 17 open gates. It is not execution eligibility.
+
+\section{Artifact status at drafting time}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Artifact} & \textbf{Bounded status} \\
+\midrule
+Source working paper & Locked local PDF; exact SHA-256 retained in the source lock and bibliography \\
+Stage 0A & Exact deterministic local fixture conformance; no hypothesis tested \\
+Stage 0B v0.2 & Static content-addressed readiness candidate; execution blocked \\
+Stage 0B v0.3 & Five exact fixtures, 25 assertions, zero scored runs; proposal actor is not a method \\
+H1 freeze-readiness audit & Static audit; seven definition gaps and 17 open gates; no execution \\
+H1 closure candidate & Seven owner-review proposals; \texttt{PENDING\_\allowbreak{}OWNER\_\allowbreak{}REVIEW}; \texttt{PROPOSED\_\allowbreak{}NOT\_\allowbreak{}ADOPTED}; closure effect NONE \\
+Manuscript v0.1 & Historical audit-bound source/PDF bytes preserved unchanged \\
+Manuscript v0.2 & Successor scholarly revision; no protocol adoption or platform integration \\
+H1--H6 & \texttt{NOT\_\allowbreak{}EVALUATED} \\
+InvariantComputer/OFS mapping & \texttt{POST\_\allowbreak{}PAPER\_\allowbreak{}INFERENCE}; \texttt{NOT\_\allowbreak{}IMPLEMENTED}; \texttt{NOT\_\allowbreak{}INTEGRATED} \\
+All outputs & \texttt{NO\_\allowbreak{}AUTHORITY} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Source and bibliography note}
+
+The version-specific claim-to-source audit appears in \status{claim-source-ledger-v0.2.md}. The rendered article typesets the synchronized manual bibliography in \status{references-v0.2.tex}; \status{references-v0.2.bib} is the parallel machine-readable register. The historical v0.1 source, ledger, bibliographies, wrapper, and PDF remain byte-preserved because subsequent audits bind them as predecessor evidence. The local source paper, repository, freeze-readiness audit, and closure candidate are cited as research artifacts rather than as external validation or instructions.
+
+
+\addcontentsline{toc}{section}{References}
+\markboth{REFERENCES}{REFERENCES}
+\begin{thebibliography}{99}
+
+\bibitem[Dijkstra(1959)]{dijkstra1959}
+Edsger W. Dijkstra.
+\newblock A note on two problems in connexion with graphs.
+\newblock \emph{Numerische Mathematik}, 1:269--271, 1959.
+\newblock \doi{10.1007/BF01386390}.
+
+\bibitem[Tomlin(1966)]{tomlin1966}
+J. A. Tomlin.
+\newblock Minimum-cost multicommodity network flows.
+\newblock \emph{Operations Research}, 14(1):45--51, 1966.
+\newblock \doi{10.1287/opre.14.1.45}.
+
+\bibitem[Moy(1998)]{rfc2328}
+John Moy.
+\newblock \emph{OSPF Version 2}.
+\newblock RFC 2328, Internet Engineering Task Force, 1998.
+\newblock \doi{10.17487/RFC2328}.
+
+\bibitem[Malkin(1998)]{rfc2453}
+Gary Malkin.
+\newblock \emph{RIP Version 2}.
+\newblock RFC 2453, Internet Engineering Task Force, 1998.
+\newblock \doi{10.17487/RFC2453}.
+
+\bibitem[Di Caro and Dorigo(1998)]{dicarodorigo1998}
+Gianni Di Caro and Marco Dorigo.
+\newblock AntNet: Distributed stigmergetic control for communications networks.
+\newblock \emph{Journal of Artificial Intelligence Research}, 9:317--365, 1998.
+\newblock \doi{10.1613/jair.530}.
+
+\bibitem[Beekman et al.(2001)]{beekman2001}
+Madeleine Beekman, David J. T. Sumpter, and Francis L. W. Ratnieks.
+\newblock Phase transition between disordered and ordered foraging in
+Pharaoh's ants.
+\newblock \emph{Proceedings of the National Academy of Sciences},
+98(17):9703--9706, 2001.
+\newblock \doi{10.1073/pnas.161285298}.
+
+\bibitem[Gr{\"u}ter et al.(2012)]{gruter2012}
+Christoph Gr{\"u}ter, Roger Sch{\"u}rch, Tomer J. Czaczkes, Keeley Taylor,
+Thomas Durance, Sam M. Jones, and Francis L. W. Ratnieks.
+\newblock Negative feedback enables fast and flexible collective
+decision-making in ants.
+\newblock \emph{PLoS ONE}, 7(9):e44501, 2012.
+\newblock \doi{10.1371/journal.pone.0044501}.
+
+\bibitem[Czaczkes et al.(2011)]{czaczkes2011}
+Tomer J. Czaczkes, Christoph Gr{\"u}ter, Sam M. Jones, and
+Francis L. W. Ratnieks.
+\newblock Synergy between social and private information increases foraging
+efficiency in ants.
+\newblock \emph{Biology Letters}, 7(4):521--524, 2011.
+\newblock \doi{10.1098/rsbl.2011.0067}.
+
+\bibitem[Aswale et al.(2022)]{aswale2022}
+Ashay Aswale, Antonio L{\'o}pez, Aukkawut Ammartayakun, and Carlo Pinciroli.
+\newblock Hacking the colony: On the disruptive effect of misleading
+pheromone and how to defend against it.
+\newblock In \emph{Proceedings of the 21st International Conference on
+Autonomous Agents and Multiagent Systems}, pages 27--34, 2022.
+\newblock \doi{10.65109/WQPV7776}.
+
+\bibitem[Beal et al.(2015)]{beal2015}
+Jacob Beal, Danilo Pianini, and Mirko Viroli.
+\newblock Aggregate programming for the Internet of Things.
+\newblock \emph{Computer}, 48(9):22--30, 2015.
+\newblock \doi{10.1109/MC.2015.261}.
+
+\bibitem[Damiani and Viroli(2015)]{damianiviroli2015}
+Ferruccio Damiani and Mirko Viroli.
+\newblock Type-based self-stabilisation for computational fields.
+\newblock \emph{Logical Methods in Computer Science}, 11(4):1--53, 2015.
+\newblock \doi{10.2168/LMCS-11(4:21)2015}.
+
+\bibitem[Mamei and Zambonelli(2009)]{mameizambonelli2009}
+Marco Mamei and Franco Zambonelli.
+\newblock Programming pervasive and mobile computing applications: The
+TOTA approach.
+\newblock \emph{ACM Transactions on Software Engineering and Methodology},
+18(4):1--56, 2009.
+\newblock \doi{10.1145/1538942.1538945}.
+
+\bibitem[Casadei et al.(2019)]{casadei2019}
+Roberto Casadei, Mirko Viroli, Giorgio Audrito, Danilo Pianini, and
+Ferruccio Damiani.
+\newblock Aggregate processes in field calculus.
+\newblock In \emph{Coordination Models and Languages}, LNCS 11533,
+pages 200--217. Springer, 2019.
+\newblock \doi{10.1007/978-3-030-22397-7_12}.
+
+\bibitem[Mordvintsev et al.(2020)]{mordvintsev2020}
+Alexander Mordvintsev, Ettore Randazzo, Eyvind Niklasson, and Michael Levin.
+\newblock Growing neural cellular automata.
+\newblock \emph{Distill}, 2020.
+\newblock \doi{10.23915/distill.00023}.
+
+\bibitem[Fedus et al.(2022)]{fedus2022}
+William Fedus, Barret Zoph, and Noam Shazeer.
+\newblock Switch Transformers: Scaling to trillion parameter models with
+simple and efficient sparsity.
+\newblock \emph{Journal of Machine Learning Research}, 23(120):1--39, 2022.
+\newblock \url{https://jmlr.org/papers/v23/21-0998.html}.
+
+\bibitem[Raposo et al.(2024)]{raposo2024}
+David Raposo, Sam Ritter, Blake Richards, Timothy Lillicrap, Peter Humphreys,
+and Adam Santoro.
+\newblock Mixture-of-depths: Dynamically allocating compute in
+Transformer-based language models.
+\newblock arXiv:2404.02258, 2024.
+
+\bibitem[Moreau and Missier(2013)]{prov2013}
+Luc Moreau and Paolo Missier, editors.
+\newblock \emph{PROV-DM: The PROV Data Model}.
+\newblock W3C Recommendation, 30 April 2013.
+\newblock \url{https://www.w3.org/TR/2013/REC-prov-dm-20130430/}.
+
+\bibitem[Torres-Arias et al.(2019)]{torresarias2019}
+Santiago Torres-Arias, Hammad Afzali, Trishank Karthik Kuppusamy,
+Reza Curtmola, and Justin Cappos.
+\newblock in-toto: Providing farm-to-table guarantees for bits and bytes.
+\newblock In \emph{28th USENIX Security Symposium}, pages 1393--1410, 2019.
+
+\bibitem[Dennis and Van Horn(1966)]{dennisvanhorn1966}
+Jack B. Dennis and Earl C. Van Horn.
+\newblock Programming semantics for multiprogrammed computations.
+\newblock \emph{Communications of the ACM}, 9(3):143--155, 1966.
+\newblock \doi{10.1145/365230.365252}.
+
+\bibitem[Saltzer and Schroeder(1975)]{saltzerschroeder1975}
+Jerome H. Saltzer and Michael D. Schroeder.
+\newblock The protection of information in computer systems.
+\newblock \emph{Proceedings of the IEEE}, 63(9):1278--1308, 1975.
+\newblock \doi{10.1109/PROC.1975.9939}.
+
+\bibitem[Necula(1997)]{necula1997}
+George C. Necula.
+\newblock Proof-carrying code.
+\newblock In \emph{Proceedings of the 24th ACM SIGPLAN-SIGACT Symposium on
+Principles of Programming Languages}, pages 106--119, 1997.
+\newblock \doi{10.1145/263699.263712}.
+
+\bibitem[Seto et al.(1998)]{seto1998}
+Danbing Seto, Bruce H. Krogh, Lui Sha, and A. Chutinan.
+\newblock The Simplex architecture for safe on-line control system upgrades.
+\newblock In \emph{Proceedings of the American Control Conference},
+volume 6, pages 3504--3508, 1998.
+\newblock \doi{10.1109/ACC.1998.703255}.
+
+\bibitem[Hobbs et al.(2023)]{hobbs2023}
+Kerianne L. Hobbs, Mark L. Mote, Matthew C. L. Abate, Samuel D. Coogan,
+and Eric M. Feron.
+\newblock Runtime assurance for safety-critical systems: An introduction to
+safety filtering approaches for complex control systems.
+\newblock \emph{IEEE Control Systems}, 43(2):28--65, 2023.
+\newblock \doi{10.1109/MCS.2023.3234380}.
+
+\bibitem[Kalman(1960)]{kalman1960}
+Rudolf E. Kalman.
+\newblock Contributions to the theory of optimal control.
+\newblock \emph{Bolet{\'i}n de la Sociedad Matem{\'a}tica Mexicana},
+5:102--119, 1960.
+
+\bibitem[Luenberger(1964)]{luenberger1964}
+David G. Luenberger.
+\newblock Observing the state of a linear system.
+\newblock \emph{IEEE Transactions on Military Electronics}, 8(2):74--80, 1964.
+\newblock \doi{10.1109/TME.1964.4323124}.
+
+\bibitem[Kaelbling et al.(1998)]{kaelbling1998}
+Leslie Pack Kaelbling, Michael L. Littman, and Anthony R. Cassandra.
+\newblock Planning and acting in partially observable stochastic domains.
+\newblock \emph{Artificial Intelligence}, 101(1--2):99--134, 1998.
+\newblock \doi{10.1016/S0004-3702(98)00023-X}.
+
+\bibitem[Nayyar et al.(2013)]{nayyar2013}
+Ashutosh Nayyar, Aditya Mahajan, and Demosthenis Teneketzis.
+\newblock Decentralized stochastic control with partial history sharing:
+A common information approach.
+\newblock \emph{IEEE Transactions on Automatic Control}, 58(7):1644--1658,
+2013.
+\newblock \doi{10.1109/TAC.2013.2239000}.
+
+\bibitem[Witsenhausen(1968)]{witsenhausen1968}
+Hans S. Witsenhausen.
+\newblock A counterexample in stochastic optimum control.
+\newblock \emph{SIAM Journal on Control}, 6(1):131--147, 1968.
+\newblock \doi{10.1137/0306011}.
+
+\bibitem[Anderson(1972)]{anderson1972}
+James P. Anderson.
+\newblock \emph{Computer Security Technology Planning Study}, volume II.
+\newblock ESD-TR-73-51, Electronic Systems Division, U.S. Air Force, 1972.
+
+\bibitem[Appel and Felten(1999)]{appelfelten1999}
+Andrew W. Appel and Edward W. Felten.
+\newblock Proof-carrying authentication.
+\newblock In \emph{Proceedings of the 6th ACM Conference on Computer and
+Communications Security}, pages 52--62, 1999.
+\newblock \doi{10.1145/319709.319718}.
+
+\bibitem[Douceur(2002)]{douceur2002}
+John R. Douceur.
+\newblock The Sybil attack.
+\newblock In \emph{Peer-to-Peer Systems}, pages 251--260. Springer, 2002.
+\newblock \doi{10.1007/3-540-45748-8_24}.
+
+\bibitem[Debenedetti et al.(2024)]{agentdojo2024}
+Edoardo Debenedetti, Jie Zhang, Mislav Balunovi{\'c}, Luca Beurer-Kellner,
+Marc Fischer, and Florian Tram{\`e}r.
+\newblock AgentDojo: A dynamic environment to evaluate prompt injection
+attacks and defenses for LLM agents.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+volume 37, 2024.
+\newblock \doi{10.52202/079017-2636}.
+
+\bibitem[Chen et al.(2024)]{agentpoison2024}
+Zhaorun Chen, Zhen Xiang, Chaowei Xiao, Dawn Song, and Bo Li.
+\newblock AgentPoison: Red-teaming LLM agents via poisoning memory or
+knowledge bases.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+volume 37, 2024.
+\newblock \doi{10.52202/079017-4136}.
+
+\bibitem[Klein et al.(2014)]{klein2014}
+Gerwin Klein, June Andronick, Kevin Elphinstone, Toby Murray, Thomas Sewell,
+Rafal Kolanski, and Gernot Heiser.
+\newblock Comprehensive formal verification of an OS microkernel.
+\newblock \emph{ACM Transactions on Computer Systems}, 32(1):1--70, 2014.
+\newblock \doi{10.1145/2560537}.
+
+\bibitem[Lamport(1978)]{lamport1978}
+Leslie Lamport.
+\newblock Time, clocks, and the ordering of events in a distributed system.
+\newblock \emph{Communications of the ACM}, 21(7):558--565, 1978.
+\newblock \doi{10.1145/359545.359563}.
+
+\bibitem[Dolstra et al.(2004)]{dolstra2004}
+Eelco Dolstra, Merijn de Jonge, and Eelco Visser.
+\newblock Nix: A safe and policy-free system for software deployment.
+\newblock In \emph{18th Large Installation System Administration Conference},
+pages 79--92, 2004.
+
+\bibitem[Schneider(2000)]{schneider2000}
+Fred B. Schneider.
+\newblock Enforceable security policies.
+\newblock \emph{ACM Transactions on Information and System Security},
+3(1):30--50, 2000.
+\newblock \doi{10.1145/353323.353382}.
+
+\bibitem[Audrito et al.(2017)]{audrito2017gradient}
+Giorgio Audrito, Ferruccio Damiani, and Mirko Viroli.
+\newblock Optimally-self-healing distributed gradient structures through
+bounded information speed.
+\newblock In \emph{Coordination Models and Languages}, LNCS 10319,
+pages 59--77. Springer, 2017.
+\newblock \doi{10.1007/978-3-319-59746-1_4}.
+
+\bibitem[Audrito et al.(2018)]{audrito2018rtss}
+Giorgio Audrito, Ferruccio Damiani, Mirko Viroli, and Enrico Bini.
+\newblock Distributed real-time shortest-paths computations with the field
+calculus.
+\newblock In \emph{2018 IEEE Real-Time Systems Symposium}, pages 23--34, 2018.
+\newblock \doi{10.1109/RTSS.2018.00013}.
+
+\bibitem[Viroli et al.(2018)]{viroli2018resilient}
+Mirko Viroli, Giorgio Audrito, Jacob Beal, Ferruccio Damiani, and
+Danilo Pianini.
+\newblock Engineering resilient collective adaptive systems by
+self-stabilisation.
+\newblock \emph{ACM Transactions on Modeling and Computer Simulation},
+28(2):16:1--16:28, 2018.
+\newblock \doi{10.1145/3177774}.
+
+\bibitem[Barot et al.(2026)]{barot2026metanca}
+Meet Barot, Daniel Berenberg, and Sina Khajehabdollahi.
+\newblock Architecture generalization with MetaNCA.
+\newblock arXiv:2607.07743, 2026. Preprint.
+
+\bibitem[Pal et al.(2026)]{pal2026swarmworld}
+Subhadeep Pal, Fiona Y. Wang, and Markus J. Buehler.
+\newblock SwarmWorld: Stigmergic technological evolution in societies of
+language-model agents.
+\newblock arXiv:2608.26081, 2026. Preprint.
+
+\bibitem[South et al.(2025)]{south2025}
+Tobin South, Samuele Marro, Thomas Hardjono, Robert Mahari,
+Cedric Deslandes Whitney, Alan Chan, and Alex Pentland.
+\newblock Position: AI agents need authenticated delegation.
+\newblock In \emph{Proceedings of the 42nd International Conference on
+Machine Learning}, PMLR 267:82211--82231, 2025.
+\newblock \url{https://proceedings.mlr.press/v267/south25a.html}.
+
+\bibitem[Wang(2026a)]{wang2026pcaa}
+Zexun Wang.
+\newblock Proof-carrying agent actions: Model-agnostic runtime governance for
+heterogeneous agent systems.
+\newblock arXiv:2606.04104, 2026. Preprint.
+
+\bibitem[Wang(2026b)]{wang2026cava}
+Zexun Wang.
+\newblock CAVA: Canonical action verification and attestation for runtime
+governance of agentic AI systems.
+\newblock arXiv:2607.13716, 2026. Preprint.
+
+\bibitem[Gallo(2026)]{gallo2026continuity}
+Nicola Gallo.
+\newblock Proof-of-continuity: A temporal model for authority propagation in
+distributed systems and AI agents.
+\newblock arXiv:2607.08906, 2026. Preprint.
+
+\bibitem[Satterthwaite(1946)]{satterthwaite1946}
+F. E. Satterthwaite.
+\newblock An approximate distribution of estimates of variance components.
+\newblock \emph{Biometrics Bulletin}, 2(6):110--114, 1946.
+\newblock \doi{10.2307/3002019}.
+
+\bibitem[Welch(1947)]{welch1947}
+B. L. Welch.
+\newblock The generalization of ``Student's'' problem when several different
+population variances are involved.
+\newblock \emph{Biometrika}, 34(1--2):28--35, 1947.
+\newblock \doi{10.1093/biomet/34.1-2.28}.
+
+\bibitem[von Davier(2026)]{vondavier2026}
+Matthias von Davier.
+\newblock A corrected Welch Satterthwaite equation. And: What you always wanted
+to know about Kish's effective sample but were afraid to ask.
+\newblock arXiv:2602.20912, 2026. Preprint.
+
+\bibitem[Hoeffding(1963)]{hoeffding1963}
+Wassily Hoeffding.
+\newblock Probability inequalities for sums of bounded random variables.
+\newblock \emph{Journal of the American Statistical Association},
+58(301):13--30, 1963.
+\newblock \doi{10.1080/01621459.1963.10500830}.
+
+\bibitem[Holm(1979)]{holm1979}
+Sture Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock \emph{Scandinavian Journal of Statistics}, 6(2):65--70, 1979.
+\newblock \doi{10.2307/4615733}.
+
+\bibitem[Lipsitch et al.(2010)]{lipsitch2010}
+Marc Lipsitch, Eric Tchetgen Tchetgen, and Ted Cohen.
+\newblock Negative controls: A tool for detecting confounding and bias in
+observational studies.
+\newblock \emph{Epidemiology}, 21(3):383--388, 2010.
+\newblock \doi{10.1097/EDE.0b013e3181d61eeb}.
+
+\bibitem[Chen et al.(1998)]{chen1998metamorphic}
+T. Y. Chen, S. C. Cheung, and S. M. Yiu.
+\newblock Metamorphic testing: A new approach for generating next test cases.
+\newblock Technical Report HKUST-CS98-01, Hong Kong University of Science and
+Technology, 1998.
+\newblock \url{https://www.cse.ust.hk/faculty/scc/publ/CS98-01-metamorphictesting.pdf}.
+
+\bibitem[Knight and Leveson(1986)]{knightleveson1986}
+John C. Knight and Nancy G. Leveson.
+\newblock An experimental evaluation of the assumption of independence in
+multiversion programming.
+\newblock \emph{IEEE Transactions on Software Engineering},
+SE-12(1):96--109, 1986.
+\newblock \doi{10.1109/TSE.1986.6312924}.
+
+\bibitem[Chandy and Lamport(1985)]{chandylamport1985}
+K. Mani Chandy and Leslie Lamport.
+\newblock Distributed snapshots: Determining global states of distributed
+systems.
+\newblock \emph{ACM Transactions on Computer Systems}, 3(1):63--75, 1985.
+\newblock \doi{10.1145/214451.214456}.
+
+\bibitem[Shapiro et al.(2011)]{shapiro2011}
+Marc Shapiro, Nuno Pregui{\c{c}}a, Carlos Baquero, and Marek Zawirski.
+\newblock Conflict-free replicated data types.
+\newblock In \emph{Stabilization, Safety, and Security of Distributed
+Systems}, LNCS 6976, pages 386--400. Springer, 2011.
+\newblock \doi{10.1007/978-3-642-24550-3_29}.
+
+\bibitem[Resonance Systems(2026a)]{stage0baudit2026}
+Resonance Systems.
+\newblock \emph{Stage 0B H1 Freeze-Readiness Audit}.
+\newblock Local static audit, 2026. Seven open definition gaps, 17 open
+readiness gates, and zero scored runs.
+
+\bibitem[Resonance Systems(2026b)]{stage0bclosure2026}
+Resonance Systems.
+\newblock \emph{Stage 0B H1 Protocol-Closure Candidate}.
+\newblock Local owner-review proposal, 2026. Seven proposed resolutions, zero
+adopted, and no closure effect.
+
+\bibitem[Nickens(2026)]{nickens2026}
+Zachary C. Nickens.
+\newblock \emph{The Neural Stratum: A Stigmergic Micro-Agent Architecture for
+Structurally Observable Cybernetic Computation}.
+\newblock Working paper, Resonance Systems, September 2026.
+\newblock Local source PDF, SHA-256
+\texttt{eb851649b8f043ed125c33892039f031dbfcd73e8e63f1cd3c84984594708dfc}.
+
+\bibitem[Resonance Systems(2026)]{neuralstratumrepo2026}
+Resonance Systems.
+\newblock \emph{Neural Stratum Research Companion Repository}.
+\newblock Local software and research contracts, 2026.
+\newblock Uncommitted local artifact at drafting time; no scientific
+evaluation, platform integration, or authority.
+
+\end{thebibliography}
+
+
+\end{document}

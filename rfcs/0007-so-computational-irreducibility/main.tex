@@ -1,0 +1,1361 @@
+% !TEX program = tectonic
+\documentclass[11pt]{article}
+
+\usepackage[letterpaper,margin=0.85in,headheight=22pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.045}
+\usepackage{amsmath,amssymb,mathtools,bm,centernot}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+
+\definecolor{Ink}{HTML}{17212B}
+\definecolor{Navy}{HTML}{163A5F}
+\definecolor{Blue}{HTML}{276A9C}
+\definecolor{PaleBlue}{HTML}{EAF2F8}
+\definecolor{Warm}{HTML}{F4EEE6}
+\definecolor{Amber}{HTML}{A56812}
+\definecolor{Fire}{HTML}{A33B2B}
+\definecolor{Rule}{HTML}{B9C5CF}
+\definecolor{Muted}{HTML}{56636F}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  citecolor=Blue,
+  urlcolor=Blue,
+  pdftitle={Structural Observability Under Computational Irreducibility (RFC-0007, Draft 3)},
+  pdfauthor={Zachary C. Nickens},
+  pdfsubject={Observer Frames, Computational Shadows, and Validated Reducibility Atlases},
+  pdfkeywords={computational irreducibility, structural observability, observer frames, coarse-graining, computational mechanics, reduced-order modeling, neural geometry, reducibility atlas}
+}
+\urlstyle{same}
+
+\titleformat{\section}
+  {\Large\sffamily\bfseries\color{Navy}}
+  {\thesection.}{0.55em}{}
+  [\vspace{0.2ex}\color{Rule}\titlerule]
+\titleformat{\subsection}
+  {\large\sffamily\bfseries\color{Ink}}
+  {\thesubsection}{0.55em}{}
+\titleformat{\subsubsection}
+  {\normalsize\sffamily\bfseries\color{Navy}}
+  {}{0em}{}
+\titlespacing*{\section}{0pt}{2.1ex plus 0.7ex minus 0.3ex}{1.1ex}
+\titlespacing*{\subsection}{0pt}{1.7ex plus 0.5ex minus 0.2ex}{0.65ex}
+\titlespacing*{\subsubsection}{0pt}{1.3ex plus 0.4ex minus 0.2ex}{0.45ex}
+
+\captionsetup{font=small,labelfont={bf,sf}}
+\setlist[itemize]{leftmargin=1.45em,itemsep=0.22em,topsep=0.4em}
+\setlist[enumerate]{leftmargin=1.65em,itemsep=0.22em,topsep=0.4em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{0.16em}
+\setlength{\emergencystretch}{3em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{Muted}RESONANCE SYSTEMS}
+\fancyhead[R]{\sffamily\footnotesize\color{Muted}RFC-0007 \textbullet{} SO UNDER COMPUTATIONAL IRREDUCIBILITY (STAGE E0)}
+\fancyfoot[C]{\sffamily\footnotesize\color{Muted}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Rule}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyhead[L]{\sffamily\footnotesize\color{Muted}RESONANCE SYSTEMS}
+  \fancyhead[R]{\sffamily\footnotesize\color{Muted}RFC-0007 \textbullet{} SO UNDER COMPUTATIONAL IRREDUCIBILITY (STAGE E0)}
+  \fancyfoot[C]{\sffamily\footnotesize\color{Muted}\thepage}
+  \renewcommand{\headrulewidth}{0.35pt}
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{Rule}\leaders\hrule height \headrulewidth\hfill}}
+}
+
+\newcommand{\status}[1]{\textsf{\footnotesize\bfseries\color{Navy}#1}}
+\newtheorem{proposition}{Proposition}
+
+\begin{document}
+\color{Ink}
+\pagenumbering{roman}
+\setcounter{page}{1}
+\thispagestyle{empty}
+
+\noindent
+\begin{minipage}[t]{0.56\textwidth}
+  {\sffamily\bfseries\color{Navy}RESONANCE SYSTEMS}\\[-0.2ex]
+  {\sffamily\footnotesize\color{Muted}THEORETICAL SYNTHESIS \textbullet{} RESEARCH PROGRAM}
+\end{minipage}
+\begin{minipage}[t]{0.43\textwidth}
+  \raggedleft
+  {\sffamily\footnotesize\color{Muted}23 JULY 2026}\\[-0.2ex]
+  {\sffamily\footnotesize\color{Muted}RFC-0007 \textbullet{} DRAFT 3 \textbullet{} 16 DEC 2026}
+\end{minipage}
+
+\vspace{0.18cm}
+
+\noindent{\fontsize{21}{24.5}\selectfont\sffamily\bfseries\color{Navy}
+Structural Observability\\[0.08em]
+Under Computational Irreducibility\par}
+
+\vspace{0.12cm}
+
+\noindent{\normalsize\sffamily\color{Blue}
+Observer Frames, Computational Shadows, and Validated Reducibility Atlases\par}
+
+\vspace{0.18cm}
+
+\noindent{\normalsize\bfseries Zachary C. Nickens}\hspace{0.6em}{\sffamily\footnotesize\color{Muted}Resonance Systems / Invariant Dynamics \textbullet{} \textbf{RFC-0007} (\texttt{Evidence Class: E0})}
+
+\vspace{0.16cm}
+
+\noindent
+\colorbox{PaleBlue}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \vspace{0.28em}
+    {\sffamily\footnotesize\bfseries\color{Navy}Executive TL;DR --- Theoretical Framework \& Prospective Empirical Program Only (Stage E0)}\\[3pt]
+    \scriptsize
+    \begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries\color{Muted}}l >{\raggedright\arraybackslash}X@{}}
+      Formalized (\status{E0}) & Factors observer protocols $r=(f,m,B)$ across $(S, f, m, T, \Sigma_T, \mathbf{C})$; separates task access from structural recovery ($\mathrm{SO}^{\mathrm{task}} \centernot\Rightarrow \mathrm{SO}^{\mathrm{struct}}$); defines \textbf{4 diagnostic shadows} (observational, representational, computational, navigational); proves the elementary \textbf{closure-to-query adequacy bound} ($L_d\epsilon_c + \epsilon_d$, Prop.~1); specifies \textbf{8 confirmation obligations} for a validated reducibility pocket $\mathcal{P} \in \mathcal{A}_S$ with amortized gain $\mathrm{ARG}^{(N)}_w$; and defines the 8-component neural diagnostic profile $\Gamma_{f,m}$.\\
+      Disambiguation & Explicitly distinguishes \emph{observer-relative structural observability} in this corpus from established generic \emph{structural observability} in linear structural systems theory (Willems 1986; Ramos et al.\ 2022).\\
+      Non-claims & \status{H1--H10 = NOT\_EVALUATED} in this manuscript (zero empirical runs reported here); does \textbf{not} claim a proof procedure for unrestricted computational irreducibility (empirical negatives establish class- and budget-relative \emph{shortcut non-discovery} only); multi-frame orchestration $\Omega: Y_{\le t}\times T \to \mathcal{M}$ is posed as an open research problem, not a theorem.\\
+      Falsification bar & Three-phase program (\texttt{H1--H5} on elementary cellular automata Rules 90/30/54/110; Phase~II continuous/networked flows; \texttt{H6--H10} on open transformers) requiring held-out confirmation splits, lookup-table anti-memorization controls, symmetric build+query resource accounting, and observable boundary fallback.
+    \end{tabularx}
+    \vspace{0.24em}
+  }%
+}
+
+\vspace{0.14cm}
+
+\noindent
+\colorbox{Warm}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \scriptsize\color{Ink}
+    \textbf{Evidence boundary (Draft 3).} This theoretical manuscript proposes an observer-relative framework and a falsifiable research program (\texttt{Evidence Class: E0}). It does not claim a general proof procedure for computational irreducibility, and it treats the author's earlier working papers as intellectual lineage rather than independent validation.
+  }%
+}
+
+\vspace{0.14cm}
+
+\noindent{\sffamily\bfseries\color{Navy}Abstract}\par
+\vspace{0.05cm}
+{\scriptsize\setstretch{1.03}
+Compact generative rules do not ensure economical access to the behavior they produce. Computational irreducibility names one source of this disparity: for some systems and questions, obtaining a result may require computation comparable to the system's own evolution. Yet computational irreducibility is neither identical to incomplete observation nor uniformly inherited by every observable, scale, region, horizon, or observer architecture. A system may resist exact microstate prediction while admitting coarse-grained laws, predictive equivalence classes, invariant observables, locally closed reduced models, or intervention policies that answer narrower questions at lower cost.
+
+This paper develops structural observability as a validity-constrained framework for analyzing those heterogeneous forms of access. The framework separates the dynamical system, the acquisition and representation frame, the reduced model, the scientific task, the target structural specification, and the resource profile. It further distinguishes task observability from structural observability; observational, representational, computational, and navigational shadows; query adequacy from dynamical closure; and finite empirical speedup from asymptotic or complexity-theoretic reducibility. A reduced description qualifies as a validated reducibility pocket only when its computational economy survives declared tests of fidelity, generalization, closure, calibration, boundary detection, and, where relevant, intervention.
+
+The resulting reducibility atlas records not whether a system is globally reducible, but where a specified observer protocol provides a confirmed shortcut for a specified task under a specified budget. This formulation connects computational irreducibility, dynamical coarse-graining, computational mechanics, predictive rate-distortion, nonlinear observability, Koopman operator theory, decoder-relative information, causal abstraction, and neural representation geometry. It also clarifies the relation of the present paper to the author's broader corpus: observable geometry supplies the ontology of structural recovery; perceptual shadows supply a bounded empirical precursor concerning projection-induced navigational distortion; neural tomography supplies the inverse-problem specialization; structural spectrography supplies the measurement discipline; and the present paper adds computational constraint, closure, cost, and orchestration.
+
+The paper does not claim a general procedure for proving computational irreducibility, nor does it treat a successful surrogate as an explanation by default. Its contribution is an integrated observer-system-task architecture for determining what has been observed, what has been structurally recovered, what has merely been predicted, what has been compressed, and where a reduction ceases to remain calibrated.
+
+\vspace{0.08cm}
+\noindent\textbf{Keywords:} computational irreducibility; structural observability; observer frames; coarse-graining; computational mechanics; reduced-order modeling; neural geometry; reducibility atlas; scientific explanation\par
+}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section{Introduction}
+
+A deterministic rule can be compact while its consequences are not. Let a discrete-time dynamical system evolve according to
+
+
+\begin{equation}
+x_{t+1} = F(x_t), \qquad x_t \in X.
+\end{equation}
+
+Even when the map \(F\) has a short description and the present state is known exactly, determining a distant state \(F^h(x_t)\) can require computation that grows with the horizon \(h\). Determinism therefore does not entail efficient predictability. Nor does a concise law automatically furnish a concise derivation of each behavior generated by that law. Computational irreducibility is the strongest version of this separation: the requested result cannot, relative to an appropriate computational model, be obtained by a substantially cheaper route than carrying out the relevant evolution or an equivalent computation.\footnote{Stephen Wolfram, \emph{A New Kind of Science} (Champaign, IL: Wolfram Media, 2002), 737-50.}
+
+
+The concept becomes scientifically useful only when its scope is controlled. Computational irreducibility is not the same as ignorance, measurement loss, chaos, randomness, or the inability of one chosen model to predict. An observer may possess the complete current microstate and still lack a shortcut to the future. Conversely, a severely lossy observer may predict a selected macroscopic property accurately because the discarded distinctions do not matter to that property. Israeli and Goldenfeld's work on cellular automata supplies the decisive precedent: computationally irreducible or computationally universal microscopic dynamics can coexist with simpler coarse-grained dynamics that reproduce selected large-scale behavior.\footnote{Navot Israeli and Nigel Goldenfeld, ``Computational Irreducibility and the Predictability of Complex Physical Systems,'' \emph{Physical Review Letters} 92, no. 7 (2004): 074105, \url{https://doi.org/10.1103/PhysRevLett.92.074105}; Israeli and Goldenfeld, ``Coarse-Graining of Cellular Automata, Emergence, and the Predictability of Complex Systems,'' \emph{Physical Review E} 73, no. 2 (2006): 026203, \url{https://doi.org/10.1103/PhysRevE.73.026203}.}
+
+
+The rules-behavior disparity is therefore layered. A prediction can fail because the observation channel did not preserve the required distinction; because the representation placed available information in unusable coordinates; because the relevant answer remains expensive even after adequate observation and representation; or because a predictive description does not preserve the causal or geometric relations needed for intervention. These are different scientific failures. More data addresses only some of them. More computation addresses only some of them. A change of coordinates, scale, query, or experimental interface may reveal a shortcut that was unavailable within the previous observer relation, while other questions remain resistant.
+
+
+This paper argues that the correct unit of analysis is not the isolated system but a declared relation among a system, an observer frame, a reduced model, a task, a structural target, and a resource profile. Reducibility is ordinarily relative to that relation. Exact microstate prediction, phase classification, basin identification, failure probability, conserved quantity estimation, semantic decoding, and intervention planning impose different equivalence relations on the same underlying dynamics. A frame that is sufficient for one may be useless for another. A model that is cheap after training may be expensive once data acquisition, model construction, updating, memory, and failure handling are counted. A local reduction that is accurate within one basin may become invalid across a transition. The phrase ``the system is reducible'' suppresses precisely the variables that a defensible scientific claim must report.
+
+
+The paper's central thesis is correspondingly narrower than the strongest rhetoric surrounding computational irreducibility:
+
+
+\begin{quote}\itshape
+Structural observability provides a validity-constrained framework for distinguishing observer-relative task access, structural recovery, reduced dynamical closure, and empirically measured computational economy in systems whose complete behavior may not admit a global shortcut.
+\end{quote}
+
+This thesis does not imply that structural observability defeats irreducibility. It implies that a global absence of shortcuts, even when established, does not settle which queries, scales, and domains remain tractable. It also implies that a failed prediction is not evidence of irreducibility until observational insufficiency, representational mismatch, algorithm-class limitations, and invalid cost comparisons have been addressed.
+
+
+The contribution is sixfold. First, the paper factors the observer relation into separately comparable objects rather than packaging the sensing surface, algorithm, geometry, task, and budget into a single all-purpose ``frame.'' Second, it distinguishes task observability from structural observability so that decoder accuracy cannot masquerade as recovery of topology, dynamics, invariants, or intervention relations. Third, it reserves closure for temporally consistent reduced evolution and uses query adequacy for horizon-specific prediction. Fourth, it introduces a resource-vector and amortization account that makes construction, inference, measurement, memory, and updating costs visible. Fifth, it defines a validated reducibility pocket and a corresponding atlas entry as a confirmation-bearing certificate rather than a post hoc region of good fit. Sixth, it formulates observer orchestration as an open selection-and-handoff problem over observable histories, with explicit fallback and error accounting.
+
+
+The remaining sections proceed from conceptual disambiguation to formal definition. Section 2 locates the argument relative to computational irreducibility, established meanings of structural observability, and the author's existing corpus. Section 3 reviews the adjacent traditions that supply parts of the framework. Sections 4 through 8 develop the formal objects, two levels of observability, closure hierarchy, cost model, validated pockets, and reducibility atlas. Section 9 states the observer-orchestration problem. Sections 10 and 11 interpret the framework in neural geometry and specify a falsifiable experimental program. The discussion then addresses scientific explanation, limitations, and the boundary between empirical shortcut discovery and claims of irreducibility.
+
+
+\section{Conceptual and Terminological Boundaries}
+
+\subsection{Computational irreducibility is not incomplete observation}
+
+The distinction between information access and computational access is foundational. Suppose an observer knows \(x_t\) exactly. This removes uncertainty about the present state, but it does not imply that the observer can compute \(q(F^h(x_t))\) substantially faster than evolving the system. The obstacle may be computational rather than observational. Conversely, suppose the observer receives only \(\pi(x_t)\), where \(\pi:X\rightarrow Y\) is many-to-one. If every pair of microstates identified by \(\pi\) produces the same answer to query \(q\) over the required horizon, the projection may be fully adequate for that task despite being radically incomplete as a state description.
+
+
+The same separation appears in complexity theory and dynamical systems, but empirical research must be more modest than mathematical lower-bound claims. Three levels of language should be kept distinct. \textbf{Proven irreducibility} refers to a theorem or reduction under a specified model of computation. \textbf{Class-relative hardness} means that no shortcut exists within a declared algorithmic class or resource regime, perhaps under a conditional assumption. \textbf{Empirical shortcut non-discovery} means only that the tested methods failed to beat the declared baseline at the required fidelity. Most experiments proposed in this paper can establish the third condition and, with careful restrictions, occasionally the second. They do not establish the first.
+
+
+This hierarchy matters because the word ``irreducible'' can otherwise reward weak experimental design. A poorly observed system, a mismatched representation, an underpowered model class, an unfair baseline, or a post hoc accuracy threshold can all produce apparent resistance to prediction. The responsible statement is not ``the system is irreducible'' but ``no admissible shortcut was identified for this task, frame, model class, domain, horizon, tolerance, and resource profile.'' That sentence is longer because the scientific object is relational.
+
+
+\subsection{A necessary disambiguation from structural systems theory}
+
+The phrase \emph{structural observability} already has an established technical meaning in control and structural systems theory. In that literature, a structured linear system specifies fixed zeros and free parameters in system matrices, and structural observability concerns observability that holds generically across admissible parameter values or follows from the system's structural pattern. The usage developed in the present corpus is different: it concerns observer-relative recovery of declared relational structure under constrained projection, representation, computation, and intervention.\footnote{J. L. Willems, ``Structural Controllability and Observability,'' \emph{Systems \& Control Letters} 8, no. 1 (1986): 5-12, \url{https://doi.org/10.1016/0167-6911(86)90023-X}; Guilherme Ramos, A. Pedro Aguiar, and Sergio Pequito, ``An Overview of Structural Systems Theory,'' \emph{Automatica} 140 (2022): 110229, \url{https://doi.org/10.1016/j.automatica.2022.110229}.}
+
+
+The collision cannot be solved by ignoring the older meaning. Throughout the formal sections, \textbf{observer-relative structural observability} denotes the broader construct proposed here. When the shorter phrase is used, it should be read in that declared sense. References to \emph{generic structural observability} or \emph{structural systems theory} retain the established control-theoretic meaning. The present framework generalizes neither theorems nor terminology from structural systems theory by assertion; it places those results among the neighboring traditions from which a broader observer-theoretic program must remain distinguishable.
+
+
+Classical observability also remains narrower than the present object. Kalman observability asks whether the internal state of a linear dynamical system can be reconstructed from output histories. Hermann and Krener extend distinguishability analysis to nonlinear systems through local differential conditions. These theories are indispensable, but state reconstruction does not by itself provide computational economy, a useful geometry, a valid intervention policy, or a reduced dynamics.\footnote{R. E. Kalman, ``On the General Theory of Control Systems,'' in \emph{Proceedings of the First International Congress on Automatic Control} (London: Butterworth, 1960), 481-92; Robert Hermann and Arthur J. Krener, ``Nonlinear Controllability and Observability,'' \emph{IEEE Transactions on Automatic Control} 22, no. 5 (1977): 728-40, \url{https://doi.org/10.1109/TAC.1977.1101601}.}
+
+
+\subsection{Relation to the existing corpus}
+
+The present paper is a computational foundation within a larger research program, not a replacement for its other manuscripts. \emph{Knowledge as Observable Geometry} develops the ontology of partial structural access: surfaces are projections, structural claims are indexed to channels and frames, and observable geometry consists in the distinctions, neighborhoods, invariants, affordances, trajectories, and dynamics recoverable for a declared purpose and tolerance. The present paper inherits that structural burden while adding the question of computational economy. A structure may be recoverable without yielding a shortcut, and a task may be predicted cheaply without the governing structure being recovered.\footnote{Zachary C. Nickens, ``Knowledge as Observable Geometry: Structural Observability, Decision Trajectories, and Neural Tomography,'' draft v0.3, working manuscript, The Geometry of Knowledge Project, 2026, secs. ``Visibility Is Not Observability'' and ``Observers Are Embedded Frames,'' \url{https://resonancesystems.ai/insights/knowledge-as-observable-geometry}.}
+
+
+\emph{Perceptual Shadows} supplies a bounded empirical precursor. Its synthetic service-mesh study asks whether a frame-indexed Mutual Observability Field retains root-localization signal under constrained telemetry and how local navigational guidance is distorted by projection. That experiment is relevant because it operationalizes frame-conditioned loss and a local surrogate strategy. It does not establish computational irreducibility, global reducibility, or broad superiority over complete telemetry, and the present paper does not treat it as if it did.\footnote{Zachary C. Nickens, ``Perceptual Shadows: Distortion of Local Navigational Guidance Under Limited Observability,'' public preprint draft v0.1 (Resonance Systems, May 29, 2026), secs. ``Perceptual Shadow as Projection,'' ``Local Surrogates and Constrained Inference,'' and ``Discussion and Limits,'' \url{https://resonancesystems.ai/insights/perceptual-shadows}.}
+
+
+\emph{Neural Geometry and Neural Tomography} supplies the inverse-problem motivation: internal model behavior is observed through outputs, activations, probes, perturbations, and trajectories that remain partial views of a latent representational organization. \emph{Structural Spectrography} supplies the measurement discipline: observer-frame declarations, provenance, missingness, controls, baselines, temporally safe splits, and evidence classes must accompany any structural artifact. The formal definitions manuscript supplies the separation among Structural Observability as ontology, the Mutual Observability Field as an observer-relative object, and the Structural Observability Algorithm as a procedure. These sources establish lineage and controlled vocabulary. As working papers and methodological artifacts, they do not independently validate the new computational claims made here.\footnote{Zachary C. Nickens, ``Neural Geometry and Neural Tomography,'' unpublished essay, May 2026; Zac Nickens, ``From Neural Geometry to Structural Spectrography: Toward an Observer-Frame Science of Dynamic AI Systems,'' draft v0.1, internal academic manuscript (Invariant Dynamics / Resonance Systems, July 9, 2026); \emph{Structural Observability, Mutual Observability Fields, and the Structural Observability Algorithm: Formal Definitions and Algorithmic Specification}, version 0.2, working formal specification, June 6, 2026.}
+
+
+This division of labor is important. Observable geometry asks what structure can be reconstructed. Neural tomography asks how latent neural organization can be inferred from partial scans. Structural spectrography asks how time-indexed structural signatures should be produced and validated. The present paper asks when a declared observer relation yields a confirmed computational saving, which components of that saving are structural rather than memorized, and how multiple bounded reductions might be coordinated without reconstructing the full underlying computation.
+
+
+\section{Adjacent Traditions and the Missing Synthesis}
+
+No component of the framework begins from an empty literature. Its novelty, if the program succeeds, lies in an integration and in the validation obligations imposed at the interfaces.
+
+
+\subsection{Coarse-graining and quotient dynamics}
+
+Coarse-graining constructs equivalence classes over microstates and seeks an effective dynamics over the resulting macrostates. Let \(\pi:X\rightarrow Y\) be a projection and let \(G:Y\rightarrow Y\) be a candidate reduced dynamics. Exact compatibility requires the diagram to commute:
+
+
+\begin{equation}
+\pi \circ F^k = G \circ \pi,
+\end{equation}
+
+for a temporal aggregation \(k\) and every state in the declared domain. This is stronger than a predictor that fits one observable at one horizon. It means that states treated as equivalent by \(\pi\) remain compatible with a well-defined evolution in the quotient space.
+
+
+Israeli and Goldenfeld's cellular-automaton results are central because they demonstrate that irreducible or universal microdynamics can possess coarse descriptions capable of emulating large-scale behavior without preserving every microscopic distinction. Their construction does not imply that every query becomes easy, nor that every coarse-graining is available to every observer. It does establish that microlevel computational hardness and macrolevel predictability need not coincide.\footnote{Israeli and Goldenfeld, ``Coarse-Graining of Cellular Automata,'' 026203.}
+
+
+The present framework generalizes this precedent in four directions. Projections may be approximate rather than exact. The reduced model may preserve a query without preserving the complete projected dynamics. The relevant transformation may be a coordinate change, learned sufficient statistic, or intervention-sensitive abstraction rather than a spatial block map. Finally, the cost of finding and maintaining the reduction is counted rather than hidden.
+
+
+\subsection{Computational mechanics and predictive compression}
+
+Computational mechanics supplies a rigorous model of predictive equivalencing. Causal states group histories that induce the same conditional distribution over futures; the resulting representation is minimal among equally predictive representations under the framework's assumptions. This is precisely the kind of equivalence relation an observer can exploit without preserving every historical detail.\footnote{Cosma Rohilla Shalizi and James P. Crutchfield, ``Computational Mechanics: Pattern and Prediction, Structure and Simplicity,'' \emph{Journal of Statistical Physics} 104, nos. 3-4 (2001): 817-79, \url{https://doi.org/10.1023/A:1010388907793}.}
+
+
+The present theory is more explicitly task-relative. Preserving the complete conditional future is stronger than necessary when the scientific task asks only whether a local pattern appears, whether a regime transition occurs, or whether a semantic class is retained. For a query \(q\), histories may be identified whenever they induce the same distribution over \(q\) even if their complete future distributions differ. Predictive rate-distortion theory and information-bottleneck methods further show how representation complexity can be traded against controlled predictive loss.\footnote{Sarah E. Marzen and James P. Crutchfield, ``Predictive Rate-Distortion for Infinite-Order Markov Processes,'' \emph{Journal of Statistical Physics} 163, no. 6 (2016): 1312-38, \url{https://doi.org/10.1007/s10955-016-1520-1}; see also Marzen and Crutchfield, ``Correction to: Predictive Rate-Distortion for Infinite-Order Markov Processes,'' \emph{Journal of Statistical Physics} 182, no. 2 (2021): 40, \url{https://doi.org/10.1007/s10955-021-02698-1}; Naftali Tishby, Fernando C. Pereira, and William Bialek, ``The Information Bottleneck Method,'' in \emph{Proceedings of the 37th Annual Allerton Conference on Communication, Control and Computing} (Monticello, IL, 1999), 368-77, \url{https://arxiv.org/abs/physics/0004057}.}
+
+
+These traditions, however, do not by themselves distinguish structural recovery from task success, nor do Shannon information measures automatically express bounded extractability. Decoder-relative approaches such as predictive \(\mathcal{V}\)-information and the decodable information bottleneck make the allowed predictive family explicit. They therefore supply a closer precedent for observer-bounded access, while still leaving runtime, construction cost, dynamical closure, and intervention validity outside the information measure itself.\footnote{Yilun Xu et al., ``A Theory of Usable Information under Computational Constraints,'' in \emph{International Conference on Learning Representations} (2020), \url{https://openreview.net/forum?id=r1eBeyHFDH}; Yann Dubois et al., ``Learning Optimal Representations with the Decodable Information Bottleneck,'' in \emph{Advances in Neural Information Processing Systems} 33 (2020): 18674-90, \url{https://proceedings.neurips.cc/paper/2020/hash/d8ea5f53c1b1eb087ac2e356253395d8-Abstract.html}.}
+
+
+\subsection{Koopman observables and representational simplification}
+
+Koopman operator theory provides a canonical example of representational change exposing simpler dynamics. Nonlinear state evolution can be represented by a linear, generally infinite-dimensional operator acting on observable functions. When a finite-dimensional observable subspace is invariant, the operator restricts to an exact finite-dimensional linear evolution on that subspace.\footnote{B. O. Koopman, ``Hamiltonian Systems and Transformation in Hilbert Space,'' \emph{Proceedings of the National Academy of Sciences} 17, no. 5 (1931): 315-18, \url{https://doi.org/10.1073/pnas.17.5.315}.}
+
+
+The attraction of this formulation is also its warning. Exact finite-dimensional state-spanning invariant subspaces are highly restrictive, particularly for systems with multiple fixed points or more complicated attractors. Learned or truncated Koopman models can be useful, but usefulness is not exact closure and local accuracy is not global validity.\footnote{Steven L. Brunton, Bingni W. Brunton, Joshua L. Proctor, and J. Nathan Kutz, ``Koopman Invariant Subspaces and Finite Linear Representations of Nonlinear Dynamical Systems for Control,'' \emph{PLOS ONE} 11, no. 2 (2016): e0150171, \url{https://doi.org/10.1371/journal.pone.0150171}.}
+
+
+In the present vocabulary, a Koopman-invariant subspace is a dynamically closed representation frame for the observables it contains. An approximate finite-dimensional model is a candidate reducibility pocket whose closure defect, domain, horizon, and cost must be measured. Failure to find such a representation may reflect poor observable selection, insufficient model capacity, limited data, or a genuine obstruction; the empirical result alone does not identify which.
+
+
+\subsection{Nonlinear observability and reconstruction}
+
+Control-theoretic observability asks whether states can be distinguished or reconstructed from output histories. Delay-coordinate results show, under specific conditions, that latent dynamics can be reconstructed from time-delayed observations even when direct state access is unavailable. These results demonstrate that a projection can become informative when combined with history and appropriate genericity assumptions.\footnote{Floris Takens, ``Detecting Strange Attractors in Turbulence,'' in \emph{Dynamical Systems and Turbulence, Warwick 1980}, ed. David A. Rand and Lai-Sang Young, Lecture Notes in Mathematics 898 (Berlin: Springer, 1981), 366-81; Tim Sauer, James A. Yorke, and Martin Casdagli, ``Embedology,'' \emph{Journal of Statistical Physics} 65, nos. 3-4 (1991): 579-616, \url{https://doi.org/10.1007/BF01053745}.}
+
+
+They also show why observational equivalence should not be defined solely by \(\pi(x)=\pi(x')\) at one instant. Active experiments, temporal context, and intervention policies may separate states that are indistinguishable under a static measurement. Structural observability must therefore be indexed to an observation history and to the class of admissible probes. A blind region under one experimental protocol may become visible under another.
+
+
+\subsection{Causal abstraction and neural representation analysis}
+
+Causal-emergence research provides examples in which a macro description has greater effective information than a micro description under a declared intervention distribution and measure. The result is relevant because it demonstrates that eliminating microlevel distinctions can improve a particular causal description. It does not prove that macro models are generally more causal, predictive, or computationally cheap.\footnote{Erik P. Hoel, Larissa Albantakis, and Giulio Tononi, ``Quantifying Causal Emergence Shows That Macro Can Beat Micro,'' \emph{Proceedings of the National Academy of Sciences} 110, no. 49 (2013): 19790-95, \url{https://doi.org/10.1073/pnas.1314922110}.}
+
+
+Neural probing and representation-similarity research provide the most immediate empirical caution. A probe's success establishes accessibility to a decoder family; it does not establish that the original network uses the decoded feature, that the selected direction corresponds to a causal variable, or that an intervention remains within a supported representation domain. Control tasks, task-relevance tests, interchange interventions, and geometric validity therefore belong to separate evidentiary stages.\footnote{John Hewitt and Percy Liang, ``Designing and Interpreting Probes with Control Tasks,'' in \emph{Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing}, ed. Kentaro Inui et al. (Hong Kong: Association for Computational Linguistics, 2019), 2733-43, \url{https://doi.org/10.18653/v1/D19-1275}; Abhilasha Ravichander, Yonatan Belinkov, and Eduard Hovy, ``Probing the Probing Paradigm: Does Probing Accuracy Entail Task Relevance?,'' in \emph{Proceedings of the 16th Conference of the European Chapter of the Association for Computational Linguistics: Main Volume} (Association for Computational Linguistics, 2021), 3363-77, \url{https://doi.org/10.18653/v1/2021.eacl-main.295}.}
+
+
+The missing synthesis is now visible. Coarse-graining supplies exact and approximate quotient ideas. Computational mechanics supplies predictive equivalence. Rate-distortion and decoder-relative information supply bounded compression. Nonlinear observability supplies state distinguishability from outputs. Koopman theory supplies observable-space dynamics and closure. Causal abstraction supplies intervention-sensitive macro relations. Neural geometry supplies a high-dimensional testbed in which representation and intervention can be measured. None of these, alone, provides a common record that simultaneously declares the frame, structural target, task, closure requirement, resource profile, validity constraints, boundary detector, and fallback. That record is the object developed below.
+
+
+\section{Formal Scope and Objects}
+
+The core formalism is stated for deterministic discrete-time systems. Stochastic systems replace point trajectories with conditional distributions; continuous-time systems replace iterates with flows. Those extensions are important, but keeping the initial domain explicit prevents the notation from claiming generality that the arguments have not earned.
+
+
+\subsection{System, frame, model, task, and resources}
+
+Let the system be
+
+
+\begin{equation}
+S = (X, F, \mathcal{U}),
+\end{equation}
+
+where \(X\) is the state space, \(F\) is the evolution law, and \(\mathcal{U}\) is an optional intervention space. Under intervention \(u_t\), write \(x_{t+1}=F(x_t,u_t)\).
+
+
+An acquisition and representation frame is
+
+
+\begin{equation}
+f = (\pi, \mu, \gamma, \iota).
+\end{equation}
+
+Here \(\pi\) maps latent states or histories into observations; \(\mu\) specifies the retained observation history or observer memory; \(\gamma\) is the declared relational structure used on the observation space, such as a metric, graph, kernel, topology, or neighborhood rule; and \(\iota\) specifies the observation or intervention interface. The frame says what is available and how it is represented. It does not contain the task solution.
+
+
+A reduced model or inference protocol is
+
+
+\begin{equation}
+m = (G, d, \mathcal{A}),
+\end{equation}
+
+where \(G\) is an optional effective dynamics on the observed or reduced space, \(d\) is a task decoder or decision rule, and \(\mathcal{A}\) is the admissible algorithmic family from which these components may be selected. A static predictor may omit \(G\). A claim of dynamical reduction may not.
+
+
+A task is
+
+
+\begin{equation}
+T = (q, U, H, \boldsymbol{\epsilon}, \ell),
+\end{equation}
+
+where \(q\) is the requested observable, prediction, classification, or intervention outcome; \(U\subseteq X\) is the declared state domain; \(H\) is the maximum horizon; \(\boldsymbol{\epsilon}\) is a vector of tolerances; and \(\ell\) is the loss or scientific utility function. A task may additionally declare a data distribution over \(U\), a scale parameter, and a confirmation protocol.
+
+
+A structural target is a specification
+
+
+\begin{equation}
+\Sigma_T = (E_T, R_T, I_T, D_T, J_T),
+\end{equation}
+
+whose components may include task-relevant equivalence classes \(E_T\), relational or neighborhood structure \(R_T\), invariants \(I_T\), transition structure \(D_T\), and intervention relations \(J_T\). Not every task requires every component. The point is to state what ``structure'' means before measuring whether it was recovered.
+
+
+Finally, let the resource profile be a vector
+
+
+\begin{equation}
+\mathbf{C} = (C_{\mathrm{obs}}, C_{\mathrm{build}}, C_{\mathrm{query}}, C_{\mathrm{update}}, C_{\mathrm{memory}}, C_{\mathrm{latency}}, C_{\mathrm{energy}}).
+\end{equation}
+
+The vector avoids pretending that all resource dimensions possess a universal conversion rate. When a scalar comparison is required, the investigator must declare a weight vector or decision-specific scalarization. Expected scientific or operational failure belongs in the utility function, not hidden inside ``compute cost.''
+
+
+An observer protocol may be abbreviated as \(r=(f,m,B)\), where \(B\) is the resource budget, but the frame and model remain separable. This factorization prevents an expensive trained predictor from being called a superior observation frame merely because the task solution has been placed inside the frame definition.
+
+
+\subsection{Observer-relative indistinguishability}
+
+For a static passive frame, two states are observationally equivalent when \(\pi(x)=\pi(x')\). In the general case, the definition must include histories and admissible interventions. Let \(\mathcal{I}\) be the allowed experimental policies. Write
+
+
+\begin{equation}
+x \equiv_{f,\mathcal{I},H} x'
+\end{equation}
+
+when \(x\) and \(x'\) induce indistinguishable distributions over frame-accessible observation histories through horizon \(H\) under every policy in \(\mathcal{I}\). In the deterministic passive case, this reduces to equality of the observed trajectories.
+
+
+An observational shadow for task \(T\) exists when two frame-equivalent states have materially different task outcomes:
+
+
+\begin{equation}
+x \equiv_{f,\mathcal{I},H} x'
+\quad \text{but} \quad
+\ell(q(F^h(x)),q(F^h(x'))) > \epsilon_q
+\end{equation}
+
+for some \(h\leq H\). No decoder restricted to that frame and experimental class can reliably recover the lost distinction. This is an information-access failure, not evidence of computational irreducibility.
+
+
+The equivalence relation induced by a frame is only a candidate abstraction. It becomes a quotient dynamics only when equivalent states evolve compatibly under the projection. This qualification is essential: observers always induce partitions, but partitions do not automatically support closed reduced evolution.
+
+
+\section{Task Access, Structural Recovery, and the Four Shadows}
+
+\subsection{Task observability}
+
+Task observability measures whether the frame and admissible inference class permit a bounded observer to answer a declared question. Let \(Y_{f,\leq t}\) denote the history available through frame \(f\). Define the best attainable task loss
+
+
+\begin{equation}
+L^{*}_{f,\mathcal{A}}(T)
+=
+\inf_{a\in\mathcal{A}}
+\mathbb{E}_{x\sim U}
+\left[
+\ell\left(
+a(Y_{f,\leq t},h),
+q(F^h(x_t))
+\right)
+\right].
+\end{equation}
+
+Relative to a declared null predictor with loss \(L_{\mathrm{null}}(T)\), define
+
+
+\begin{equation}
+\mathrm{SO}^{\mathrm{task}}_{f,\mathcal{A}}(T)
+=
+1-
+\frac{L^{*}_{f,\mathcal{A}}(T)}
+{L_{\mathrm{null}}(T)}.
+\end{equation}
+
+This score is frame-, task-, horizon-, domain-, loss-, and algorithm-class-relative. It does not measure whether the observer has recovered the system's governing structure. A lookup table, a highly nonlinear classifier, or a spurious correlate can achieve high task observability while preserving none of the topology, transition relations, invariants, or causal affordances that make the task scientifically intelligible.
+
+
+The term \emph{task observability} is intentionally modest. In some applications, task access is all that is required. A monitoring system may only need to estimate whether a threshold will be crossed; it need not reconstruct the complete latent process. The scientific error arises when success on that bounded task is promoted into a claim about structural understanding without an independently declared structural target.
+
+
+\subsection{Structural observability}
+
+Observer-relative structural observability begins by declaring \(\Sigma_T\), the structure whose recovery matters. Let \(\widehat{\Sigma}_{f,m}\) be the structure reconstructed through frame \(f\) and model \(m\), and let \(D_{\Sigma}\) be a target-appropriate divergence. Then
+
+
+\begin{equation}
+\mathrm{SO}^{\mathrm{struct}}_{f,m}(\Sigma_T)
+=
+1-
+\frac{
+D_{\Sigma}(\widehat{\Sigma}_{f,m},\Sigma_T)
+}{
+D_{\Sigma}(\Sigma_{\mathrm{null}},\Sigma_T)
+}.
+\end{equation}
+
+This definition is operational only where a reference structure or independently instrumented proxy exists. Synthetic systems can provide known ground truth. Controlled physical or computational systems may provide privileged access to selected relations. In poorly instrumented natural systems, the structural target may itself remain uncertain; the resulting score must then report that uncertainty rather than presenting an estimated latent structure as known.
+
+
+The two levels can dissociate:
+
+
+\begin{equation}
+\mathrm{SO}^{\mathrm{task}}
+\centernot\Rightarrow
+\mathrm{SO}^{\mathrm{struct}},
+\end{equation}
+
+and
+
+
+\begin{equation}
+\mathrm{SO}^{\mathrm{struct}}
+\centernot\Rightarrow
+\text{positive computational gain for every task}.
+\end{equation}
+
+A model can predict through a shortcut that does not recover structure. A frame can recover a declared topology yet offer no economical decoder for a difficult query. A representation can preserve invariants but remain poorly calibrated. The distinction repairs a central weakness of Draft 2 and preserves continuity with the broader structural-recovery burden established in \emph{Knowledge as Observable Geometry}.\footnote{Nickens, ``Knowledge as Observable Geometry,'' secs. ``Visibility Is Not Observability'' and ``Structural Neural Observability as Empirical Testbed.''}
+
+
+\subsection{The four shadows}
+
+The term \emph{shadow} denotes a frame-relative obstruction between latent system behavior and usable observer access. The four principal shadows are diagnostic categories, not mutually exclusive ontological kinds.
+
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Diagnostic taxonomy of the four observer-relative shadows and their prescribed experimental responses.}
+\label{tab:four-shadows}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{0.16\linewidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Shadow} & \textbf{Primary obstruction} & \textbf{What a negative result establishes} & \textbf{Appropriate response} \\
+\midrule
+Observational & Task-relevant distinctions are not preserved by the frame or admissible experiment. & The declared observation relation is insufficient. & Add a channel, extend history, change the experiment, or weaken the task. \\[3pt]
+Representational & Available information is organized in coordinates, geometry, or model features that make the target inaccessible to the tested class. & The tested representation-model pair is inadequate. & Change coordinates, geometry, model class, or structural target. \\[3pt]
+Computational & Adequate information is available, but no tested admissible protocol provides an economical answer at the required fidelity. & No shortcut was identified within the declared class and budget. & Expand the class, revise the budget, use direct evolution, or seek a narrower query. \\[3pt]
+Navigational & Prediction or description is available, but the frame does not preserve reliable intervention or reachability relations. & The frame is insufficient for the declared action claim. & Add causal tests, action channels, interventional closure tests, or safe fallback. \\[3pt]
+\bottomrule
+\end{tabularx}
+\end{table}
+
+An observational shadow is the strongest negative statement available from frame indistinguishability: the necessary distinction does not survive the observation relation. A representational shadow is weaker and more provisional. It says that the information may be present, but the chosen coordinates or admissible decoders fail to expose it. A computational shadow is necessarily class-relative in empirical work. A navigational shadow protects against the common inference that accurate passive prediction entails safe or effective intervention.
+
+
+These categories are useful because they prescribe different next experiments. If a richer measurement channel separates previously equivalent states, the prior failure was observational. If a coordinate transform or nonlinear decoder succeeds without adding information, the failure was representational. If matched algorithmic families remain unable to beat direct evolution despite adequate access and representation, the result supports a computational-shadow claim relative to those families. If interventions violate the reduced model while passive predictions remain accurate, the failure is navigational or interventional.
+
+
+The two-axis observability-reducibility plane summarizes a subset of these relations:
+
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{The two-axis structural observability and empirical computational economy plane.}
+\label{tab:observability-economy-plane}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{High empirical computational economy} & \textbf{Low or unestablished empirical computational economy} \\
+\midrule
+High structural observability & \textbf{Validated intelligible pocket:} declared structure is recovered and supports a cheaper task or reduced evolution. & \textbf{Computational shadow:} structure is available, but no admissible economical procedure has been confirmed. \\[3pt]
+Low or unestablished structural observability & \textbf{Task shortcut without structural recovery:} useful prediction may exist through correlation, memorization, or an undeclared abstraction. & \textbf{Compound shadow:} neither structural recovery nor computational economy has been established. \\[3pt]
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize,
+  >=Latex,
+  every node/.style={execute at begin node=\raggedright},
+  panel/.style={draw=Navy, line width=0.8pt, rounded corners=3pt, fill=white, align=left, inner sep=6pt},
+  bluepanel/.style={draw=Navy, line width=0.85pt, rounded corners=3pt, fill=PaleBlue, align=left, inner sep=6pt},
+  warmpanel/.style={draw=Amber, line width=0.8pt, rounded corners=3pt, fill=Warm, align=left, inner sep=5.5pt},
+  shbox/.style={draw=Fire, line width=0.75pt, rounded corners=2.5pt, fill=white, align=left, inner sep=5.2pt},
+  arr/.style={->, line width=0.85pt, color=Navy},
+  darr/.style={->, line width=0.8pt, dashed, color=Fire}
+]
+  % Left: Factored Observer Relation
+  \node[bluepanel, text width=4.45cm] (rel) at (0,0) {
+    {\bfseries\color{Navy}1. Factored Observer Relation}\\[3pt]
+    System $S = (X, F, \mathcal{U})$\\
+    Frame $f = (\pi, \mu, \gamma, \iota)$\\
+    Model $m = (G, d, \mathcal{A})$\\
+    Task $T = (q, U, H, \boldsymbol{\epsilon}, \ell)$\\
+    Target $\Sigma_T = (E_T, R_T, I_T, D_T, J_T)$\\
+    Cost vector $\mathbf{C} \in \mathbb{R}^7_{\ge 0}$\\[2pt]
+    {\scriptsize\color{Muted}Protocol $r=(f,m,B)$; $\mathrm{SO}^{\mathrm{task}} \centernot\Rightarrow \mathrm{SO}^{\mathrm{struct}}$}
+  };
+
+  % Center: Four Diagnostic Shadows
+  \node[shbox, text width=5.45cm] (shadows) at (5.95,0) {
+    {\bfseries\color{Fire}2. Four Diagnostic Shadows}\\[3pt]
+    {\scriptsize
+    \textbf{Observational:} $x \equiv_{f,\mathcal{I},H} x'$ yet task outcomes diverge ($>\epsilon_q$). \emph{Fix: add channel/history.}\\[2pt]
+    \textbf{Representational:} Info present in $Y_{f,\le t}$ but unusable in $(\gamma,\mathcal{A})$. \emph{Fix: change coordinates.}\\[2pt]
+    \textbf{Computational:} Info \& structure accessible, no shortcut beats $F^h$ in $(\mathcal{A},B)$. \emph{Class-relative only.}\\[2pt]
+    \textbf{Navigational:} Passive prediction holds; intervened $\pi(F_u^h(x)) \not\approx G_{\phi(u)}^h(\pi(x))$. \emph{Fix: causal closure.}}
+  };
+
+  % Right: Validated Pocket & Reducibility Atlas
+  \node[bluepanel, text width=5.35cm] (pocket) at (12.75,0) {
+    {\bfseries\color{Navy}3. Validated Pocket $\mathcal{P} \in \mathcal{A}_S$}\\[3pt]
+    {\scriptsize
+    Tuple $\mathcal{P} = (f,m,T,\rho,U,H,\boldsymbol{\epsilon},\mathbf{C},\mathcal{V},b)$\\
+    \textbf{8 Confirmation Obligations:}\\
+    1.\ Predeclared domain \& criterion\\
+    2.\ Discovery / confirmation split\\
+    3.\ Minimum support $\nu(U^{\mathrm{conf}})$\\
+    4.\ Uncertainty \& repeated trials\\
+    5.\ Symmetric cost ($\mathrm{ARG}^{(N)}_w > 0$)\\
+    6.\ Anti-memorization / lookup control\\
+    7.\ Observable boundary detector $b$\\
+    8.\ Trusted full-evolution fallback $m_{\mathrm{base}}$}
+  };
+
+  % Bottom: Closure bound + Orchestration
+  \node[warmpanel, text width=7.25cm] (bound) at (1.20,-3.75) {
+    {\bfseries\color{Amber}Closure Hierarchy \& Proposition 1 Adequacy Bound}\\[2pt]
+    {\scriptsize
+    Exact quotient ($\pi\circ F = G\circ\pi$) $\implies$ Approx.\ closure ($\Delta_{\mathrm{dyn}} \le \epsilon_c$) $\implies$ Query adequacy ($\Delta_q \le \epsilon_q$).\\[2pt]
+    For $L_d$-Lipschitz decoder $d$: $\;d_Q(d(G^h(\pi(x))), q(F^h(x))) \le L_d\epsilon_c + \epsilon_d$.}
+  };
+
+  \node[panel, text width=7.35cm] (orch) at (11.75,-3.75) {
+    {\bfseries\color{Navy}Open Orchestration Surface \& Neural Profile (\texttt{Stage E0})}\\[2pt]
+    {\scriptsize
+    Selector $\Omega: Y_{\le t}\times T \to \{m_1,\dots,m_K,m_{\mathrm{base}}\}$ (observable histories only).\\[2pt]
+    Neural profile $\Gamma_{f,m} = (\mathrm{PF}, \mathrm{PSE}, \mathrm{SO}^{\mathrm{task}}, \mathrm{SO}^{\mathrm{struct}}, \mathrm{LGDist}, \mathrm{OME}, \mathrm{CD}, \mathrm{ARG})$.}
+  };
+
+  % Arrows
+  \draw[arr] (rel.east) -- (shadows.west);
+  \draw[arr] (shadows.east) -- node[above, font=\sffamily\scriptsize\bfseries\color{Navy}]{clears} (pocket.west);
+  \draw[arr] (rel.south) -- ([xshift=-1.20cm]bound.north);
+  \draw[arr] (pocket.south) -- ([xshift=1.00cm]orch.north);
+  \draw[darr] (orch.west) -- node[above, font=\sffamily\scriptsize\bfseries\color{Fire}]{fallback} (bound.east);
+\end{tikzpicture}%%
+}
+\caption{Architecture of observer-relative structural observability under computational irreducibility (\texttt{Stage E0}). A factored observer protocol $r=(f,m,B)$ is diagnosed across four non-equivalent shadows before any candidate reduction $\mathcal{P}$ can enter the Reducibility Atlas $\mathcal{A}_S$ via its eight confirmation obligations, Proposition~1 closure-to-query bound, and observable-history fallback.}
+\label{fig:shadows-reducibility-atlas}
+\end{figure}
+
+
+The lower-left quadrant is especially important. It prevents the framework from defining every successful predictor as an intelligible pocket. A cheap answer can be operationally useful while remaining structurally opaque.
+
+
+\section{Reduced Descriptions: Closure, Adequacy, and Intervention}
+
+\subsection{Exact quotient dynamics}
+
+Let \(f\) contain projection \(\pi:X\rightarrow Y\). An exact reduced dynamics \(G:Y\rightarrow Y\) exists over domain \(U\) when
+
+
+\begin{equation}
+\pi(F(x)) = G(\pi(x))
+\qquad \text{for every } x\in U.
+\end{equation}
+
+Equivalently, whenever \(\pi(x)=\pi(x')\), the projected successors must also agree:
+
+
+\begin{equation}
+\pi(F(x))=\pi(F(x')).
+\end{equation}
+
+This congruence condition makes \(G\) well defined on the equivalence classes induced by \(\pi\). Without it, the observer has a partition but not a quotient dynamics. The distinction is familiar in coarse-graining, lumpability, and bisimulation: projection alone does not ensure that the projected process remains closed under evolution.\footnote{John G. Kemeny and J. Laurie Snell, \emph{Finite Markov Chains} (Princeton, NJ: D. Van Nostrand, 1960), 123-27; Israeli and Goldenfeld, ``Coarse-Graining of Cellular Automata,'' 026203.}
+
+
+Exact closure is rare in empirical systems. Measurement noise, unmodeled context, finite data, drift, and restricted model classes generally require approximate statements. Approximation does not remove the need for closure; it makes the closure defect a measured quantity with a domain and horizon.
+
+
+\subsection{Approximate dynamical closure}
+
+For a metric or divergence \(d_Y\) declared by frame \(f\), define the dynamical closure defect
+
+
+\begin{equation}
+\Delta_{\mathrm{dyn}}(f,G;U,H)
+=
+\sup_{\substack{x\in U \\ 1\leq h\leq H}}
+d_Y\left(
+\pi(F^h(x)),
+G^h(\pi(x))
+\right).
+\end{equation}
+
+A reduced model is \((U,H,\epsilon_c)\)-closed when \(\Delta_{\mathrm{dyn}}\leq\epsilon_c\). Evaluating all horizons up to \(H\) prevents a model trained for one terminal horizon from being mistaken for a temporally consistent effective dynamics. A stronger test checks semigroup consistency, perturbation response, and closure under states reached by the reduced model rather than only states sampled from an observational trajectory.
+
+
+Closure is always indexed to a representation. A reduced dynamics may be closed for a coarse density field while failing for a local pattern field. It may be closed within one attractor basin and fail across a basin boundary. It may be closed under passive evolution and fail when interventions alter latent variables omitted by the projection.
+
+
+\subsection{Query adequacy}
+
+Many useful shortcuts do not supply a closed reduced dynamics. Let \(a:Y\times\{1,\ldots,H\}\rightarrow Q\) be a horizon-conditioned predictor. Define query defect
+
+
+\begin{equation}
+\Delta_q(f,a;U,H)
+=
+\sup_{\substack{x\in U \\ 1\leq h\leq H}}
+\ell\left(
+a(\pi(x),h),
+q(F^h(x))
+\right).
+\end{equation}
+
+The predictor is \((U,H,\epsilon_q)\)-adequate when \(\Delta_q\leq\epsilon_q\). Query adequacy is weaker than dynamical closure. A direct classifier can answer whether a pattern will appear without representing the intermediate trajectory. A decoder can estimate a future semantic class without providing an effective evolution over hidden states. Such models may expose predictive reducibility, but they should not be described as closed quotient systems.
+
+
+The earlier phrase \emph{query closure} is therefore retired. Closure concerns the compatibility of evolution under projection. Adequacy concerns the quality of an answer. Keeping the terms separate makes counterexamples straightforward: a model can be query-adequate at horizon \(H\) and arbitrarily inconsistent at intermediate horizons; a dynamically closed projection can preserve an evolution that is irrelevant to the selected query.
+
+
+\subsection{A closure-to-query adequacy bound}
+
+The closure hierarchy supports at least one nontrivial but elementary formal result.
+
+
+\begin{proposition}[Closure-to-query adequacy bound]
+
+Let \(d:Y\rightarrow Q\) be an \(L_d\)-Lipschitz decoder. Suppose, for every \(x\in U\) and \(h\leq H\),
+
+\begin{equation}
+d_Y\left(\pi(F^h(x)),G^h(\pi(x))\right)\leq\epsilon_c,
+\end{equation}
+
+and the decoder approximates the task on the projected full evolution:
+
+\begin{equation}
+d_Q\left(d(\pi(F^h(x))),q(F^h(x))\right)\leq\epsilon_d.
+\end{equation}
+
+Then the reduced prediction obeys
+
+\begin{equation}
+d_Q\left(d(G^h(\pi(x))),q(F^h(x))\right)
+\leq
+L_d\epsilon_c+\epsilon_d.
+\end{equation}
+
+\end{proposition}
+
+\noindent \textbf{Proof.} Insert \(d(\pi(F^h(x)))\), apply the triangle inequality, use Lipschitz continuity of \(d\) on the first term, and apply the two assumed bounds. \(\square\)
+
+
+The proposition does not prove that a useful \(G\) exists. It states what becomes available once closure and decoder fidelity are separately bounded. It also shows why a low-dimensional representation with a highly unstable decoder can fail: small closure defect is insufficient when \(L_d\) is large.
+
+
+\subsection{Interventional closure}
+
+Passive closure does not establish that the reduced model remains valid under action. Let \(F_u\) denote the intervened system and let \(\phi\) map admissible latent interventions into actions represented by the reduced model. Interventional closure requires
+
+
+\begin{equation}
+\pi(F_u^h(x))
+\approx
+G_{\phi(u)}^h(\pi(x))
+\end{equation}
+
+over a declared intervention family and horizon. The approximation must be evaluated on interventions not used to fit the reduced model and against negative interventions designed to expose omitted variables.
+
+
+This requirement separates predictive and causal reducibility. A macrovariable may forecast an outcome because it tracks a regime while failing to preserve the effect of changing the regime. A neural probe may decode a concept while an intervention along the decoded direction alters unrelated features or leaves the supported activation distribution. Causal abstractions and interchange interventions offer one route to testing whether a high-level variable plays the causal role assigned to it, but the validity of that conclusion remains alignment- and domain-dependent.\footnote{Atticus Geiger, Hanson Lu, Thomas Icard, and Christopher Potts, ``Causal Abstractions of Neural Networks,'' in \emph{Advances in Neural Information Processing Systems} 34 (2021): 9574-86, \url{https://proceedings.neurips.cc/paper/2021/hash/4f5c422f4d49a5a807eda27434231040-Abstract.html}.}
+
+
+\section{Computational Economy and the Meaning of Reducibility}
+
+\subsection{Resource profiles and symmetric baselines}
+
+Computational gain is not a single implementation-independent quantity. A reduced model can trade training time for inference latency, memory for compute, measurement bandwidth for model complexity, or energy for calibration. The baseline has analogous costs. A fair comparison therefore reports resource vectors for both the reduced protocol and the full-evolution protocol under the same hardware, precision, batching, and fidelity conditions.
+
+
+For \(N\) task instances, write
+
+
+\begin{equation}
+\mathbf{C}^{(N)}_m
+=
+\mathbf{C}_{\mathrm{obs}}
++\mathbf{C}_{\mathrm{build}}
++N\mathbf{C}_{\mathrm{query}}
++\mathbf{C}^{(N)}_{\mathrm{update}}
++\mathbf{C}_{\mathrm{memory}}
+\end{equation}
+
+and define the corresponding baseline vector \(\mathbf{C}^{(N)}_{\mathrm{base}}\). If a declared positive weight vector \(w\) maps resource dimensions into an application-specific scalar, the amortized reducibility gain is
+
+
+\begin{equation}
+\mathrm{ARG}^{(N)}_{w}(m,T)
+=
+\log
+\frac{
+\langle w,\mathbf{C}^{(N)}_{\mathrm{base}}\rangle/N
+}{
+\langle w,\mathbf{C}^{(N)}_{m}\rangle/N
+}.
+\end{equation}
+
+Positive gain means that the reduced protocol is cheaper under the declared scalarization and use count. It does not mean that the reduction is structurally faithful, causal, asymptotically superior, or scientifically explanatory.
+
+
+The separation among observation, construction, query, update, memory, latency, and energy costs prevents a common accounting error: an expensive full simulator generates a training set, a surrogate absorbs the simulator's outputs, and only the surrogate's marginal inference cost is reported. That system may still be valuable when reused many times, but its break-even point and dependence on the simulator must remain visible.
+
+
+\subsection{Immediate, amortized, and uniform gain}
+
+An \textbf{immediate shortcut} has positive gain for \(N=1\). An \textbf{amortized shortcut} becomes cheaper only after its build cost is spread across repeated use. A \textbf{scientific-compression shortcut} may be expensive to discover yet produce a reusable relation across a family of future tasks. These categories describe reuse patterns rather than different metaphysical kinds of reducibility.
+
+
+Finite gain on a fixed dataset is the weakest claim. Let \(n\) index system size or problem scale. A stronger, uniform reduction requires performance on held-out instances and a scaling advantage such as
+
+
+\begin{equation}
+C_m(n,h,\epsilon)
+=
+o\left(C_{\mathrm{base}}(n,h,\epsilon)\right),
+\end{equation}
+
+or another predeclared asymptotic separation. Many empirical papers will not have enough scale to establish this condition. They should report measured finite-regime gain and scaling estimates rather than converting an implementation speedup into a complexity-theoretic claim.
+
+
+\subsection{The lookup-table objection}
+
+For a finite domain \(U\), a model can precompute every answer using the full simulator, store the results, and answer later queries by lookup. With enough reuse, the marginal cost approaches constant time. This is a real computational economy, but it is not necessarily a structural reduction. It may generalize to no unseen state, horizon, intervention, or system size.
+
+
+A validated pocket must therefore include anti-memorization obligations. Evaluation states must be held out from construction. Where feasible, system sizes, horizons, or intervention combinations should also be held out. Memory cost must be counted. Performance should be compared with a declared nearest-neighbor or lookup baseline. A reduction earns a stronger structural interpretation only when it compresses or generalizes beyond the enumerated answer set.
+
+
+Logical depth and related complexity measures help clarify why description length, generative effort, predictive memory, and query cost should not be conflated. A state may be difficult to generate but easy to classify; a random string may be incompressible but shallow; a compact rule may produce behavior that requires long computation. The present framework does not replace these measures. It assigns computational claims to observer-task relations so that the relevant cost is named.\footnote{Charles H. Bennett, ``Logical Depth and Physical Complexity,'' in \emph{The Universal Turing Machine: A Half-Century Survey}, ed. Rolf Herken (Oxford: Oxford University Press, 1988), 227-57.}
+
+
+\subsection{Validated reducibility pockets}
+
+A candidate pocket is a tuple
+
+
+\begin{equation}
+\mathcal{P}
+=
+(f,m,T,\rho,U,H,\boldsymbol{\epsilon},
+\mathbf{C},\mathcal{V},b),
+\end{equation}
+
+where \(\rho\) is the claimed type of reducibility, \(\mathcal{V}\) is a validity profile, and \(b\) is an observation-accessible boundary detector. A candidate becomes a \textbf{validated reducibility pocket} only when it clears the confirmation protocol declared for that type.
+
+
+At minimum, confirmation requires:
+
+
+\begin{enumerate}
+  \item a domain and success criterion declared before confirmation;
+  \item a discovery/confirmation split or independent replication;
+  \item a minimum domain measure or support threshold;
+  \item uncertainty estimates and repeated trials where sampling is involved;
+  \item matched baselines and symmetric cost accounting;
+  \item anti-memorization and leakage controls;
+  \item an observable validity detector capable of identifying when the pocket should not be used;
+  \item a fallback when the detector is uncertain or the pocket boundary is crossed.
+\end{enumerate}
+
+The validity profile may include query error, dynamic closure defect, calibration error, structural divergence, geometric distortion, intervention error, and boundary-detection error. Not every pocket requires every component. A passive classifier does not need interventional closure. A controller does.
+
+
+Reducibility is stratified. \textbf{Predictive reducibility} answers a selected future query cheaply. \textbf{Evolutionary reducibility} supplies a closed or approximately closed effective dynamics. \textbf{Causal reducibility} preserves selected intervention relations. \textbf{Navigational reducibility} supports planning or reachable-set estimation. \textbf{Explanatory reducibility} is a stronger interpretive claim that a compact description supports counterfactual understanding or unification; it cannot be inferred from cost and accuracy alone.
+
+
+\section{The Reducibility Atlas}
+
+\subsection{Atlas entries as validation certificates}
+
+A reducibility atlas is a collection of confirmed pocket records, not a color map painted after observing model errors. For system \(S\), define
+
+
+\begin{equation}
+\mathcal{A}_S
+=
+\left\{
+\mathcal{P}_j:
+\mathcal{P}_j
+\text{ satisfies its declared confirmation contract}
+\right\}.
+\end{equation}
+
+Each entry records the observer frame, reduced model, task, structural target if any, domain, horizon, tolerance vector, type of reducibility, validity profile, resource profile, construction data, confirmation data, known failure modes, and boundary detector. The atlas therefore maps what a declared observer protocol can do and where its warrant ends.
+
+
+This certificate form prevents three forms of inflation. First, a region chosen after inspecting errors is exploratory until independently confirmed. Second, a pocket that cannot recognize its own boundary is unsafe to orchestrate even if retrospective accuracy is high. Third, a pocket whose construction cost exceeds the baseline may be a useful scientific representation without being a computational shortcut.
+
+
+\subsection{Atlas topology and boundaries}
+
+Pockets can overlap, nest, or change type. A frame may provide predictive reducibility across a broad region while offering causal reducibility only in a small intervention neighborhood. A reduced dynamics may remain closed within each basin but require a separate transition model near basin boundaries. A semantic decoder may become cheaper across later neural layers while exact token prediction remains expensive. The atlas is therefore indexed by task and horizon rather than attached to state space alone.
+
+
+Boundaries can arise from regime transitions, distribution shift, chaotic divergence, sparse training support, loss of sufficient statistics, geometry change, intervention-induced dynamics, model drift, rising closure defect, or loss of computational advantage. A boundary is scientifically important even when the pocket inside it is strong. It identifies where the observer relation must be revised or escalated.
+
+
+Let \(\nu\) be a measure over a task-relevant domain. Confirmed coverage is
+
+
+\begin{equation}
+\mathrm{Cov}_{\mathrm{conf}}(\mathcal{A}_S,T)
+=
+\nu\left(
+\bigcup_{\mathcal{P}_j\in\mathcal{A}_S(T)}
+U^{\mathrm{conf}}_j
+\right).
+\end{equation}
+
+Coverage must be reported with false-activation and boundary-detection rates. A large union of pockets is not useful when the observer cannot determine which pocket is active from available observations.
+
+
+\subsection{The atlas as a scientific object}
+
+The atlas recasts intelligibility as heterogeneous. Scientific access may be strong for conserved quantities, regime identity, or short-horizon trends and weak for exact trajectories. It may improve under a spectral frame, deteriorate under an intervention, or disappear when the requested tolerance tightens. The appropriate conclusion is not that reality is observer-created. The underlying system constrains every successful frame. The claim is that usable reduction is indexed to the questions and transformations through which the system becomes accessible.
+
+
+This interpretation extends the corpus's idea of observable geometry. A declared frame first determines which structural distinctions can be recovered. The atlas then asks which of those recoveries support confirmed computational economies, at what cost, and with which boundary conditions. Observable geometry is therefore upstream of structural reducibility but does not ensure it.
+
+
+\section{The Observer-Orchestration Problem}
+
+No single observer protocol should be expected to dominate across every region, scale, and query. One protocol may be cheap and accurate in a stable regime; another may be expensive but robust near transitions; a third may provide causal intervention fidelity only locally. Multi-frame orchestration seeks to select or combine these protocols without recreating the cost and opacity of the full system.
+
+
+Let \(\mathcal{M}=\{m_1,\ldots,m_K,m_{\mathrm{base}}\}\) contain reduced models and a trusted baseline. An orchestration policy operates on observable histories:
+
+
+\begin{equation}
+\Omega:
+Y_{\leq t}\times T
+\rightarrow
+\mathcal{M}.
+\end{equation}
+
+The policy may select one model, combine predictions, request an additional observation, or fall back to direct evolution. It may not condition on the hidden state whose absence motivated the observer problem.
+
+
+The orchestration objective must include more than average prediction loss. Relevant terms include model-selection error, false pocket activation, switching cost, observation cost, handoff defect, correlated failure among models, uncertainty calibration, and fallback latency. A handoff from model \(m_i\) to \(m_j\) also requires a map between their state estimates or sufficient statistics. If that map discards information required by \(m_j\), local model validity does not compose.
+
+
+Mixture-of-experts and gating architectures supply a computational precedent for conditional model selection, but the present problem adds scientific validity boundaries and a baseline fallback.\footnote{Robert A. Jacobs, Michael I. Jordan, Steven J. Nowlan, and Geoffrey E. Hinton, ``Adaptive Mixtures of Local Experts,'' \emph{Neural Computation} 3, no. 1 (1991): 79-87, \url{https://doi.org/10.1162/neco.1991.3.1.79}.} The central open question is not whether the union of correctly selected pockets covers more state space than one pocket; that follows almost by construction. The question is whether pocket validity can be inferred cheaply and reliably from the available observation history, with total selection, handoff, and fallback cost remaining below the full-evolution baseline.
+
+
+Accordingly, Draft 3 treats orchestration as a research problem rather than a theorem. A future result should bound expected task loss and total resource cost as functions of local model error, selector error, boundary uncertainty, handoff defect, and baseline fallback. Until such a bound and corresponding experiments exist, an orchestration policy is a proposed control surface, not a demonstrated escape from irreducibility.
+
+
+\section{Neural Geometry as an Empirical Specialization}
+
+Neural systems provide a demanding testbed because a trained network is both a compactly specified computational object and a high-dimensional dynamical process. Given an input, the network's response may require executing much of the network even though selected internal variables become linearly or nonlinearly decodable at intermediate layers. The existence of a decoder raises a reducibility question: has the representation exposed a cheaper, stable account of a downstream query, or has the investigator only fitted a task-specific predictor on a narrow sample?
+
+
+Let \(z_{\ell}(x)\in\mathbb{R}^{d_\ell}\) denote a hidden state at layer \(\ell\), and let \(f_{\ell:L}\) denote the remaining network computation. For query \(q\), the baseline answer is
+
+
+\begin{equation}
+q\left(f_{\ell:L}(z_\ell)\right).
+\end{equation}
+
+An observer frame supplies a projection \(\pi_f(z_\ell)\) and a model \(m\). Predictive reducibility exists over a confirmed region \(U_\ell\) when
+
+
+\begin{equation}
+d_m(\pi_f(z_\ell),h)
+\approx
+q\left(f_{\ell:L}(z_\ell)\right)
+\end{equation}
+
+at acceptable loss and lower declared resource cost than running the downstream network. Dynamical reducibility is stronger: it requires an effective model \(G_m\) that remains approximately closed across layer or recurrent transitions rather than a static label decoder.
+
+
+\subsection{Decodability is not structural recovery}
+
+Probe accuracy answers a bounded question about one decoder family. High accuracy may reflect a feature that the model uses, a correlate the model ignores, a memorized property of the probe dataset, or capacity in the probe itself. Control tasks and selectivity help determine whether a probe has learned the linguistic or semantic target rather than an arbitrary labeling. Task-relevance experiments show that a model can encode a property that is unnecessary for its trained task. Concept-removal and intervention studies further demonstrate that decodability, removability, and behavioral importance can diverge.\footnote{Hewitt and Liang, ``Designing and Interpreting Probes,'' 2733-43; Ravichander, Belinkov, and Hovy, ``Probing the Probing Paradigm,'' 3363-77; Abhinav Kumar, Chenhao Tan, and Amit Sharma, ``Probing Classifiers Are Unreliable for Concept Removal and Detection,'' in \emph{Advances in Neural Information Processing Systems} 35 (2022): 17994-18008, \url{https://proceedings.neurips.cc/paper_files/paper/2022/hash/725f5e8036cc08adeba4a7c3bcbc6f2c-Abstract-Conference.html}.}
+
+
+The framework therefore assigns a successful probe to \(\mathrm{SO}^{\mathrm{task}}\) unless a structural target is independently tested. A claim about circular weekday geometry, for example, should declare cyclic adjacency, wraparound, metric relations, and modular transitions as components of \(\Sigma_T\). A classifier that distinguishes weekday labels does not recover that structure. A two-dimensional embedding that visually resembles a circle is also insufficient unless the topology and metric survive held-out prompts, layers, seeds, and destructive controls.
+
+
+Representation-similarity analysis and centered kernel alignment offer coordinate-tolerant comparisons across neural representations. Perceptual-manifold research shows that radius, dimension, and inter-manifold correlations can affect classification capacity, while recent large-language-model work gives formal content to selected linear-representation hypotheses. These results justify treating geometry as operational. They do not establish that every representation is a smooth manifold or that one uniquely privileged intrinsic metric exists.\footnote{Nikolaus Kriegeskorte, Marieke Mur, and Peter Bandettini, ``Representational Similarity Analysis - Connecting the Branches of Systems Neuroscience,'' \emph{Frontiers in Systems Neuroscience} 2 (2008): article 4, \url{https://doi.org/10.3389/neuro.06.004.2008}; Simon Kornblith et al., ``Similarity of Neural Network Representations Revisited,'' in \emph{Proceedings of the 36th International Conference on Machine Learning}, Proceedings of Machine Learning Research 97 (2019): 3519-29, \url{https://proceedings.mlr.press/v97/kornblith19a.html}; SueYeon Chung, Daniel D. Lee, and Haim Sompolinsky, ``Classification and Geometry of General Perceptual Manifolds,'' \emph{Physical Review X} 8, no. 3 (2018): 031003, \url{https://doi.org/10.1103/PhysRevX.8.031003}; Uri Cohen et al., ``Separability and Geometry of Object Manifolds in Deep Neural Networks,'' \emph{Nature Communications} 11 (2020): 746, \url{https://doi.org/10.1038/s41467-020-14578-5}; Georgios Arvanitidis, Lars Kai Hansen, and Soren Hauberg, ``Latent Space Oddity: On the Curvature of Deep Generative Models,'' paper presented at the Sixth International Conference on Learning Representations, Vancouver, BC, April 30-May 3, 2018, \url{https://iclr.cc/virtual/2018/poster/130}; Kiho Park, Yo Joong Choe, and Victor Veitch, ``The Linear Representation Hypothesis and the Geometry of Large Language Models,'' in \emph{Proceedings of the 41st International Conference on Machine Learning}, Proceedings of Machine Learning Research 235 (2024): 39643-66, \url{https://proceedings.mlr.press/v235/park24c.html}.}
+
+
+\subsection{Geometry must be declared}
+
+The geometry component \(\gamma\) may be a graph, local neighborhood system, kernel, tangent-space estimate, topological summary, geodesic proxy, or Riemannian metric induced by a generative model. Each choice answers different questions and creates different blind spots. Local Geodesic Distortion is meaningful only relative to a declared reference path or neighborhood proxy. Off-Manifold Energy is meaningful only relative to a declared support model and reference distribution. Neither acronym should function as an unearned certificate.
+
+
+The neural-geometry profile inherited from the corpus can be extended as
+
+
+\begin{equation}
+\Gamma_{f,m}
+=
+(
+\mathrm{PF},
+\mathrm{PSE},
+\mathrm{SO}^{\mathrm{task}},
+\mathrm{SO}^{\mathrm{struct}},
+\mathrm{LGDist},
+\mathrm{OME},
+\mathrm{CD},
+\mathrm{ARG}
+).
+\end{equation}
+
+Projection Fidelity (PF) is higher-is-better preservation; Projection Shadow Error (PSE) is higher-is-worse projection distortion. \(\mathrm{LGDist}\) denotes Local Geodesic Distortion under a declared geometric proxy. OME denotes the corpus's proposed off-support or off-manifold diagnostic under a stated estimator, not an established universal metric. CD is closure defect. ARG is amortized reducibility gain. The profile is diagnostic rather than additive: no scalar sum should hide which constraint failed.\footnote{Zachary C. Nickens, ``Knowledge as Replicable Geometry: Neural Tomography, Replicator Dynamics, and the Emergence of Behavior in Complex Intelligent Systems,'' draft 2.3, unpublished manuscript, 2026, secs. ``Neural Tomography as Measurement Program,'' ``Projection Shadow,'' ``Structural Observability,'' ``Local Geodesic Distortion,'' and ``Off-Manifold Energy.''}
+
+
+A valid neural pocket might require
+
+
+\begin{equation}
+\mathrm{ARG}>0,\quad
+\Delta_q\leq\epsilon_q,\quad
+\Delta_{\mathrm{dyn}}\leq\epsilon_c,\quad
+\mathrm{PSE}\leq\epsilon_p,
+\end{equation}
+
+with additional \(\mathrm{LGDist}\), OME, calibration, and intervention constraints where the scientific claim depends on them. A static semantic classifier need not satisfy layerwise closure. A trajectory model does. An intervention method must satisfy support and behavioral constraints that a passive probe does not.
+
+
+\subsection{Static, dynamic, and causal evidence}
+
+Three neural evidence classes should remain separate. \textbf{Static access} asks whether a target is decodable at a layer. \textbf{Dynamic access} asks whether an effective model can advance a declared reduced state across layers, time, or recurrent updates with bounded closure defect. \textbf{Causal access} asks whether interventions on the reduced variables produce the effects assigned by a high-level causal model without unacceptable collateral change.
+
+
+Interchange interventions can test whether aligned neural variables realize roles in a proposed causal abstraction. Amnesic probing and concept-removal methods can test whether accessible information is behaviorally consequential. Both approaches are more informative than a passive probe, but neither automatically certifies a geometry. The alignment, intervention semantics, target domain, and collateral effects remain part of the claim.\footnote{Geiger et al., ``Causal Abstractions of Neural Networks,'' 9574-86; Yanai Elazar, Shauli Ravfogel, Alon Jacovi, and Yoav Goldberg, ``Amnesic Probing: Behavioral Explanation with Amnesic Counterfactuals,'' \emph{Transactions of the Association for Computational Linguistics} 9 (2021): 160-75, \url{https://doi.org/10.1162/tacl_a_00359}.}
+
+
+The cost comparison must also be honest. A linear probe may be cheap at inference but require the full network to produce the hidden state. Its baseline is therefore the downstream computation from layer \(\ell\), not necessarily the complete network. If the probe requires storing large activation tensors or running a learned encoder more expensive than the omitted layers, apparent gain can disappear. The atlas entry should report where in the computation the observer attaches and which costs are shared with the baseline.
+
+
+\subsection{Relationship to perceptual shadows and structural spectrography}
+
+The \emph{Perceptual Shadows} experiment can be reinterpreted as a precursor to one portion of the atlas program. It compares richer and constrained telemetry frames in a synthetic service mesh and measures how a frame-conditioned structural field retains or distorts local diagnostic guidance. The study supports a narrow statement: structural signal is recoverable above selected controls under the tested projection and synthetic conditions. It does not establish a computational shortcut because construction and inference costs were not compared against a full-evolution baseline in the manner required here.
+
+
+Structural spectrography contributes the appropriate next discipline. Every time-indexed neural or operational artifact should carry its frame, schema, cadence, provenance, missingness, transform, control suite, split role, uncertainty, and evidence class. A visual signature is not a pocket. A contract-valid artifact is not an empirical result. A model that separates synthetic regimes is not externally validated. These boundaries turn the atlas from a metaphor into a reproducible research program.\footnote{Nickens, ``From Neural Geometry to Structural Spectrography,'' secs. ``Observer-Frame Declaration,'' ``Missingness Is Part of the Observation Field,'' and ``Experimental Contract.''}
+
+
+\section{A Falsifiable Empirical Program}
+
+The first experiments should not attempt to prove the full theory. They should test whether the proposed distinctions can be recovered under conditions where ground truth, observation loss, computational cost, and intervention are controllable. The experimental frame follows the corpus's evidence ladder: conceptual definitions precede implementation; implementation precedes synthetic evidence; synthetic evidence precedes benchmark generalization; benchmark success precedes external and mechanistic claims.
+
+
+\subsection{Phase I: elementary cellular automata}
+
+Elementary cellular automata are the correct initial testbed because the rule, state, evolution cost, and observation channels can all be controlled. Their simplicity also exposes overclaiming. A surrogate cannot blame an unavailable latent state when the complete microstate is known, and exact future configurations can be compared directly with coarse queries.
+
+
+The benchmark should include simple fixed or periodic rules, additive Rule 90, chaotic Rule 30, locally organized Rule 54, universal Rule 110, and rules with documented coarse-graining relations. Rule selection should be justified by predeclared behavior classes rather than by whichever examples produce attractive results. Universality or common association with complexity must not be converted into a claim that every selected query is irreducible.\footnote{Matthew Cook, ``Universality in Elementary Cellular Automata,'' \emph{Complex Systems} 15, no. 1 (2004): 1-40; Israeli and Goldenfeld, ``Coarse-Graining of Cellular Automata,'' 026203; Wolfram, \emph{A New Kind of Science}, 231-57, 675-83.}
+
+
+Observer frames should include:
+
+
+\begin{enumerate}
+  \item raw local and global cell-state windows;
+  \item block projections with declared temporal aggregation;
+  \item density, entropy, and compressibility summaries;
+  \item spatial Fourier or wavelet coordinates;
+  \item local causal-state reconstructions;
+  \item learned latent encoders under strict bottlenecks;
+  \item low-capacity linear and nonlinear surrogates;
+  \item orchestration policies with a full-simulation fallback.
+\end{enumerate}
+
+The query family should deliberately vary structural burden: exact future configuration; future state of one cell; local pattern occurrence; block density; regime classification; persistence or collision of a coherent structure; and response to a local intervention. Exact configuration prediction requires much finer equivalence classes than density prediction. The atlas should contract as the query becomes more exact, the horizon lengthens, or the tolerance tightens. That contraction is a hypothesis, not an assured monotonic theorem.
+
+
+The baseline suite must include direct simulation, a lookup or nearest-neighbor model, constant and marginal predictors, simple autoregression, matched-capacity non-geometric models, and known coarse-grained rules where available. Controls should include shuffled targets, time permutation, randomized projections, phase-randomized or spectrum-matched signals, and state partitions that preserve marginal statistics while destroying transition compatibility.
+
+
+Construction and evaluation must be separated. Initial conditions used to discover a frame cannot appear in confirmation. Stronger tests hold out lattice sizes, horizons, intervention locations, or rule symmetries. Each reported pocket must include measured runtime, memory, build cost, inference cost, closure defect, query error, calibration, coverage, and boundary-detection error. A useful first result would be a confirmed map showing that exact long-horizon microstate prediction retains little or no empirical gain while selected coarse queries admit shortcuts under particular frames.
+
+
+\subsubsection*{Cellular-automaton hypotheses}
+
+\textbf{H1: Query specificity.} Coarser queries will support confirmed gain across larger domains and horizons than exact-configuration queries under matched resource budgets.
+
+
+\textbf{H2: Closure distinction.} Some models will be query-adequate without being dynamically closed; reporting only terminal prediction will overstate the prevalence of reduced dynamics.
+
+
+\textbf{H3: Frame exposure.} Spectral, causal-state, or block frames will expose shortcuts unavailable to matched raw-coordinate models for selected queries, without implying universal superiority.
+
+
+\textbf{H4: Horizon contraction.} Confirmed pocket coverage will generally decrease with horizon after a system- and query-dependent threshold.
+
+
+\textbf{H5: Orchestration burden.} A selector can improve coverage over any single reduced model only when boundary-detection and switching costs remain below the saved simulation cost.
+
+
+\subsection{Phase II: continuous and networked dynamical systems}
+
+The second phase should test whether the formal distinctions survive beyond finite cellular automata. Candidate systems include the Lorenz flow, Kuramoto oscillators, reaction-diffusion systems, coupled map lattices, network contagion models, and agent-based flocking. Each offers a different relation among local instability, macrovariables, attractors, and interventions.
+
+
+Frames can include delay coordinates, spectral modes, graph Laplacian coordinates, local Koopman observables, basin-specific reduced models, and active measurement policies. The main question is not whether a fashionable representation produces low error. It is whether validity boundaries correspond reproducibly to bifurcations, attractor transitions, local Lyapunov structure, support loss, or rising closure defect.
+
+
+Delay reconstruction and Koopman approaches provide strong positive controls. In systems satisfying their assumptions, the pipeline should be able to recover known structure or approximate closed coordinates. Counterexamples with multiple attractors, nonstationary forcing, or unobserved interventions should demonstrate where a globally simple model fails. A benchmark that reports only successes would not test the atlas concept; failure boundaries are among its primary targets.
+
+
+\subsection{Phase III: neural representations}
+
+The neural phase should begin with a small open transformer whose activations and downstream computation can be measured reproducibly. Candidate query families include exact token identity, semantic class, grammatical relation, circular weekday or month structure, ordinal relations, downstream logit class, and intervention response. The exact-token and semantic-class contrast is particularly useful because it changes the required equivalence relation while holding much of the input distribution fixed.
+
+
+Frames should include raw activation coordinates, PCA, local tangent estimates, graph-geodesic coordinates, linear and kernel probes, constrained nonlinear surrogates, local transition models, and layerwise trajectory models. Visualization-only methods such as UMAP should not carry metric or topology claims without independent tests. Learned representations should be compared at matched parameter count, training data, and compute where possible.
+
+
+The validation suite should include held-out prompts and templates, label and feature randomization, control tasks, random or reinitialized networks, layer and token-position ablations, null geometries, capacity-matched probes, and independent intervention sets. Geometry claims should report stability across seeds, prompts, layers, and model checkpoints. Causal claims should include negative interventions and collateral-change measures. OME or any support diagnostic should be calibrated on known in-distribution, near-boundary, and deliberately off-support activations before it is used to qualify an intervention.\footnote{Hewitt and Liang, ``Designing and Interpreting Probes,'' 2733-43; Kumar, Tan, and Sharma, ``Probing Classifiers Are Unreliable,'' 17994-18008; Nickens, ``From Neural Geometry to Structural Spectrography,'' sec. ``Experimental Contract.''}
+
+
+Computational gain must be measured from the attachment point. A probe at layer \(\ell\) can save only the cost of the omitted downstream computation unless the frame itself avoids computing earlier layers. Build cost includes activation collection and simulator calls. Memory includes cached activations and learned parameters. A positive result should survive the lookup-table baseline and generalize to held-out prompt families or model scales.
+
+
+\subsubsection*{Neural hypotheses}
+
+\textbf{H6: Layerwise redistribution.} Different layers will expose different confirmed pockets for syntactic, semantic, geometric, and decision-level queries; reducibility will not vary monotonically with depth.
+
+
+\textbf{H7: Geometry-sensitive validity.} For tasks with independently specified relational structure, geometry-aware frames will improve structural recovery or intervention validity beyond matched decoders that ignore that structure.
+
+
+\textbf{H8: Static-dynamic dissociation.} Static probe success will be more common than dynamically closed reduced models across layers.
+
+
+\textbf{H9: Structural-functional ladder.} A representation can be structurally recovered yet fail to predict behavior, or predict behavior without satisfying the declared structural target. Confirmatory evidence will separate observed, stable, functional, and replicated geometry.
+
+
+\textbf{H10: Intervention contraction.} Pocket coverage under intervention will be smaller than passive predictive coverage unless the reduced model satisfies an interventional closure condition.
+
+
+\subsection{Evidence and reporting gates}
+
+The first defensible milestone is synthetic evidence that a predeclared observer protocol recovers a known pocket and its boundary better than matched controls. The next milestone is held-out benchmark evidence across system instances or sizes. External generalization requires new domains, teams, or laboratories. Mechanistic claims require interventions and alternative-mechanism controls. No higher evidence class is inherited automatically from a lower one.
+
+
+This sequencing protects the research program from two opposite errors. One is premature universality: treating an attractive synthetic atlas as a general law. The other is premature dismissal: expecting the first instrument-building experiment to prove irreducibility or neural mechanism. The smallest defensible next result is a benchmark that shows the framework can distinguish observation failure, representation failure, query adequacy, dynamic closure, memorized speedup, and confirmed reusable reduction in a system where those conditions are independently controllable.
+
+
+\section{Discussion}
+
+\subsection{What the framework changes}
+
+The framework changes the interpretation of the rules-behavior gap. A compact rule may determine a trajectory without making that trajectory economically available. Observation can further restrict access, while representation determines which distinctions become tractable for a bounded model. Scientific work then consists partly in constructing frames and models that preserve the relations needed for a declared purpose at a lower total cost than reproducing the complete process.
+
+
+This interpretation does not reduce science to prediction. A reduced description may preserve invariants, counterfactual relations, or intervention structure even when its trajectory predictions are limited. Nor does it imply that every scientific law is merely subjective. A successful reduction remains constrained by the system: it must survive confirmation, perturbation, boundary testing, and comparison with alternatives. Observer relativity indexes the conditions of access; it does not erase the independent structure that makes some frames succeed and others fail.
+
+
+The phrase ``a scientific law is a stable reducibility pocket'' is therefore best treated as a philosophical interpretation, not a formal definition. Some laws compress broad families of phenomena; others organize measurement, classify regimes, or support explanation without providing a runtime speedup in any simple sense. The atlas offers a way to ask which kind of reduction a law supplies and where its domain ends, but it does not exhaust the philosophy of law or explanation.
+
+
+\subsection{Representation can add value without adding information}
+
+One of the framework's most consequential claims is that observer diversity can create computational value without increasing raw information. Two models may receive the same measurements while one transformation exposes a low-complexity relation that the other obscures. Koopman observables, causal states, delay coordinates, graph spectra, and intrinsic charts all illustrate versions of this possibility.
+
+
+The statement must be qualified. A transformation cannot recover distinctions that the observation channel destroyed. It can only reorganize retained information or combine it with history and assumptions. When performance improves after a coordinate change, the result supports a representational explanation only if model capacity, training information, and resource budgets are controlled. Otherwise the transform may merely hide additional computation.
+
+
+\subsection{Implications for interpretability}
+
+Interpretability methods can be understood as attempts to locate pockets of task, structural, causal, or navigational reducibility inside model computation. Probes seek task access. Sparse features and circuits seek reusable internal variables or subcomputations. Representation-similarity methods compare geometry across systems. Surrogates seek local predictive economy. Interventions test causal or navigational claims.
+
+
+The framework supplies a common reporting burden without pretending these methods are equivalent. An interpretation should state which frame is used, which query or structure it preserves, where it applies, what computation it saves, whether it is dynamically closed, whether the geometry is declared and stable, whether interventions remain within the supported domain, and how failure is detected. That language is more constrained than ``the model represents concept \(C\),'' but it is also more useful.
+
+
+\subsection{Limits}
+
+The framework has substantial limitations.
+
+
+First, empirical experiments cannot generally establish unrestricted computational irreducibility. The language of computational shadows must remain indexed to tested classes and budgets.
+
+
+Second, cost is hardware-, implementation-, precision-, and workload-dependent. Resource vectors improve transparency but do not create a universal scalar measure.
+
+
+Third, structural targets may be unknown. In natural and neural systems, the investigator may lack an independently privileged topology, metric, or causal model. Structural observability scores are strongest in synthetic or instrumented settings and more tentative elsewhere.
+
+
+Fourth, atlas construction may be as expensive as solving the original problem. Discovering pocket boundaries, training a selector, and maintaining models under drift can eliminate the computational advantage.
+
+
+Fifth, post hoc pockets are easy to manufacture. Confirmation splits, minimum support, uncertainty, and online boundary detection are necessary but do not remove all selection bias.
+
+
+Sixth, active observation changes some systems. A probe can create information while perturbing the state it seeks to characterize.
+
+
+Seventh, geometric validity is model-relative. There may be no unique intrinsic geometry, and local manifold approximations can fail globally.
+
+
+Eighth, computational gain does not establish causal or explanatory adequacy. A fast predictor can remain scientifically opaque.
+
+
+Ninth, observer orchestration introduces its own hidden state, correlated failures, and switching dynamics. A collection of local models is not automatically more intelligible than the original system.
+
+
+Tenth, the broader use of structural observability remains terminologically adjacent to established structural systems theory. The disambiguation made here must be preserved in future technical work.
+
+
+\section{Conclusion}
+
+Computational irreducibility identifies a fundamental separation between compact generative rules and economical access to their consequences. Structural observability identifies a different but interacting problem: which distinctions, relations, and intervention possibilities remain accessible through a bounded observer architecture. Neither concept subsumes the other.
+
+
+The paper has therefore replaced a global classification with a declared relation among system, frame, model, task, structural target, domain, horizon, tolerance, and resources. Within that relation, task access and structural recovery can be measured separately. Query adequacy can be distinguished from dynamic closure. Computational gain can be separated from validity and from complexity-theoretic irreducibility. Confirmed local reductions can be recorded as validated pockets with known boundaries rather than promoted into universal laws.
+
+
+The reducibility atlas is the resulting scientific object. It maps where a specified observer protocol provides a confirmed economy, which structure that protocol preserves, which questions it answers, which interventions it supports, and when it must fall back to fuller evolution. The atlas does not abolish the irreducible core. It makes the boundary between reduction and direct evolution explicit.
+
+
+Neural geometry offers a particularly revealing specialization because modern models expose rich internal observations while still resisting simple accounts of their downstream computation. A static probe, a geometric chart, a causal intervention, and a reduced dynamics answer different questions. Bringing them into one framework can prevent decodability, geometry, mechanism, and computational saving from being conflated.
+
+
+The next scientific move is controlled rather than expansive: build the cellular-automaton benchmark, predeclare the pocket certificates, account for construction and inference costs, and test whether the method can distinguish observation failure, representation mismatch, task adequacy, dynamic closure, memorized speedup, and reusable reduction. If it can, structural observability will have supplied not a way around computational irreducibility, but a disciplined method for living scientifically at its boundary.
+
+
+\clearpage
+\section*{Technical Glossary}
+\addcontentsline{toc}{section}{Technical Glossary}
+
+\noindent \textbf{Acquisition and representation frame (\(f\)).} The declared observation and representation apparatus \((\pi,\mu,\gamma,\iota)\): projection, retained history, geometry or relational structure, and experimental interface. It does not contain the task solution.\par\vspace{0.28em}
+
+\noindent \textbf{Algorithm class (\(\mathcal{A}\)).} The family of admissible inference or reduced-model procedures against which bounded access or shortcut non-discovery is assessed.\par\vspace{0.28em}
+
+\noindent \textbf{Amortized reducibility gain (ARG).} The log ratio between baseline and reduced-protocol cost per task after observation, construction, query, update, memory, latency, and other declared costs are accounted for over \(N\) uses.\par\vspace{0.28em}
+
+\noindent \textbf{Boundary detector (\(b\)).} An observation-accessible rule that estimates whether the current state and task remain inside a validated pocket's domain.\par\vspace{0.28em}
+
+\noindent \textbf{Causal reducibility.} A reduction that preserves selected intervention-response relations at lower declared cost.\par\vspace{0.28em}
+
+\noindent \textbf{Class-relative hardness.} The absence of a shortcut within a specified algorithm class, computational model, and resource regime. It is weaker than proven irreducibility.\par\vspace{0.28em}
+
+\noindent \textbf{Closure defect (CD).} The divergence between the projected full evolution and the evolution generated by a candidate reduced dynamics over a declared domain and horizon.\par\vspace{0.28em}
+
+\noindent \textbf{Computational irreducibility.} The absence, under a specified computational formulation, of a substantially cheaper route to a requested result than carrying out the relevant evolution or an equivalent computation.\par\vspace{0.28em}
+
+\noindent \textbf{Computational shadow.} A regime in which adequate task-relevant information is available but no tested admissible protocol yields a confirmed computational economy at the required fidelity.\par\vspace{0.28em}
+
+\noindent \textbf{Confirmed coverage.} The measure of a task-relevant domain covered by independently validated pockets, reported together with boundary-detection and false-activation error.\par\vspace{0.28em}
+
+\noindent \textbf{Dynamical closure.} Compatibility between full evolution followed by projection and iterated reduced evolution, exact or approximate, over a declared domain and horizon.\par\vspace{0.28em}
+
+\noindent \textbf{Empirical shortcut non-discovery.} The finding that tested methods did not beat a declared baseline under a specified task, frame, model class, domain, tolerance, and budget. It is not proof of irreducibility.\par\vspace{0.28em}
+
+\noindent \textbf{Evolutionary reducibility.} A reduction that supplies an exact or approximately closed effective dynamics for selected projected variables.\par\vspace{0.28em}
+
+\noindent \textbf{Explanatory reducibility.} A compact description that supports counterfactual understanding, unification, or human intelligibility. It requires evidence beyond computational gain and predictive accuracy.\par\vspace{0.28em}
+
+\noindent \textbf{Frame-relative equivalence.} Indistinguishability of latent states under the observation histories and admissible experiments available to a declared frame.\par\vspace{0.28em}
+
+\noindent \textbf{Interventional closure.} Compatibility between intervened full-system evolution and a corresponding reduced intervention model over a declared action family.\par\vspace{0.28em}
+
+\noindent \textbf{Local Geodesic Distortion (LGDist).} Distortion between paths or neighborhoods under a declared intrinsic-geometry proxy and those induced by an observer representation. It is not meaningful without the reference geometry and estimator.\par\vspace{0.28em}
+
+\noindent \textbf{Navigational reducibility.} A reduction that supports planning, reachability estimation, or intervention selection within a declared domain.\par\vspace{0.28em}
+
+\noindent \textbf{Navigational shadow.} A condition in which prediction or description is available but reliable intervention or reachability relations are not preserved.\par\vspace{0.28em}
+
+\noindent \textbf{Neural Tomography.} The inverse reconstruction of latent neural structure or dynamics from multiple partial, frame-indexed observations.\par\vspace{0.28em}
+
+\noindent \textbf{Neural Tomology.} The prior study of what a neural scan family can identify, including blind spaces, equivalence classes, and the value of additional scans.\par\vspace{0.28em}
+
+\noindent \textbf{Observer orchestration.} Selection, fusion, or sequencing of multiple observer protocols on the basis of available observation histories, including switching cost, handoff defect, and baseline fallback.\par\vspace{0.28em}
+
+\noindent \textbf{Observer-relative structural observability (\(\mathrm{SO}^{\mathrm{struct}}\)).} Recovery of a declared structural target relative to a frame, model, domain, divergence, and reference. This usage is distinct from generic structural observability in structural systems theory.\par\vspace{0.28em}
+
+\noindent \textbf{Observational shadow.} Loss of task-relevant distinctions under a declared observation and experimental relation.\par\vspace{0.28em}
+
+\noindent \textbf{Off-Manifold Energy (OME).} A proposed corpus diagnostic for measured departure from a declared empirical support or manifold proxy. It is not a universal safety, causality, or validity metric.\par\vspace{0.28em}
+
+\noindent \textbf{Perceptual shadow.} Projection-induced distortion of local guidance or structural interpretation when a richer observer frame is restricted.\par\vspace{0.28em}
+
+\noindent \textbf{Predictive reducibility.} A confirmed lower-cost method for answering a selected future query without necessarily reproducing the projected dynamics.\par\vspace{0.28em}
+
+\noindent \textbf{Projection Fidelity (PF).} A higher-is-better measure of preservation under projection, with its target relations and reference declared.\par\vspace{0.28em}
+
+\noindent \textbf{Projection Shadow Error (PSE).} A higher-is-worse measure of target-relevant distortion or loss introduced by projection.\par\vspace{0.28em}
+
+\noindent \textbf{Query adequacy.} Bounded error in answering a selected query across a declared domain and horizon. It is weaker than dynamical closure.\par\vspace{0.28em}
+
+\noindent \textbf{Reducibility atlas.} A collection of validated pocket certificates indexed by frame, model, task, structure, domain, horizon, tolerance, resources, validity, and boundaries.\par\vspace{0.28em}
+
+\noindent \textbf{Reducibility pocket.} A bounded observer-system-task relation within which a reduced protocol has confirmed validity and computational economy of a declared type.\par\vspace{0.28em}
+
+\noindent \textbf{Representational shadow.} A condition in which relevant information may be available but is not exposed by the tested coordinates, geometry, or model class.\par\vspace{0.28em}
+
+\noindent \textbf{Resource profile.} A vector of observation, construction, query, update, memory, latency, energy, and other declared costs for a protocol or baseline.\par\vspace{0.28em}
+
+\noindent \textbf{Structural Observability.} In this corpus, the theory and measurement problem of determining which aspects of latent organization are recoverable through specified observer frames, models, controls, and tolerances. Formal passages use \emph{observer-relative structural observability} to distinguish this usage from structural systems theory.\par\vspace{0.28em}
+
+\noindent \textbf{Structural Spectrography.} A proposed measurement family for producing and testing time-indexed, frame-declared structural artifacts against baselines and controls.\par\vspace{0.28em}
+
+\noindent \textbf{Structural target (\(\Sigma_T\)).} The equivalence classes, relations, invariants, transitions, neighborhoods, or intervention relations that must be recovered before a structural-observability claim is made.\par\vspace{0.28em}
+
+\noindent \textbf{Task observability (\(\mathrm{SO}^{\mathrm{task}}\)).} Bounded access to a declared query relative to a frame, algorithm class, domain, horizon, loss, and null predictor.\par\vspace{0.28em}
+
+\noindent \textbf{Validated reducibility pocket.} A pocket that clears a predeclared confirmation contract, including fidelity, cost, generalization, uncertainty, boundary detection, and fallback obligations appropriate to its claim.\par\vspace{0.28em}
+
+\clearpage
+\section*{Bibliography}
+\addcontentsline{toc}{section}{Bibliography}
+\begingroup\setstretch{1.0}\small\setlength{\parindent}{0pt}
+
+\par\hangindent=0.32in\hangafter=1 Arvanitidis, Georgios, Lars Kai Hansen, and Soren Hauberg. ``Latent Space Oddity: On the Curvature of Deep Generative Models.'' Paper presented at the Sixth International Conference on Learning Representations, Vancouver, BC, April 30-May 3, 2018. \url{https://iclr.cc/virtual/2018/poster/130}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Bennett, Charles H. ``Logical Depth and Physical Complexity.'' In \emph{The Universal Turing Machine: A Half-Century Survey}, edited by Rolf Herken, 227-57. Oxford: Oxford University Press, 1988.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Brunton, Steven L., Bingni W. Brunton, Joshua L. Proctor, and J. Nathan Kutz. ``Koopman Invariant Subspaces and Finite Linear Representations of Nonlinear Dynamical Systems for Control.'' \emph{PLOS ONE} 11, no. 2 (2016): e0150171. \url{https://doi.org/10.1371/journal.pone.0150171}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Chung, SueYeon, Daniel D. Lee, and Haim Sompolinsky. ``Classification and Geometry of General Perceptual Manifolds.'' \emph{Physical Review X} 8, no. 3 (2018): 031003. \url{https://doi.org/10.1103/PhysRevX.8.031003}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Cohen, Uri, SueYeon Chung, Daniel D. Lee, and Haim Sompolinsky. ``Separability and Geometry of Object Manifolds in Deep Neural Networks.'' \emph{Nature Communications} 11 (2020): 746. \url{https://doi.org/10.1038/s41467-020-14578-5}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Cook, Matthew. ``Universality in Elementary Cellular Automata.'' \emph{Complex Systems} 15, no. 1 (2004): 1-40.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Dubois, Yann, Douwe Kiela, David J. Schwab, and Ramakrishna Vedantam. ``Learning Optimal Representations with the Decodable Information Bottleneck.'' In \emph{Advances in Neural Information Processing Systems} 33, 18674-90. 2020. \url{https://proceedings.neurips.cc/paper/2020/hash/d8ea5f53c1b1eb087ac2e356253395d8-Abstract.html}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Elazar, Yanai, Shauli Ravfogel, Alon Jacovi, and Yoav Goldberg. ``Amnesic Probing: Behavioral Explanation with Amnesic Counterfactuals.'' \emph{Transactions of the Association for Computational Linguistics} 9 (2021): 160-75. \url{https://doi.org/10.1162/tacl_a_00359}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Geiger, Atticus, Hanson Lu, Thomas Icard, and Christopher Potts. ``Causal Abstractions of Neural Networks.'' In \emph{Advances in Neural Information Processing Systems} 34, 9574-86. 2021. \url{https://proceedings.neurips.cc/paper/2021/hash/4f5c422f4d49a5a807eda27434231040-Abstract.html}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Hermann, Robert, and Arthur J. Krener. ``Nonlinear Controllability and Observability.'' \emph{IEEE Transactions on Automatic Control} 22, no. 5 (1977): 728-40. \url{https://doi.org/10.1109/TAC.1977.1101601}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Hewitt, John, and Percy Liang. ``Designing and Interpreting Probes with Control Tasks.'' In \emph{Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing}, edited by Kentaro Inui, Jing Jiang, Vincent Ng, and Xiaojun Wan, 2733-43. Hong Kong: Association for Computational Linguistics, 2019. \url{https://doi.org/10.18653/v1/D19-1275}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Hoel, Erik P., Larissa Albantakis, and Giulio Tononi. ``Quantifying Causal Emergence Shows That Macro Can Beat Micro.'' \emph{Proceedings of the National Academy of Sciences} 110, no. 49 (2013): 19790-95. \url{https://doi.org/10.1073/pnas.1314922110}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Israeli, Navot, and Nigel Goldenfeld. ``Coarse-Graining of Cellular Automata, Emergence, and the Predictability of Complex Systems.'' \emph{Physical Review E} 73, no. 2 (2006): 026203. \url{https://doi.org/10.1103/PhysRevE.73.026203}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Israeli, Navot, and Nigel Goldenfeld. ``Computational Irreducibility and the Predictability of Complex Physical Systems.'' \emph{Physical Review Letters} 92, no. 7 (2004): 074105. \url{https://doi.org/10.1103/PhysRevLett.92.074105}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Jacobs, Robert A., Michael I. Jordan, Steven J. Nowlan, and Geoffrey E. Hinton. ``Adaptive Mixtures of Local Experts.'' \emph{Neural Computation} 3, no. 1 (1991): 79-87. \url{https://doi.org/10.1162/neco.1991.3.1.79}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Kalman, R. E. ``On the General Theory of Control Systems.'' In \emph{Proceedings of the First International Congress on Automatic Control}, 481-92. London: Butterworth, 1960.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Kemeny, John G., and J. Laurie Snell. \emph{Finite Markov Chains}. Princeton, NJ: D. Van Nostrand, 1960.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Koopman, B. O. ``Hamiltonian Systems and Transformation in Hilbert Space.'' \emph{Proceedings of the National Academy of Sciences} 17, no. 5 (1931): 315-18. \url{https://doi.org/10.1073/pnas.17.5.315}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Kornblith, Simon, Mohammad Norouzi, Honglak Lee, and Geoffrey Hinton. ``Similarity of Neural Network Representations Revisited.'' In \emph{Proceedings of the 36th International Conference on Machine Learning}, 3519-29. Proceedings of Machine Learning Research 97. 2019. \url{https://proceedings.mlr.press/v97/kornblith19a.html}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Kriegeskorte, Nikolaus, Marieke Mur, and Peter Bandettini. ``Representational Similarity Analysis - Connecting the Branches of Systems Neuroscience.'' \emph{Frontiers in Systems Neuroscience} 2 (2008): article 4. \url{https://doi.org/10.3389/neuro.06.004.2008}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Kumar, Abhinav, Chenhao Tan, and Amit Sharma. ``Probing Classifiers Are Unreliable for Concept Removal and Detection.'' In \emph{Advances in Neural Information Processing Systems} 35, 17994-18008. 2022. \url{https://proceedings.neurips.cc/paper_files/paper/2022/hash/725f5e8036cc08adeba4a7c3bcbc6f2c-Abstract-Conference.html}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Marzen, Sarah E., and James P. Crutchfield. ``Correction to: Predictive Rate-Distortion for Infinite-Order Markov Processes.'' \emph{Journal of Statistical Physics} 182, no. 2 (2021): 40. \url{https://doi.org/10.1007/s10955-021-02698-1}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Marzen, Sarah E., and James P. Crutchfield. ``Predictive Rate-Distortion for Infinite-Order Markov Processes.'' \emph{Journal of Statistical Physics} 163, no. 6 (2016): 1312-38. \url{https://doi.org/10.1007/s10955-016-1520-1}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Nickens, Zac. ``From Neural Geometry to Structural Spectrography: Toward an Observer-Frame Science of Dynamic AI Systems.'' Draft v0.1. Internal academic manuscript. Invariant Dynamics / Resonance Systems, July 9, 2026.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Nickens, Zachary C. ``Knowledge as Observable Geometry: Structural Observability, Decision Trajectories, and Neural Tomography.'' Draft v0.3. Working manuscript. The Geometry of Knowledge Project, 2026. \url{https://resonancesystems.ai/insights/knowledge-as-observable-geometry}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Nickens, Zachary C. ``Knowledge as Replicable Geometry: Neural Tomography, Replicator Dynamics, and the Emergence of Behavior in Complex Intelligent Systems.'' Draft 2.3. Unpublished manuscript, 2026.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Nickens, Zachary C. ``Neural Geometry and Neural Tomography.'' Unpublished essay, May 2026.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Nickens, Zachary C. ``Perceptual Shadows: Distortion of Local Navigational Guidance Under Limited Observability.'' Public preprint draft v0.1. Resonance Systems, May 29, 2026. \url{https://resonancesystems.ai/insights/perceptual-shadows}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Park, Kiho, Yo Joong Choe, and Victor Veitch. ``The Linear Representation Hypothesis and the Geometry of Large Language Models.'' In \emph{Proceedings of the 41st International Conference on Machine Learning}, 39643-66. Proceedings of Machine Learning Research 235. 2024. \url{https://proceedings.mlr.press/v235/park24c.html}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Ramos, Guilherme, A. Pedro Aguiar, and Sergio Pequito. ``An Overview of Structural Systems Theory.'' \emph{Automatica} 140 (2022): 110229. \url{https://doi.org/10.1016/j.automatica.2022.110229}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Ravichander, Abhilasha, Yonatan Belinkov, and Eduard Hovy. ``Probing the Probing Paradigm: Does Probing Accuracy Entail Task Relevance?'' In \emph{Proceedings of the 16th Conference of the European Chapter of the Association for Computational Linguistics: Main Volume}, 3363-77. Association for Computational Linguistics, 2021. \url{https://doi.org/10.18653/v1/2021.eacl-main.295}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Sauer, Tim, James A. Yorke, and Martin Casdagli. ``Embedology.'' \emph{Journal of Statistical Physics} 65, nos. 3-4 (1991): 579-616. \url{https://doi.org/10.1007/BF01053745}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Shalizi, Cosma Rohilla, and James P. Crutchfield. ``Computational Mechanics: Pattern and Prediction, Structure and Simplicity.'' \emph{Journal of Statistical Physics} 104, nos. 3-4 (2001): 817-79. \url{https://doi.org/10.1023/A:1010388907793}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 \emph{Structural Observability, Mutual Observability Fields, and the Structural Observability Algorithm: Formal Definitions and Algorithmic Specification}. Version 0.2. Working formal specification, June 6, 2026.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Takens, Floris. ``Detecting Strange Attractors in Turbulence.'' In \emph{Dynamical Systems and Turbulence, Warwick 1980}, edited by David A. Rand and Lai-Sang Young, 366-81. Lecture Notes in Mathematics 898. Berlin: Springer, 1981.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Tishby, Naftali, Fernando C. Pereira, and William Bialek. ``The Information Bottleneck Method.'' In \emph{Proceedings of the 37th Annual Allerton Conference on Communication, Control and Computing}, 368-77. Monticello, IL, 1999. \url{https://arxiv.org/abs/physics/0004057}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Willems, J. L. ``Structural Controllability and Observability.'' \emph{Systems \& Control Letters} 8, no. 1 (1986): 5-12. \url{https://doi.org/10.1016/0167-6911(86)90023-X}.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Wolfram, Stephen. \emph{A New Kind of Science}. Champaign, IL: Wolfram Media, 2002.\par\vspace{0.35em}
+
+\par\hangindent=0.32in\hangafter=1 Xu, Yilun, Shengjia Zhao, Jiaming Song, Russell Stewart, and Stefano Ermon. ``A Theory of Usable Information under Computational Constraints.'' In \emph{International Conference on Learning Representations}. 2020. \url{https://openreview.net/forum?id=r1eBeyHFDH}.\par\vspace{0.35em}
+
+\endgroup
+
+\end{document}

@@ -1,0 +1,1843 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,mathrsfs}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{calloutbg}{RGB}{246,248,250}
+\definecolor{calloutborder}{RGB}{180,192,204}
+\definecolor{nodeblue}{RGB}{235,243,252}
+\definecolor{nodeamber}{RGB}{254,246,232}
+\definecolor{nodegreen}{RGB}{235,248,240}
+\definecolor{stroke}{RGB}{70,85,105}
+\usepackage{array,booktabs,tabularx,xltabular}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+\setlength{\parskip}{0.65em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\newcommand{\Drep}{D_{\mathrm{rep}}}
+\newcommand{\Dstruct}{D_{\mathrm{struct}}}
+\newcommand{\Dtop}{D_{\mathrm{top}}}
+\newcommand{\Dmet}{D_{\mathrm{met}}}
+\newcommand{\Dinv}{D_{\mathrm{inv}}}
+\newcommand{\Dctrl}{D_{\mathrm{ctrl}}}
+\newcommand{\Docc}{D_{\mathrm{occ}}}
+\newcommand{\Ddyn}{D_{\mathrm{dyn}}}
+\newcommand{\Dbeh}{D_{\mathrm{beh}}}
+\newcommand{\Drec}{D_{\mathrm{rec}}}
+\newcommand{\RF}{\mathrm{RF}}
+\newcommand{\RFhat}{\widehat{\mathrm{RF}}}
+\newcommand{\PS}{\mathrm{PS}}
+\newcommand{\PStop}{\mathrm{PS}_{\mathrm{top}}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\LGD}{\mathrm{LGD}}
+\newcommand{\OME}{\mathrm{OME}}
+\newcommand{\RC}{\mathrm{RC}}
+\newcommand{\RV}{\mathrm{RV}}
+\newcommand{\Dom}{\mathbb{D}}
+\newcommand{\RDom}{\mathcal{R}_{\mathbb{D}}}
+\newcommand{\Trans}{\mathscr{T}}
+\newcommand{\Beh}{\mathcal{B}}
+\newcommand{\Interv}{\mathcal{I}}
+\newcommand{\Khat}{\widehat{K}}
+\newenvironment{argumentbox}{%
+  \par\medskip\noindent\hrule\smallskip
+  \noindent\textbf{Box 1. Minimal Version Of The Argument}\par\smallskip\noindent
+}{%
+  \par\smallskip\noindent\hrule\medskip
+}
+\newcounter{algorithmblock}
+\newenvironment{algorithmblock}[1]{%
+  \refstepcounter{algorithmblock}%
+  \par\medskip\noindent\hrule\smallskip
+  \noindent\textbf{Algorithm \thealgorithmblock. #1}\par\smallskip
+}{%
+  \par\smallskip\noindent\hrule\medskip
+}
+
+\begin{document}
+
+\title{\textbf{Knowledge as Replicable Geometry: Neural Tomography, Replicator Dynamics, and the Emergence of Behavior in Complex Intelligent Systems}}
+\author{
+  Zachary C.\ Nickens\\
+  \small Resonance Systems / Invariant Dynamics\\
+  \small \textbf{RFC-0005} $\cdot$ Draft 2.3 (Public Research RFC Edition)\\
+  \small \texttt{Evidence Class: E0 (Proposed Measurement Theory \& Falsification Protocol; Zero LLM Runs)}
+}
+\date{August 2026 \quad (\textit{Public Research RFC Release: December 16, 2026})}
+\maketitle
+\vspace{-2.5em}
+
+\noindent
+\fcolorbox{calloutborder}{calloutbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+    \footnotesize
+    \textbf{Executive TL;DR --- Proposed Measurement Theory \& Identifiability Bounds (Stage E0)}\\[2pt]
+    \textbf{What is formalized:} We formalize substrate-embedded \emph{knowledge structures} $K_i = (\mathcal{Z}_{K_i}, \Theta_{K_i}, d_{K_i}, I_{K_i}, C_{K_i}, \mu_{K_i}, \Phi_{K_i})$, separate \emph{copying} $<$ \emph{imitation} $<$ \emph{transfer} $<$ \emph{replication}, and define weighted replication divergence $\Drep$ alongside a five-part tomographic metric stack: Projection Shadow ($\PS$), Structural Observability ($\SO$), Local Geodesic Distortion ($\LGD$), Off-Manifold Energy ($\OME$), and Replication Fidelity ($\RF$).\\[1.5pt]
+    \textbf{Metric \& authority boundaries:} $\RF = \exp(-\Drep) \in (0,1]$ is a bounded similarity transform, \textbf{not} a calibrated probability; $\OME$ measures trajectory deviation from an induced behavior manifold, \textbf{not} operational safety; and \emph{tomology} (identifiability lower bounds under non-injective channels $Q$, Proposition 1) strictly precedes \emph{tomography} (inverse reconstruction).\\[1.5pt]
+    \textbf{What is NOT claimed:} The seven-node weekday line-vs.-circle diagnostic (Figure~\ref{fig:line-vs-circle}, Table~\ref{tab:line-vs-circle-diagnostic}) is an analytic synthetic construction, not an empirical LLM activation study. Zero empirical model-to-model runs (\texttt{H1--H9}) are executed here, and companion discrete service-mesh shadow benchmarks (\textbf{RFC-0003}, v4.4) remain mixed ($1/64$ strict gate).\\[1.5pt]
+    \textbf{What would falsify this theory (Stage E2):} Failure of lower $\Drep$ and lower $\OME$ to predict out-of-distribution transfer and intervention stability better than output agreement or CKA/RSA similarity on known cyclic/hierarchical concept benchmarks (\texttt{H1}, \texttt{H8}), or sign/rank instability under small $\alpha$-weight perturbations (\texttt{H7}).
+  }%
+}
+\vspace{-0.2em}
+
+\begin{abstract}
+\footnotesize
+This paper develops a measurement theory of knowledge replication in complex intelligent systems. The problem is that output similarity, stored information, and ordinary representation similarity do not establish that the same knowledge-bearing structure has survived transformation into another system. We argue that knowledge is not merely stored information or correct behavior, but a structured geometry of distinctions, invariants, control affordances, and behavioral constraints. Knowledge replication is invariant-preserving reconstruction across substrates: a target system replicates knowledge when it reconstructs the source structure with sufficient preservation of topology, metric relations, invariants, control response, behavioral consequences, and recursive transmissibility. Building on neural geometry, dynamical-systems reconstruction, constructor-theoretic information, and replicator dynamics, we formalize knowledge structures as substrate-embedded geometric objects and define replication through a weighted structural divergence \(D_{\mathrm{rep}}\). We then introduce neural tomography as the measurement program for estimating what structure is observable, what is distorted, and what survives transfer. The resulting metric stack -- Projection Shadow, Structural Observability, Local Geodesic Distortion, Off-Manifold Energy, and Replication Fidelity -- provides a concrete protocol for distinguishing copying, imitation, transfer, and genuine knowledge replication.
+\vspace{0.25em}\noindent\textbf{Keywords:} knowledge replication; neural geometry; neural tomography; mechanistic interpretability; representational geometry; structural observability; replicator dynamics; complex dynamical systems; causal intervention; representation learning.
+\end{abstract}
+
+\begin{argumentbox}
+Knowledge is not merely stored information or correct output. It is a structured geometry of distinctions, invariants, and control affordances that constrains inference and behavior. A knowledge structure replicates when a target substrate reconstructs that geometry with enough fidelity to preserve relevant distinctions, guide behavior, and support further transmission. Copying reproduces a vehicle. Imitation reproduces behavior. Transfer moves capacity. Replication preserves generative structure. Neural tomography is the measurement program for estimating whether replication occurred: what geometry was observable, what was distorted by projection or transfer, what remained causally active, and what can replicate again. The central empirical question is therefore not ``Did the target produce the same output?'' but ``What structure survived the transformation?''
+\end{argumentbox}
+
+\section{Introduction}
+
+A language model may answer weekday arithmetic correctly without preserving a cyclic weekday geometry. A distilled model may match a teacher's output distribution while losing the teacher's internal topology. A policy may imitate expert behavior while lacking the control structure that made the expert robust. These cases expose the same problem: output similarity does not establish knowledge replication.
+
+Knowledge replication is invariant-preserving reconstruction across substrates.
+
+The purpose of this paper is to make that claim precise and measurable. Intelligence is usually studied through visible surfaces: prediction, classification, language, planning, memory, control, adaptation, and behavior. These surfaces matter because they are how intelligence becomes observable. But they are not the whole phenomenon. A system can produce correct outputs without preserving the structure that would make those outputs reliable under transformation. It can imitate behavior without possessing the geometry that made the original behavior stable. It can reproduce a sentence, proof, policy, or scientific claim without reconstructing the knowledge that made the original generative.
+
+The deeper question is structural: what must be preserved for knowledge to persist across transformation?
+
+This paper treats knowledge as a structured geometry of distinctions, invariants, and control affordances embedded in a substrate. By geometry, I do not mean visualization. I mean structured relations among distinctions, neighborhoods, topology, metric relations, dynamics, invariants, and intervention possibilities. A knowledge structure may be a smooth manifold, stratified manifold, graph, tree, cycle, grid, torus, dependency network, symbolic-relational structure, attractor, policy manifold, procedural workflow, or hybrid structure. The framework does not assume that all knowledge is manifold-like.
+
+The distinction between information and knowledge is essential:
+
+\begin{equation*}
+\text{Information} = \text{distinguishable state or correlation}
+\end{equation*}
+
+\begin{equation*}
+\text{Knowledge} = \text{valid, actionable, reconstructable structure}.
+\end{equation*}
+
+Information can be present wherever a state can be distinguished from alternatives. Knowledge requires more. Knowledge preserves actionable distinctions under transformation. It constrains inference, supports prediction, enables intervention, survives some perturbations, and fails under others. A false structure can replicate. A misleading structure can have high replication fitness. A structure replicates as knowledge only when it also satisfies domain validity.
+
+Four terms must therefore be separated early.
+
+\begingroup
+\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Term & What is reproduced & Why it is insufficient for knowledge replication \\
+\midrule
+Copying & A surface vehicle: sentence, file, proof text, model output, protocol, or artifact. & The vehicle may be reproduced without reconstructing the structure it carries. \\
+Imitation & Observable behavior. & Similar behavior can be generated by different internal geometries. \\
+Transfer & Some functional capacity in a new system or context. & A capacity can move without preserving topology, invariants, control response, or recursive transmissibility. \\
+Replication & The generative knowledge structure. & Replication requires invariant-preserving reconstruction in the target substrate. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+
+Behavior is a privileged tomographic shadow of knowledge because it shows causal activation, but it is still a shadow. Two systems may produce similar behavior while relying on different internal geometries. Conversely, two systems may preserve a knowledge geometry while producing different surface forms because their action spaces, notations, or environments differ.
+
+Neural geometry motivates the object of study. Neural population geometry frames high-dimensional biological and artificial neural representations as geometric objects that support computation and behavior.\footnote{Chung and Abbott, 2021.} Work on nonlinear language-model features shows why the unit of analysis cannot always be a single linear direction: some model features appear to have irreducible multidimensional structure, including circular weekday and month features.\footnote{Engels et al., 2024.} Representational similarity analysis and CKA provide tools for comparing representations without requiring coordinate identity.\footnote{Kriegeskorte et al., 2008; Kornblith et al., 2019.} But representation comparison is not enough. Similarity is not causal use, and causal use is not necessarily recursive replication.
+
+This is where neural tomography enters. In complex systems, we rarely observe the full structure directly. We observe projections: activations, embeddings, probes, output distributions, perturbation responses, trajectories, explanations, institutional records, or ecological traces. Tomography asks what latent structure can be reconstructed from those partial shadows. The paper adapts this logic from dynamical-systems reconstruction, including Takens-style delay embedding and embedology,\footnote{Takens, 1981; Sauer, Yorke, and Casdagli, 1991.} to the measurement of knowledge-bearing geometry.
+
+Throughout this paper, fidelity and observability are distinct. Fidelity concerns the preservation of structure under transformation. Observability concerns the ability of an investigator to recover or estimate that structure from available tomographic channels. A system may have high latent replication fidelity but low measured fidelity if observation channels are weak. Conversely, a high apparent fidelity claim is unreliable unless structural observability is also high.
+
+The paper makes five contributions.
+
+\begin{enumerate}[leftmargin=*]
+\item It defines knowledge structures as substrate-embedded geometries of distinctions, invariants, control affordances, occupancy, and dynamics.
+\item It defines knowledge replication as invariant-preserving reconstruction across substrates.
+\item It decomposes replication into topology, metric, invariant, control, occupancy, dynamics, behavior, and recursive-transmission components.
+\item It introduces neural tomography as a measurement program for estimating what structure is observable, distorted, causally active, and recursively transmissible.
+\item It proposes a validation roadmap beginning with known concept geometries, especially the line-vs-circle weekday/month case.
+\end{enumerate}
+
+A measurement theory of intelligence would benefit from a complementary theory of knowledge replication: one that asks not only what a system does, but what structure survives transformation.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=stroke, rounded corners=3pt, thick, align=center, inner sep=4.5pt, minimum height=1.25cm},
+  srcb/.style={box, fill=nodeblue, text width=2.55cm},
+  vehb/.style={box, fill=nodeamber, text width=2.35cm},
+  behb/.style={box, fill=nodegreen, text width=2.55cm},
+  arr/.style={-{Stealth[length=2mm]}, thick, draw=stroke}
+]
+  \node[srcb] (ki) {\textbf{Source $K_i$}\\Invariants $I_{K_i}$,\\affordances $C_{K_i}$};
+  \node[vehb, right=0.38cm of ki] (veh) {\textbf{Vehicle $V_{i\to j}$}\\Weights, text,\\prompts, traces};
+  \node[srcb, right=0.38cm of veh] (kj) {\textbf{Target $K_j$}\\Reconstructed\\geometry ($\Drep$)};
+  \node[behb, right=0.38cm of kj] (beh) {\textbf{Behavior $\mathcal{B}_{K_j}$}\\Causal use \&\\$\OME$ response};
+  \node[srcb, right=0.38cm of beh] (rec) {\textbf{Lineage $K_{j+1}$}\\Recursive\\viability $\RV$};
+
+  \draw[arr] (ki) -- (veh);
+  \draw[arr] (veh) -- (kj);
+  \draw[arr] (kj) -- (beh);
+  \draw[arr] (beh) -- (rec);
+\end{tikzpicture}
+\caption{Knowledge replication pipeline. Replication is not the transport of a vehicle $V_{i\to j}$ alone; it is the invariant-preserving reconstruction of source geometry $K_i$ into $K_j$ supporting causally active behavior and recursive downstream transmission.}
+\label{fig:replication-pipeline}
+\end{figure}
+
+\section{Formal Preliminaries: Substrates, Knowledge Structures, And Tomographic Observation}
+
+The argument depends on a distinction between three objects: the substrate that carries knowledge, the observations through which that substrate becomes visible, and the knowledge structure itself. A model, brain, organism, institution, or scientific community may carry knowledge, but they do not carry it in the same way. Each has different state spaces, interfaces, memories, actions, and observation channels.
+
+\subsection{Substrate Systems}
+
+Define a substrate system as:
+
+\begin{equation*}
+S_i = (X_i, O_i, M_i, A_i, E_i, G_i, \Pi_i, F_i, Q_i). 
+\end{equation*}
+
+Here \(X_i\) is the external or environmental state space; \(O_i\) is the observation space available to the system; \(M_i\) is the internal representational or memory state space; \(A_i\) is the action or intervention space; \(E_i: X_i \rightarrow \Delta(O_i)\) is the system's world-encoding interface; \(G_i: M_i \times O_i \times A_i \rightarrow \Delta(M_i)\) is the internal update dynamic; \(\Pi_i: M_i \rightarrow \Delta(A_i)\) is the policy, action-selection rule, or response map; \(F_i: X_i \times A_i \rightarrow \Delta(X_i)\) is the external transition dynamic; and \(Q_i\) is a family of tomographic observation channels available to an investigator.
+
+The distinction between \(E_i\) and \(Q_i\) is important. \(E_i\) is how the system observes or encodes its world. \(Q_i\) is how the investigator observes the system. In a transformer, \(E_i\) may be tokenization and embedding, while \(Q_i\) may include residual stream activations, attention patterns, sparse autoencoder features, activation patching, output traces, and behavioral tests. In an institution, \(E_i\) may be the flow of information into roles and procedures, while \(Q_i\) may include documents, meetings, decisions, incentives, audits, and outcomes.
+
+A finite trajectory can be written as:
+
+\begin{equation*}
+\tau_i = (x_0,o_0,m_0,a_0,\ldots,x_T,o_T,m_T,a_T),
+\end{equation*}
+
+with distribution \(P_{S_i}(\tau_i)\).
+
+\subsection{Knowledge Structures}
+
+A candidate knowledge structure carried by \(S_i\) is:
+
+\begin{equation*}
+K_i =
+(\mathcal{Z}_{K_i}, \Theta_{K_i}, d_{K_i}, I_{K_i}, C_{K_i}, \mu_{K_i}, \Phi_{K_i}). 
+\end{equation*}
+
+Here \(\mathcal{Z}_{K_i} \subseteq M_i\) is the support of the structure; \(\Theta_{K_i}\) is its topological, graph-theoretic, symbolic, or relational organization; \(d_{K_i}\) is a metric, divergence, kernel, or neighborhood relation; \(I_{K_i}\) is a set of invariants; \(C_{K_i}\) is a set of control affordances or intervention-response relations; \(\mu_{K_i}\) is an occupancy or activation distribution; and \(\Phi_{K_i}\) is an induced vector field, transition kernel, or policy-shaping dynamic.
+
+When the structure is smooth, write \(\mathcal{M}_{K_i}\) for the manifold support and \(g_{K_i}\) for the Riemannian metric. But smoothness is not assumed.
+
+\begin{figure}[htbp]
+\centering
+\fbox{\begin{minipage}{0.90\linewidth}
+\centering
+$K_i=(\mathcal{Z}_{K_i},\Theta_{K_i},d_{K_i},I_{K_i},C_{K_i},\mu_{K_i},\Phi_{K_i})$\\[0.6em]
+Support, topology, metric neighborhoods, invariants, control affordances, occupancy, and induced dynamics.
+\end{minipage}}
+\caption{Anatomy of a candidate knowledge structure. The tuple specifies what must be individuated before replication fidelity can be estimated.}
+\label{fig:anatomy-ki}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\fbox{\begin{minipage}{0.90\linewidth}
+\centering
+Copying: vehicle preserved.\quad
+Imitation: behavior preserved.\quad
+Transfer: capacity moved.\quad
+Replication: generative structure reconstructed.
+\end{minipage}}
+\caption{Copying, imitation, transfer, and replication. The four relations preserve different objects and therefore support different empirical claims.}
+\label{fig:copy-transfer-replicate}
+\end{figure}
+
+\subsection{Example: Weekday Knowledge In A Transformer}
+
+As a concrete example, consider a transformer's representation of weekdays. The support \(\mathcal{Z}_{K_i}\) may be the set of residual-stream activation states associated with weekday tokens or weekday reasoning contexts. The relational structure \(\Theta_{K_i}\) is not merely a set of seven labels, but a cyclic organization: Monday precedes Tuesday, Sunday wraps to Monday, and ``next day'' acts as a modular transition. The metric \(d_{K_i}\) should reflect circular proximity rather than linear order. The invariant set \(I_{K_i}\) includes cyclic adjacency and mod-7 successor structure. The control affordances \(C_{K_i}\) include interventions that move the representation from one weekday to its successor or predecessor. The occupancy distribution \(\mu_{K_i}\) describes how often different regions of the weekday structure are activated across prompts and tasks. The induced dynamic \(\Phi_{K_i}\) captures operations such as ``next day,'' ``previous day,'' or ``three days later.''
+
+Under this interpretation, a target model has not replicated weekday knowledge merely because it classifies weekdays correctly. It has replicated the structure only if the cyclic geometry and associated control affordances survive. Engels et al. provide the key contemporary anchor for this example by identifying nonlinear, multidimensional features in language models, including circular weekday and month features.\footnote{Engels et al., 2024.}
+
+\subsection{Individuating Knowledge Structures}
+
+\(K_i\) is not an arbitrary region of representation space. It is a hypothesis-indexed object. A knowledge structure must be specified relative to a declared domain, critical distinctions, admissible transformations, behaviors or tasks, intervention class, and granularity:
+
+\begin{equation*}
+K_i \equiv K_i(\mathbb{D}, \mathcal{R}_{\mathbb{D}}, \mathscr{T}, \mathcal{B}, \mathcal{I}, \kappa). 
+\end{equation*}
+
+Here \(\mathbb{D}\) is the domain; \(\mathcal{R}_{\mathbb{D}}\) is the set of critical distinctions; \(\mathscr{T}\) is the admissible transformation class; \(\mathcal{B}\) is the behavior or task class; \(\mathcal{I}\) is the intervention class; and \(\kappa\) is the chosen granularity.
+
+A single sparse autoencoder feature may count as a candidate \(K_i\) if it satisfies these criteria. A broad capability such as ``chess knowledge'' is usually not one structure but a family of coupled structures: board geometry, legal move constraints, tactical motifs, strategic evaluation, opening conventions, and endgame procedures. Replication fidelity is therefore always indexed to a declared granularity. Claims about \(RF(K_i,K_j)\) are ill-defined unless the boundary of \(K_i\) has been specified.
+
+\subsection{Information, Representation, And Knowledge}
+
+A candidate structure qualifies as knowledge relative to \(\mathbb{D}\), \(\mathscr{T}\), and \(\mathcal{B}\) when it satisfies distinguishability, domain validity, invariance, causal efficacy, and reconstructability:
+
+\begin{equation*}
+\operatorname{Know}_{\mathbb{D},\mathscr{T},\mathcal{B}}(K_i)
+=
+\Delta_i \land V_i \land \mathcal{J}_i \land C_i \land R_i. 
+\end{equation*}
+
+Here \(\Delta_i\) denotes distinguishability, \(V_i\) domain validity, \(\mathcal{J}_i\) invariance, \(C_i\) causal efficacy, and \(R_i\) reconstructability. Distinguishability means that critical distinctions remain separated. Domain validity means that the structure tracks real or task-relevant regularities. Invariance means that relevant relations remain stable under admissible transformations. Causal efficacy means that interventions on the structure alter inference, control, or behavior. Reconstructability means that the structure can be recovered with bounded error from adequate observation channels.
+
+\subsection{Tomographic Shadows}
+
+A tomographic channel is:
+
+\begin{equation*}
+q_{ik}: \mathcal{Z}_{K_i} \rightarrow Y_{ik}.
+\end{equation*}
+
+The shadow of \(K_i\) under channel \(q_{ik}\) is:
+
+\begin{equation*}
+Y_{ik}^{K} = q_{ik}(\mathcal{Z}_{K_i}).
+\end{equation*}
+
+The central measurement problem is to reconstruct or estimate \(K_i\) from the family of shadows \(Q_i(K_i)\). Different structures may cast similar shadows under weak channels. This motivates structural observability.
+
+\section{Knowledge Replication As Invariant-Preserving Reconstruction}
+
+Once knowledge is defined as structured, causally active geometry, the replication problem becomes precise. The question is no longer whether an object, sentence, model, behavior, or representation has been copied. The question is whether the structure that made the source knowledge-bearing has survived transformation into another substrate.
+
+Let \(K_i\) be a knowledge structure in source substrate \(S_i\) and \(K_j\) be a candidate structure in target substrate \(S_j\). Because source and target may be heterogeneous, replication cannot require coordinate identity. It requires an admissible correspondence:
+
+\begin{equation*}
+h_{ij}: \mathcal{Z}_{K_i} \rightarrow \mathcal{Z}_{K_j},
+\end{equation*}
+
+or a more general relation:
+
+\begin{equation*}
+\Gamma_{ij} \subseteq \mathcal{Z}_{K_i} \times \mathcal{Z}_{K_j}.
+\end{equation*}
+
+Knowledge replication is defined as bounded structural divergence under an admissible correspondence:
+
+\begin{equation*}
+K_i \leadsto_{\epsilon} K_j
+\quad \Longleftrightarrow \quad
+\exists h_{ij}
+\text{ such that }
+\Drep(K_i,K_j;h_{ij}) \leq \epsilon. 
+\end{equation*}
+
+This can also be written as a constructor-theoretic task frame. Let
+
+\begin{equation*}
+\mathcal{T}^{i\to j}_{K,\epsilon}:
+(K_i,S_j,V_{i\to j}) \mapsto K_j
+\end{equation*}
+
+be the task of reconstructing source knowledge structure \(K_i\) in target substrate \(S_j\) using vehicle \(V_{i\to j}\). Within the present measurement framework, the task is treated as successful when:
+
+\begin{equation*}
+\Drep(K_i,K_j) \leq \epsilon.
+\end{equation*}
+
+This criterion does not claim to exhaust constructor-theoretic possibility. It supplies a domain-relative operational success condition for knowledge replication: a target-carried structure counts as a successful reconstruction when its divergence from the source falls below the declared tolerance. Constructor theory is used here as transformation framing: it helps state replication as a possible/impossible substrate transformation. The paper does not require the full constructor-theoretic machinery of substrates, constructors, counterfactual tasks, and no-design laws.
+
+The replication distance is:
+
+\begin{equation*}
+\begin{aligned}
+\Drep(K_i,K_j;h_{ij})
+&=
+\alpha_{\mathrm{top}}\Dtop
++
+\alpha_{\mathrm{met}}\Dmet
++
+\alpha_{\mathrm{inv}}\Dinv
++
+\alpha_{\mathrm{ctrl}}\Dctrl
+\\
+&\quad
++
+\alpha_{\mathrm{occ}}\Docc
++
+\alpha_{\mathrm{dyn}}\Ddyn
++
+\alpha_{\mathrm{beh}}\Dbeh
++
+\alpha_{\mathrm{rec}}\Drec .
+\end{aligned}
+\end{equation*}
+
+The components measure topological, metric, invariant, control-affordance, occupancy, dynamical, behavioral, and recursive-transmission divergence. The weights \(\alpha_\ell \geq 0\) specify the relative importance of each component for the domain and granularity under study.
+
+Two component definitions are especially important in the main text. A topology-sensitive instantiation is:
+
+\begin{equation*}
+\Dtop(K_i,K_j)
+=
+d_{\mathrm{PH}}
+\left(
+\mathrm{Dgm}(K_i),
+\mathrm{Dgm}(K_j)
+\right),
+\end{equation*}
+
+where \(d_{\mathrm{PH}}\) is a chosen persistence-diagram distance, such as bottleneck or Wasserstein distance, declared before evaluation. A causal-control instantiation is:
+
+\begin{equation*}
+\Dctrl(K_i,K_j)
+=
+\mathbb{E}_{u\sim\mathcal{I}}
+\left[
+D_{\mathrm{TV}}
+\left(
+P(\tau\mid do(K_i^u)),
+P(\tau\mid do(K_j^{\psi(u)}))
+\right)
+\right].
+\end{equation*}
+
+Here \(\psi\) aligns source interventions with target interventions, and \(D_{\mathrm{TV}}\) is total-variation distance over the resulting trajectory distributions.
+
+The eight components are a provisional diagnostic decomposition, not an ontological claim that every knowledge structure has eight independent parts. Topology and metric terms test shape and neighborhoods; invariant and control terms test what remains stable and what can be done; occupancy and dynamics test whether the structure is actually used and how it evolves; behavior tests world-facing consequence; recursion tests whether the target can participate in further replication. \(D_{\mathrm{occ}}\) can be down-weighted when only static structural equivalence is being studied, or when occupancy is unobservable. \(D_{\mathrm{rec}}\) can be down-weighted for one-generation transfer claims, but it should remain explicit whenever the manuscript claims that a structure is a replicator rather than a local transferred competence.
+
+Latent Replication Fidelity is:
+
+\begin{equation*}
+\RF(K_i,K_j)
+=
+\exp\left(-\Drep(K_i,K_j;h_{ij}^{*})\right).
+\end{equation*}
+
+where:
+
+\begin{equation*}
+h_{ij}^{*}
+=
+\arg\min_{h_{ij}\in\mathcal{H}_{ij}}
+\Drep(K_i,K_j;h_{ij}).
+\end{equation*}
+
+\texttt{RF} is latent because it concerns the actual source-target structures. The measured estimate under observation channels is written:
+
+\begin{equation*}
+\RFhat_{Q_i,Q_j}(K_i,K_j). 
+\end{equation*}
+
+The exponential form is a bounded similarity transform, not automatically a calibrated probability. It has three useful properties: \(\RF=1\) when structural divergence is zero; \(\RF\) decreases monotonically as divergence increases; and additive distortion along a replication chain becomes multiplicative fidelity:
+
+\begin{equation*}
+\prod_{t=0}^{n-1}\exp(-D_t)
+=
+\exp\left(-\sum_{t=0}^{n-1}D_t\right).
+\end{equation*}
+
+A value such as \(\RF=0.7\) should therefore be interpreted relative to the declared divergence components, weights, and scaling. It is a calibrated probability only if the component distances have been calibrated against empirical replication outcomes.
+
+\subsection{Component Divergence Vector}
+
+Serious empirical claims should report the component vector, not only scalar \texttt{RF}:
+
+\begin{equation*}
+\vec{D}_{\mathrm{rep}}
+=
+(\Dtop,\Dmet,\Dinv,\Dctrl,\Docc,\Ddyn,\Dbeh,\Drec). 
+\end{equation*}
+
+The scalar \texttt{RF} is useful for summary, but it should not be reported alone when the component divergences carry different epistemic meanings. A target may preserve behavior while losing topology. It may preserve topology while losing control response. It may preserve local neighborhoods while losing recursive transmissibility.
+
+\subsection{Weight Selection And Sensitivity Analysis}
+
+The weights in \(D_{\mathrm{rep}}\) are not universal constants. They are methodological commitments tied to domain, task, intervention class, and granularity. Weight selection should be explicit and justified.
+
+\begingroup
+\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Domain & Higher-weight components & Rationale \\
+\midrule
+Mathematical proof & \(D_{\mathrm{inv}}\), \(D_{\mathrm{top}}\), \(D_{\mathrm{dyn}}\) & Logical invariants and dependency structure dominate. \\
+Motor skill & \(D_{\mathrm{ctrl}}\), \(D_{\mathrm{dyn}}\), \(D_{\mathrm{beh}}\) & Control response and trajectory dynamics dominate. \\
+Scientific theory & \(D_{\mathrm{inv}}\), \(D_{\mathrm{ctrl}}\), \(D_{\mathrm{rec}}\) & Explanatory invariants, intervention, and transmissibility dominate. \\
+Taxonomy / ontology & \(D_{\mathrm{top}}\), \(D_{\mathrm{met}}\), \(D_{\mathrm{inv}}\) & Category relations and hierarchy dominate. \\
+Institutional procedure & \(D_{\mathrm{ctrl}}\), \(D_{\mathrm{occ}}\), \(D_{\mathrm{rec}}\) & Role activation, control flow, and training continuity dominate. \\
+LLM concept geometry & \(D_{\mathrm{top}}\), \(D_{\mathrm{met}}\), \(D_{\mathrm{ctrl}}\), \(D_{\mathrm{beh}}\) & Concept topology, local neighborhoods, interventions, and task behavior dominate. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+
+For a weight vector \(\alpha\), define:
+
+\begin{equation*}
+RF_{\alpha}(K_i,K_j)
+=
+\exp(-D_{\mathrm{rep},\alpha}(K_i,K_j)). 
+\end{equation*}
+
+Empirical reports should evaluate conclusions across a plausible region of the weight simplex:
+
+\begin{equation*}
+\alpha \in \Delta^{7}.
+\end{equation*}
+
+If the replication conclusion changes under small perturbations of \(\alpha\), the result should be reported as weight-sensitive rather than as a stable replication claim.
+
+A practical reporting protocol should include three weight regimes: uniform weights, domain-prioritized weights declared before evaluation, and at least 1000 samples from a Dirichlet distribution over the weight simplex. Reports should include the median \texttt{RF}, the 5--95 percent interval, and whether the qualitative conclusion flips across sampled weights. A result whose replication/non-replication classification flips under plausible \(\alpha\) should be marked weight-sensitive.
+
+In safety-critical or validity-critical domains, scalar aggregation should not override hard thresholds. A proof with high behavioral similarity but high invariant divergence should still count as a replication failure. A policy with high reward but high off-manifold forcing should not be treated as structurally integrated.
+
+\subsection{Mutation, Error Thresholds, And Recursive Viability}
+
+Replication is rarely exact. A chain may be written:
+
+\begin{equation*}
+K_0 \leadsto K_1 \leadsto K_2 \leadsto \cdots \leadsto K_n.
+\end{equation*}
+
+Lineage divergence is:
+
+\begin{equation*}
+D_{\mathrm{lineage}}(K_0,K_n)=\Drep(K_0,K_n).
+\end{equation*}
+
+Replication collapse occurs when:
+
+\begin{equation*}
+D_{\mathrm{lineage}}(K_0,K_n) > \epsilon_{\mathrm{lineage}}. 
+\end{equation*}
+
+This is the geometric analogue of an error threshold. Eigen's quasispecies and hypercycle work makes the biological version of this problem explicit: information-bearing replicators can maintain structure only within fidelity bounds.\footnote{Eigen, 1971; Eigen and Schuster, 1977.} If a biological sequence of length \texttt{L} copies each site with accuracy \texttt{q}, the classical quasispecies-style condition can be written schematically as:
+
+\begin{equation*}
+q^L \gtrsim \sigma^{-1}.
+\end{equation*}
+
+The geometric analogue is:
+
+\begin{equation*}
+\RF_{\mathrm{path}}
+=
+\prod_{t=0}^{n-1}\exp(-D_t)
+=
+\exp\left(-\sum_{t=0}^{n-1}D_t\right).
+\end{equation*}
+
+Thus the geometric analogue of the error-threshold condition is:
+
+\begin{equation*}
+\RF_{\mathrm{path}} \gtrsim \sigma^{-1},
+\end{equation*}
+
+or equivalently:
+
+\begin{equation*}
+\sum_{t=0}^{n-1}D_t \lesssim \log\sigma.
+\end{equation*}
+
+Here \(\sigma\) is not restricted to biological reproductive advantage. It denotes the effective selective, functional, or ecological advantage of preserving the structure relative to nearby distorted variants.
+
+The same formalism gives a bridge to replicator-mutator dynamics. Let \(x_a\) be the prevalence of knowledge-structure class \texttt{a}, and let mutation or reconstruction from \texttt{a} to \texttt{b} be weighted by structural fidelity:
+
+\begin{equation*}
+M_{ab}
+=
+\frac{
+\exp\left(-\Drep(K_a,K_b)\right)
+}{
+\sum_c \exp\left(-\Drep(K_a,K_c)\right)
+}.
+\end{equation*}
+
+This normalization makes \texttt{M} row-stochastic over destination classes \texttt{b} for each source class \texttt{a}, assuming the candidate class set is finite or appropriately discretized.
+
+A corresponding population dynamic is:
+
+\begin{equation*}
+\dot{x}_b
+=
+\sum_a x_a f_a M_{ab}
+-
+\bar{f}x_b,
+\qquad
+\bar{f}=\sum_a x_a f_a.
+\end{equation*}
+
+Here \(f_a\) is replication fitness: the expected capacity of class \texttt{a} to be encoded, transmitted, reconstructed, activated, used, and recursively reproduced under the population's conditions. This bridge treats \(D_{\mathrm{rep}}\) as a structural mutation kernel over knowledge-structure classes. It does not identify replication fitness with truth. A false, misleading, or low-validity structure may have high replication fitness if it is easy to encode, transmit, reconstruct, or incentivize.
+
+\section{Conditions Required For Knowledge Replication}
+
+The replication relation requires more than a distance function. A knowledge structure can replicate only when it can be encoded, distinguished, observed, structurally preserved, causally activated, corrected under error, translated across substrates, selected under environmental pressure, and recursively reproduced.
+
+\begingroup
+\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Condition & Question & Failure mode \\
+\midrule
+Encodability & Can the substrate instantiate the structure? & Surface storage without structural realization. \\
+Distinguishability & Are critical distinctions preserved? & Overcompression or category collapse. \\
+Observability & Can the structure be reconstructed from shadows? & Imitation mistaken for replication. \\
+Structural fidelity & Does the relevant shape survive? & Topology, metric, invariant, or dynamic drift. \\
+Causal efficacy & Does the structure affect inference or behavior? & Inert representation. \\
+Error correction & Can distortion be detected and repaired? & Accumulated replication decay. \\
+Substrate portability & Can the structure survive translation? & Medium-bound competence. \\
+Selection gradient & Do variants persist differentially? & Validity loses to transmissibility. \\
+Recursive capacity & Can the structure help produce future copies? & Local competence without lineage. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+
+\subsection{Encodability}
+
+A structure \texttt{K} is encodable in substrate \(S_i\) if there exists a realization map \(\chi_i: K \rightarrow M_i\) such that \(\chi_i(K)\) preserves the relations required for knowledge. Encodability is not storage. A book can store a proof without knowing the proof. A model can memorize a sequence without encoding the invariant structure that lets the sequence generalize.
+
+\subsection{Distinguishability}
+
+Let \(\mathcal{R}_{\mathbb{D}}\) be the set of critical distinctions in domain \(\mathbb{D}\). Distinguishability requires that relevant pairs remain separated:
+
+\begin{equation*}
+d_{K_i}(r_i(x),r_i(x')) \geq \delta_{\mathbb{D}}
+\quad
+\forall (x,x')\in\mathcal{R}_{\mathbb{D}}. 
+\end{equation*}
+
+Knowledge requires compression without collapse. A system that preserves every difference fails to generalize. A system that collapses critical distinctions fails to know.
+
+\subsection{Observability}
+
+A structure is observable relative to channels \(Q_i\) when a reconstruction procedure can recover it with bounded error:
+
+\begin{equation*}
+\Khat_i = \mathcal{R}(Q_i(K_i)),
+\qquad
+\Dstruct(K_i,\Khat_i) \leq \epsilon_O. 
+\end{equation*}
+
+Observability is a relation among structure, substrate, channel, and reconstruction method. It is not the same as replication fidelity.
+
+\subsection{Structural Fidelity}
+
+Structural fidelity requires preservation of topology, metric relations, invariants, and dynamics:
+
+\begin{equation*}
+\Dstruct(K_i,K_j;h_{ij}) \leq \epsilon_S.
+\end{equation*}
+
+The target need not use the same coordinates, parameters, or tokens. It must preserve the structural relations that make the knowledge usable.
+
+\subsection{Causal Efficacy}
+
+A structure counts as operational knowledge only if it changes inference, prediction, action, control, or repair. Interventionally:
+
+\begin{equation*}
+\Dbeh
+\left(
+P_{S_i}(\tau \mid do(K_i)),
+P_{S_i}(\tau \mid do(K_i'))
+\right)
+>
+\epsilon_C. 
+\end{equation*}
+
+Claims about causal efficacy should be indexed to intervention access.
+
+\begingroup
+\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Tier & Name & Evidence type \\
+\midrule
+\(I_0\) & Passive observation & Correlations, outputs, archival traces. \\
+\(I_1\) & Perturbational proxy & Input variation, prompt changes, environmental shifts. \\
+\(I_2\) & Quasi-intervention & Natural experiments, policy changes, matched comparisons. \\
+\(I_3\) & Direct internal intervention & Activation patching, ablation, circuit editing, controlled workflow change. \\
+\(I_4\) & Recursive intervention & Perturbing a replicated structure and testing downstream replication chains. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+
+Open-weight neural systems may permit direct causal tomography. Closed models, biological systems, and institutions may require weaker forms of causal evidence. The framework does not assume all systems are equally intervenable; it requires that the evidential strength of causal claims be stated explicitly. Activation patching and related causal-intervention methods are useful here, but their methodological sensitivity must be reported.\footnote{Zhang and Nanda, 2023.}
+
+\subsection{Error Correction}
+
+Error correction is the ability to detect and repair distortion during transmission, reconstruction, use, or recursive replication. Hamming's code-distance logic and Shannon's channel framework show why redundancy and capacity matter for reliable transmission.\footnote{Shannon, 1948; Hamming, 1950.} For knowledge geometry, the analogue is preserving relevant invariants within repairable bounds.
+
+\subsection{Substrate Portability}
+
+Substrate portability is the ability of a structure to survive translation across media, architectures, scales, or contexts. A mathematical theorem can survive speech, writing, formal notation, and proof assistants. A motor skill may be more body-bound. Portability is therefore domain-relative.
+
+\subsection{Selection Gradient}
+
+For a knowledge structure to function as a replicator in a population, variants must differ in persistence, spread, or reconstructability. Replication fitness is not truth. It is expected capacity to be encoded, transmitted, reconstructed, activated, used, and recursively reproduced under the conditions of a population.
+
+\subsection{Recursive Capacity}
+
+A knowledge structure becomes a robust replicator only when a replicated instance can participate in the production of further replicated instances. A one-generation transfer may produce local competence. Recursive replication produces lineage.
+
+\section{Neural Tomography As Measurement Program}
+
+Neural tomography is the measurement program for reconstructing latent knowledge geometry from partial observations. Its central discipline is to separate fidelity from observability.
+
+Fidelity concerns preservation of structure. Observability concerns whether that preserved or distorted structure can be estimated from available observation channels. The hierarchy is:
+
+\begin{equation*}
+\PS(q,K)
+\rightarrow
+\SO(K,Q)
+\rightarrow
+\RFhat_{Q_i,Q_j}(K_i,K_j). 
+\end{equation*}
+
+\(\PS(q,K)\) is observation-channel fidelity: how much structure a single channel preserves. \(\SO(K,Q)\) is structural observability: how identifiable or reconstructable the latent structure is from a family of channels. \(\RF(K_i,K_j)\) is latent replication fidelity: how much source structure is actually preserved in the target. \(\RFhat_{Q_i,Q_j}\) is measured replication fidelity: the estimate of replication fidelity under specified observation channels.
+
+\subsection{Projection Shadow}
+
+Projection Shadow evaluates a single observation channel:
+
+\begin{equation*}
+\PS(q,K_i)
+=
+\mathcal{P}(K_i,q(K_i)). 
+\end{equation*}
+
+A decomposed form is:
+
+\begin{equation*}
+\PS(q,K_i)
+=
+w_{\mathrm{met}}P_{\mathrm{met}}
++
+w_{\mathrm{nbr}}P_{\mathrm{nbr}}
++
+w_{\mathrm{top}}P_{\mathrm{top}}
++
+w_{\mathrm{inv}}P_{\mathrm{inv}}
++
+w_{\mathrm{ctrl}}P_{\mathrm{ctrl}}. 
+\end{equation*}
+
+Projection Shadow asks whether the observation method can preserve the structure the investigator claims to have found. A low-dimensional visualization may preserve cluster separation while destroying loops. A behavioral test may preserve evidence of task success while hiding the geometry that produced it.
+
+\subsection{Structural Observability}
+
+Structural Observability evaluates a family of channels:
+
+\begin{equation*}
+\SO(K_i,Q_i)
+=
+\exp\left(
+-\inf_{\mathcal{R}_{\mathrm{rec}}}
+\Dstruct(K_i,\mathcal{R}_{\mathrm{rec}}(Q_i(K_i)))
+\right). 
+\end{equation*}
+
+An observation family has low structural observability when many different candidate structures are indistinguishable under \(Q_i\). It has high structural observability when the equivalence class of compatible structures is small up to admissible transformations.
+
+\textbf{Proposition 1. Observational non-identifiability.} Let \texttt{Q} be a family of tomographic observation channels and let \(D_{\mathrm{struct}}\) be a metric on the relevant class of knowledge structures. Suppose there exist two non-equivalent structures \texttt{K} and \texttt{K'} such that:
+
+\begin{equation*}
+Q(K)=Q(K')
+\end{equation*}
+
+but:
+
+\begin{equation*}
+\Dstruct(K,K')=\delta>0.
+\end{equation*}
+
+Then for any reconstruction procedure \(\mathcal{R}\) that uses only \texttt{Q},
+
+\begin{equation*}
+\max
+\left\{
+\Dstruct\!\left(K,\mathcal{R}(Q(K))\right),
+\Dstruct\!\left(K',\mathcal{R}(Q(K'))\right)
+\right\}
+\geq
+\frac{\delta}{2}.
+\end{equation*}
+
+\textbf{Proof.} Since \texttt{Q(K)=Q(K')}, the reconstruction procedure receives the same input in both cases and must return the same estimate, call it \(\Khat\). If both reconstruction errors were less than \(\delta/2\), then by the triangle inequality,
+
+\begin{equation*}
+\Dstruct(K,K')
+\leq
+\Dstruct(K,\Khat)
++
+\Dstruct(\Khat,K')
+<
+\delta,
+\end{equation*}
+
+contradicting \(\Dstruct(K,K')=\delta\). Therefore the worst-case reconstruction error is at least \(\delta/2\).
+
+Thus weak observation channels impose lower bounds on possible reconstruction accuracy independent of the reconstruction algorithm. This is the formal reason measured replication fidelity must be indexed to observation channels as \(\RFhat_{Q_i,Q_j}\), not reported as if it were the latent \(\RF\).
+
+This mirrors classical observability. For a linear system:
+
+\begin{equation*}
+x_{t+1}=Ax_t,\qquad y_t=Cx_t,
+\end{equation*}
+
+observability is determined by the rank of the observability matrix:
+
+\begin{equation*}
+\mathcal{O}
+=
+\begin{bmatrix}
+C\\
+CA\\
+\vdots\\
+CA^{n-1}
+\end{bmatrix}.
+\end{equation*}
+
+For a finite-dimensional linear system, full state observability requires \(\mathrm{rank}(\mathcal{O})=n\). For a nonlinear system:
+
+\begin{equation*}
+\dot{x}=f(x),\qquad y=h(x),
+\end{equation*}
+
+local observability is often studied through Lie-derivative observation maps such as:
+
+\begin{equation*}
+x
+\mapsto
+\left(h(x), L_fh(x), L_f^2h(x),\ldots,L_f^{n-1}h(x)\right),
+\end{equation*}
+
+with rank conditions on the differential of this map. \(\SO(K,Q)\) generalizes this spirit from state identifiability to knowledge-geometry identifiability. It asks whether the chosen channels and reconstruction procedure identify the latent knowledge structure up to admissible structural equivalence. This is an analogy and generalization, not a claim that \(\SO\) is literally the Kalman rank condition.
+
+\(\SO\) is a measurement condition. It is not replication fidelity.
+
+\subsection{Local Geodesic Distortion}
+
+Local Geodesic Distortion measures where observation or transfer warps intrinsic geometry:
+
+\begin{equation*}
+LGD_h(z)
+=
+\mathbb{E}_{z'\in N_r(z)}
+\left[
+\left|
+\frac{d_{K_j}(h(z),h(z'))}{\lambda_z d_{K_i}(z,z')+\varepsilon_0}
+-1
+\right|
+\right]. 
+\end{equation*}
+
+LGD is useful because knowledge failure can be local before it becomes global. A model may preserve most of a concept's geometry while tearing a critical boundary.
+
+\subsection{Off-Manifold Energy}
+
+If \(K_i\) induces a behavior manifold \(\mathcal{B}_{K_i}\), an intervention \texttt{u} has Off-Manifold Energy:
+
+\begin{equation*}
+\OME(u;K_i)
+=
+\int_0^T
+ d_{\mathcal{B}_{K_i}}
+\left(
+\tau_u(t),
+\Pi_{\mathcal{B}_{K_i}}(\tau_u(t))
+\right)^2 dt. 
+\end{equation*}
+
+\(\OME\) is not a replacement for \(\Dtop\), \(\Dmet\), or \(\Dctrl\). It is an intervention-quality diagnostic. It asks whether an intervention changes behavior by moving along the system's learned behavioral geometry or by forcing the system away from that geometry. It is therefore most relevant to alignment, steering, and control claims. A low-OME intervention changes behavior while remaining close to the system's learned geometry. A high-OME intervention forces behavior by pushing the system into unsupported regions. \(\OME\) does not solve alignment, but it offers a diagnostic distinction between structurally integrated behavior and externally forced compliance.
+
+For the weekday-cycle case, a low-OME intervention would move Monday to Tuesday by following the model's endogenous successor direction on the learned cycle. A high-OME intervention might force the correct output token while routing the internal state away from the cycle. Normalized OME should therefore be measured relative to endogenous-policy variation: the denominator should compare the intervention's distance from the behavior manifold with the system's ordinary variation when it acts through the candidate structure without external forcing.
+
+\subsection{Tomographic Test For Knowledge Replication}
+
+\begin{algorithmblock}{Tomographic Test for Knowledge Replication}
+\textbf{Input:} $S_i,S_j,K_i,Q_i,Q_j,\mathbb{D},\mathcal{R}_{\mathbb{D}},\mathscr{T},\mathcal{B},\mathcal{I},\kappa,\alpha$.\\
+\textbf{Output:} $\vec{D}_{\mathrm{rep}}$, $\RFhat_{Q_i,Q_j}$, $\SO$, $\LGD$, $\OME$, and $\RC$ or $\RV$ when recursive replication is tested.
+\begin{enumerate}[leftmargin=*]
+\item Declare the candidate knowledge structure $K_i$ and granularity $\kappa$.
+\item Specify $\mathbb{D}$, $\mathcal{R}_{\mathbb{D}}$, invariants $I_K$, admissible transformations $\mathscr{T}$, behavior class $\mathcal{B}$, and intervention class $\mathcal{I}$.
+\item Select tomographic channels $Q_i,Q_j$.
+\item Estimate $\PS(q,K)$ for each channel.
+\item Estimate $\SO(K,Q)$ for each channel family.
+\item Reconstruct $\Khat_i$ and $\Khat_j$.
+\item Align structures by solving
+\[
+ h_{ij}^{*}=\arg\min_{h_{ij}}\Drep(\Khat_i,\Khat_j;h_{ij}).
+\]
+\item Compute the component divergence vector $\vec{D}_{\mathrm{rep}}$.
+\item Compute local distortion $\LGD_{h_{ij}^{*}}(z)$.
+\item Perform causal interventions where possible and record intervention-access tier $I_0$ through $I_4$.
+\item Estimate Off-Manifold Energy for behavioral steering: $\OME(u;K_i)$ and $\OME(u;K_j)$.
+\item Compute measured Replication Fidelity $\RFhat_{Q_i,Q_j}(K_i,K_j)$.
+\item Run sensitivity analysis over $\alpha$.
+\item If recursive replication is relevant, repeat over $K_0\leadsto K_1\leadsto\cdots\leadsto K_n$.
+\end{enumerate}
+\end{algorithmblock}
+
+Exact Algorithm 1 is computationally expensive. Practical implementations will usually restrict the alignment class \(\mathcal{H}_{ij}\), estimate topology from landmarks or witness complexes, use sampled interventions rather than exhaustive causal perturbations, approximate geodesics with neighborhood graphs, and perform weight-sensitivity analysis with Dirichlet samples instead of continuous integration over the weight simplex. These approximations should be reported as part of the measurement claim.
+
+A scalar \texttt{RF} should not be reported without the component divergence vector, the observation channels used to estimate it, and the corresponding structural observability score. Otherwise, a replication claim may hide the fact that the decisive structure was not observable.
+
+\section{Roadmap For Empirical Validation}
+
+The experiments below are proposed validation architectures. Their purpose is to make the framework falsifiable by beginning with systems whose latent geometry is known or partially known, then moving toward systems where the geometry must be reconstructed. The repository does not currently contain model-derived empirical results for these experiments. Figure 4 provides a synthetic proof-of-concept using constructed seven-point geometry rather than LLM activations; the remaining experiments are pilot designs and validation targets.
+
+\begingroup
+\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Phase & Goal & Example & Primary metrics \\
+\midrule
+0 & Sanity-check known geometries & Synthetic circles, trees, grids, tori & PS, SO, LGD \\
+1 & Demonstrate topology loss & Weekday/month cycle: line vs circle & \(\PStop\), \(\LGD\), \(\RF\) \\
+2 & Test model-to-model replication & Source model $\rightarrow$ target model via prompting, distillation, or fine-tuning & \(\RF\), \(\Dctrl\), \(\Dbeh\) \\
+3 & Test perturbation and error threshold & Noise, compression, ablation, lossy transfer & \(D_{\mathrm{lineage}}\), \(RF_{\mathrm{path}}\) \\
+4 & Test recursive replication & Model A teaches B, B teaches C, etc. & \(D_{\mathrm{rec}}\), \(RF_{\mathrm{chain}}\) \\
+5 & Extend beyond neural systems & Institutions, protocols, scientific workflows & \(\Dctrl\), \(\RC\), error correction \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+
+\subsection{Phase 0: Synthetic Geometry Sanity Checks}
+
+Before studying models, the metric stack should recover known structures: circles, lines, trees, grids, tori, cylinders, and stratified spaces. These tests calibrate PS, SO, LGD, and topological summaries under controlled projection, noise, and sampling.
+
+\subsection{Phase 1: Line-Vs-Circle Weekday Demonstration}
+
+A linear weekday classifier may classify all seven weekday tokens correctly while failing to preserve the mod-7 successor relation. In such a case, behavioral or label accuracy is high, but \(\PStop\) is low. The failure should appear as elevated LGD near the Sunday-Monday boundary, where a linear ordering tears the circle.
+
+Topological preservation can be measured by:
+
+\begin{equation*}
+\PStop
+=
+\exp
+\left(
+-d_{\mathrm{PH}}(\mathrm{Dgm}(K),\mathrm{Dgm}(q(K)))
+\right). 
+\end{equation*}
+
+If a projection tears the cyclic boundary, the local distortion field should satisfy:
+
+\begin{equation*}
+LGD(z_{\mathrm{Sunday}})
+\gg
+LGD(z_{\mathrm{Tuesday}}). 
+\end{equation*}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.82, every node/.style={font=\scriptsize}]
+% Panel A: seven points on a circle.
+\node[anchor=west,font=\bfseries] at (-4.9,3.25) {A. Weekday cycle};
+\draw[thick] (-3.1,1.0) circle (1.12);
+\foreach \i/\name in {0/Mon,1/Tue,2/Wed,3/Thu,4/Fri,5/Sat,6/Sun}{
+  \coordinate (c\i) at ({-3.1+1.12*cos(90-360*\i/7)},{1.0+1.12*sin(90-360*\i/7)});
+  \fill (c\i) circle (2.2pt);
+  \node at ({-3.1+1.52*cos(90-360*\i/7)},{1.0+1.52*sin(90-360*\i/7)}) {\name};
+}
+\draw[very thick,red] (c6) -- (c0);
+\node[red] at (-4.35,2.28) {wrap};
+% Panel B: linear tear.
+\node[anchor=west,font=\bfseries] at (0.2,3.25) {B. Linearized tear};
+\draw[thick] (0.5,1.0) -- (5.3,1.0);
+\foreach \x/\name in {0.5/Mon,1.3/Tue,2.1/Wed,2.9/Thu,3.7/Fri,4.5/Sat,5.3/Sun}{
+  \fill (\x,1.0) circle (2.2pt);
+  \node[anchor=north] at (\x,0.82) {\name};
+}
+\draw[very thick,red,dashed] (5.3,1.18) to[out=120,in=60] (0.5,1.18);
+\node[red] at (2.9,2.55) {torn adjacency};
+% Panel C: topology comparison.
+\node[anchor=west,font=\bfseries] at (-4.9,-1.05) {C. Topology score};
+\draw[->] (-4.3,-3.0) -- (-1.1,-3.0);
+\draw[->] (-4.3,-3.0) -- (-4.3,-1.55);
+\fill[blue!60] (-3.8,-3.0) rectangle (-3.1,-1.75);
+\fill[orange!70] (-2.3,-3.0) rectangle (-1.6,-2.72);
+\node at (-3.45,-3.3) {cycle};
+\node at (-1.95,-3.3) {line};
+\node[rotate=90] at (-4.72,-2.28) {$\PStop$};
+% Panel D: LGD spike.
+\node[anchor=west,font=\bfseries] at (0.2,-1.05) {D. LGD boundary spike};
+\draw[->] (0.6,-3.0) -- (5.3,-3.0);
+\draw[->] (0.6,-3.0) -- (0.6,-1.55);
+\draw[thick] (0.8,-2.85) -- (1.5,-2.8) -- (2.2,-2.82) -- (2.9,-2.78) -- (3.6,-2.81) -- (4.3,-2.75) -- (5.0,-1.82);
+\node at (2.95,-3.3) {weekday location};
+\node[rotate=90] at (0.2,-2.28) {$\mathrm{LGD}$};
+\node[red,anchor=east] at (4.85,-1.72) {Sun--Mon};
+\end{tikzpicture}
+\caption{Synthetic proof-of-concept for the line-vs-circle demonstration. A constructed seven-point weekday cycle is compared with a linearized representation that preserves weekday labels while tearing the Sunday--Monday adjacency. The target preserves label identity but destroys the cycle's global topology, reducing topological preservation and producing a local distortion spike at the cyclic boundary. This figure is synthetic and does not use LLM activations.}
+\label{fig:line-vs-circle}
+\end{figure}
+
+\begin{table}[htbp]
+\small
+\centering
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth}cc>{\raggedright\arraybackslash}X@{}}
+\toprule
+Quantity & Source cycle & Linearized target & Interpretation \\
+\midrule
+Label identity accuracy & 1.00 & 1.00 & Labels can be preserved without topology. \\
+$\beta_1$ of adjacency graph & 1 & 0 & The cycle has one loop; the line has none. \\
+Cyclic adjacency preserved & 1.00 & $6/7$ & The Sunday--Monday edge is torn. \\
+Ordinary-edge distortion & 0 & 0 & Non-boundary adjacent pairs remain locally faithful. \\
+Sunday--Monday distortion & 0 & 5 & Boundary distance changes from $1$ to $6$, so ratio distortion is $|6/1-1|=5$. \\
+Topological preservation score & high & low & Under a topology-sensitive diagnostic, classification success does not imply replication. \\
+\bottomrule
+\end{tabularx}
+\caption{Synthetic line-vs-circle diagnostic. The values are structural quantities from a deliberately constructed seven-node cycle and linearized target, not measurements of LLM activations.}
+\label{tab:line-vs-circle-diagnostic}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\fbox{\begin{minipage}{0.90\linewidth}
+\centering
+$K_0 \leadsto K_1 \leadsto \cdots \leadsto K_n$\\[0.6em]
+Adjacent fidelity can remain locally acceptable while lineage-level divergence crosses $\epsilon_{\mathrm{lineage}}$.
+\end{minipage}}
+\caption{Error threshold and recursive decay. Recursive tomography distinguishes locally faithful adjacent transfer from accumulated long-range structural drift.}
+\label{fig:error-threshold}
+\end{figure}
+
+\subsection{Phase 2: Model-To-Model Replication}
+
+Train, prompt, distill, or fine-tune a target model from a source model. Compare output imitation with latent geometry preservation. A target that matches source outputs but loses cyclic topology or intervention response should be treated as transfer or imitation, not full replication.
+
+\subsection{Phase 3: Perturbation And Error Thresholds}
+
+Apply noise, compression, ablation, lossy transfer, or adversarial shifts to a candidate structure. Measure RF decay, LGD fields, behavior collapse, and recovery. This estimates the error threshold for a knowledge geometry.
+
+\subsection{Phase 4: Recursive Replication Chains}
+
+Test chains such as model A teaching model B, B teaching C, and C teaching D. Adjacent fidelity may remain high while long-range lineage divergence accumulates. Recursive tomography is designed to catch this slow drift.
+
+\subsection{Phase 5: Beyond Neural Systems}
+
+Scientific workflows, institutional procedures, and human-model collaborations should be tested more cautiously because causal access is weaker. These systems often rely on \(I_0\), \(I_1\), or \(I_2\) evidence rather than direct \(I_3\) intervention.
+
+\section{Case Studies}
+
+\subsection{A Line Is Not A Circle}
+
+The flagship case is the collapse of a circular concept into a linear representation. Weekdays, months, modular arithmetic, and phase-like variables may be locally orderable but globally cyclic. A linear method can preserve labels and local distinctions while destroying return structure.
+
+The proposed quantitative demonstration compares a source weekday circle with a target or projection that linearly orders weekdays. A classifier can score perfectly on weekday identity, while topology fails because Sunday and Monday are no longer adjacent. The expected signature is high label accuracy, low \(\PStop\), high LGD at the cyclic tear, and reduced RF under topology-sensitive weights. This is the cleanest demonstration that classification success is not knowledge replication.
+
+In the synthetic proof-of-concept, the source cycle and linearized target have identical labels but different first Betti numbers under the declared adjacency graph: the cycle has \(\beta_1=1\), while the line has \(\beta_1=0\). This is the simplest case in which classification success and topology-sensitive replication diverge. For small discrete structures, topology can be evaluated either through persistent homology after a declared filtration or through simpler graph invariants such as cycle closure and \(\beta_1\). The important point is not the specific estimator, but that the declared cyclic invariant is not preserved by the line.
+
+\subsection{Scientific Theory As Knowledge Replicator}
+
+A scientific theory replicates when a target mind, model, laboratory, or institution reconstructs the explanatory geometry: distinctions, invariants, permissible interventions, predictions, and error-correction practices. It does not replicate merely by being cited. A theory can be quoted without preserving its inferential structure.
+
+This case clarifies domain validity. False theories can replicate as representational structures. They become knowledge only when their distinctions and invariants track the domain and participate in successful prediction, intervention, and correction.
+
+\subsection{Institutional Or Agentic Control Geometry}
+
+An organization may copy a workflow document but fail to replicate the operational control geometry if decision rights, incentives, memory systems, and error-correction loops are not reconstructed. Similarly, an agent may imitate expert actions while lacking the recovery pathways that made the expert robust.
+
+This case often relies on weaker intervention access. Institutional analysis may use archival traces, process perturbations, natural experiments, matched comparisons, or controlled workflow changes, corresponding to \(I_0\) through \(I_3\) evidence. The framework requires reporting that evidential tier rather than pretending all substrates permit direct internal intervention.
+
+\section{Related Work}
+
+\subsection{Neural Geometry And Representational Manifolds}
+
+Neural population geometry provides a framework for studying high-dimensional biological and artificial neural representations through geometric properties of population activity.\footnote{Chung and Abbott, 2021.} Neural manifold work extends this to behaviorally relevant low-dimensional or structured dynamics. This paper adopts that geometric orientation but changes the target from representation alone to replicable knowledge structure.
+
+\subsection{Representation Comparison}
+
+Representational similarity analysis and CKA provide tools for comparing representations across systems without requiring coordinate identity.\footnote{Kriegeskorte et al., 2008; Kornblith et al., 2019.} They are necessary but insufficient. They compare structures, but they do not by themselves establish causal use, domain validity, or recursive replication.
+
+\subsection{Nonlinear Concept Geometry And Mechanistic Interpretability}
+
+Engels et al. show that not all language-model features are linear, with examples including circular weekday and month representations.\footnote{Engels et al., 2024.} Related work on categorical and hierarchical concepts, sparse autoencoder feature geometry, sparse feature circuits, and transcoders supports the broader claim that concept structure can be multidimensional and mechanistically relevant.\footnote{Park et al., 2024; Li et al., 2024.} Activation patching, causal tracing, model editing, and interchange interventions provide intervention tools, but activation-patching methodology is sensitive to metrics and corruption choices.\footnote{Zhang and Nanda, 2023; Meng et al., 2022.}
+
+\subsection{Topological Data Analysis And Manifold Learning}
+
+Isomap motivates geodesic-distance preservation in nonlinear dimensionality reduction.\footnote{Tenenbaum, de Silva, and Langford, 2000.} Persistent homology and topological persistence provide scale-sensitive tools for measuring connected components, loops, holes, and other topological features.\footnote{Edelsbrunner, Letscher, and Zomorodian, 2002; Zomorodian and Carlsson, 2005; Carlsson, 2009.} Applications to activation spaces show why topology-sensitive analysis is relevant for neural representations.\footnote{Gebhart, Schrater, and Hylton, 2019; Wheeler, Bouza, and Bubenik, 2021.}
+
+\subsection{Dynamical-Systems Reconstruction}
+
+Takens' embedding theorem and Sauer, Yorke, and Casdagli's embedology show how latent dynamical structure can be reconstructed from partial observations under appropriate conditions.\footnote{Takens, 1981; Sauer, Yorke, and Casdagli, 1991.} Deyle and Sugihara extend this logic to multivariate reconstruction.\footnote{Deyle and Sugihara, 2011.} Neural tomography generalizes this reconstruction logic from attractors to representational-control geometries.
+
+\subsection{Constructor Theory And Physical Information}
+
+Constructor theory treats information and replication as physically instantiated transformation problems. Deutsch frames physical laws in terms of possible and impossible tasks.\footnote{Deutsch, 2013.} Deutsch and Marletto define information in constructor-theoretic terms, while Marletto connects self-reproduction, vehicles, digital information, and no-design laws.\footnote{Deutsch and Marletto, 2015; Marletto, 2015.} This paper uses that lineage to distinguish vehicles from replicated structures.
+
+\subsection{Replicator Dynamics And Cultural Evolution}
+
+Eigen and Schuster provide the error-threshold and hypercycle background for high-fidelity replication.\footnote{Eigen, 1971; Eigen and Schuster, 1977.} Taylor and Jonker, Schuster and Sigmund, Hofbauer and Sigmund, and Nowak provide the dynamical basis for frequency-dependent selection and replicator equations.\footnote{Taylor and Jonker, 1978; Schuster and Sigmund, 1983; Hofbauer and Sigmund, 1998; Nowak, 2006.} Dawkins' meme concept is a useful precursor, but this paper replaces loose cultural-token replication with a stricter structural criterion.\footnote{Dawkins, 1976.}
+
+\subsection{Active Inference And Markov Blankets}
+
+Active inference and Markov blanket formalisms also relate internal, external, and blanket states through information geometry and dynamics.\footnote{Friston, 2010; Friston, 2013; Kirchhoff et al., 2018.} The present paper is adjacent but distinct. Active inference asks how internal states can be interpreted as modeling external states through blanket-mediated dynamics. This paper focuses on cross-substrate replication fidelity and tomographic measurement of preserved knowledge geometry.
+
+\subsection{Intelligence Evaluation And Abstraction}
+
+Chollet's critique of intelligence benchmarks emphasizes generalization, priors, experience, and skill-acquisition efficiency rather than narrow task performance.\footnote{Chollet, 2019.} Sutton's Bitter Lesson emphasizes the power of scalable search and learning.\footnote{Sutton, 2019.} This paper is complementary to both. It does not reject scalable learning; it asks how to measure what structure scalable systems acquire, preserve, and transmit.
+
+\subsection{Philosophy Of Knowledge}
+
+Dretske's information-theoretic epistemology and Deutsch's broader account of explanations provide conceptual lineage for treating knowledge as more than data or belief.\footnote{Dretske, 1981; Deutsch, 2011.} The technical basis of this paper, however, is the measurement framework: declared structures, observation channels, component divergences, intervention access, and recursive replication tests.
+
+\section{Discussion}
+
+\subsection{Implications For Mechanistic Interpretability}
+
+Mechanistic interpretability should not only ask which features or circuits exist. It should ask whether their geometry is observable, causally active, and preserved under transformation. A feature that can be decoded but not intervened on is evidence of information, not yet operational knowledge. A circuit that is causally relevant in one model has not been shown to replicate in another model until source-target structure has been compared under adequate observation channels.
+
+\subsection{Implications For AI Evaluation}
+
+Behavioral benchmarks cannot establish knowledge replication by themselves. They should be joined to structural and causal tests. A benchmark can show that a target behaves correctly in familiar cases; tomography asks whether the geometry required for robustness, repair, and transfer was preserved.
+
+\subsection{Implications For AI Alignment And Control}
+
+Forced compliance may have high Off-Manifold Energy. A low-OME intervention is more structurally integrated than a high-OME intervention because it changes behavior while remaining close to the system's learned behavior manifold. This does not solve alignment, but it gives one diagnostic distinction between behavior that is integrated into the system's geometry and behavior that is externally forced.
+
+\subsection{Implications For Complex Systems}
+
+Institutional, cultural, and scientific knowledge often depends on distributed error-correcting ecologies, not isolated carriers. A scientific theory may be preserved by laboratories, instruments, journals, training regimes, replication practices, and criticism. The knowledge is partly in the ecology that prevents drift.
+
+\subsection{Implications For Epistemology}
+
+Knowledge can be modeled as valid, actionable, reconstructable structure without reducing it to propositions, beliefs, or data. Propositions and data can be vehicles. The deeper question is what structural relations they preserve, what transformations they survive, what interventions they enable, and whether they can be reconstructed in another substrate.
+
+\section{Limitations}
+
+These limitations are not peripheral. They are part of the reason the framework indexes empirical claims to observation channels, intervention access, and declared granularity.
+
+\begin{enumerate}[leftmargin=*]
+\item Not all knowledge is manifold-like. Some knowledge is graph-like, symbolic, procedural, institutional, discontinuous, or hybrid.
+\item \(K_i\) individuation is hypothesis-dependent. Claims about RF are ill-defined without domain, distinctions, transformation class, task class, intervention class, and granularity.
+\item \(D_{\mathrm{rep}}\) weights are domain-relative. Scalar summaries require sensitivity analysis.
+\item Causal interventions may be difficult or impossible in some systems, especially closed models, biological systems, and institutions.
+\item Observability is channel-dependent. Weak channels can make imitation look like replication.
+\item Replication fitness is not truth. False structures can replicate efficiently.
+\item Scalar RF can be misleading without component divergences and SO.
+\item Cross-substrate alignment may be non-identifiable under weak channels.
+\item The experiments in this draft are validation architectures unless completed data is added.
+\item The framework may be costly to operationalize in large closed systems.
+\end{enumerate}
+
+\section{Conclusion}
+
+Knowledge is replicable geometry. Replication is invariant-preserving reconstruction across substrates. Behavior is an important but insufficient shadow. Neural tomography measures what survived.
+
+The study of intelligence should not stop at output, performance, or representation. It should ask what structures persist, what transformations preserve them, what errors destroy them, and what behaviors they make possible. Neural geometry supplies the object: the shape of knowledge-bearing structure. Neural tomography supplies the method: reconstruction from partial shadows. Replicator dynamics supplies the evolutionary logic: persistence, mutation, selection, and recursive transmission. Together, they define a measurement program for asking whether knowledge has actually replicated.
+
+\section*{Bibliography}
+\addcontentsline{toc}{section}{Bibliography}
+
+\begin{itemize}[leftmargin=*]
+\item Acosta, F., Sanborn, S., Dao Duc, K., Madhav, M., and Miolane, N. (2022). Quantifying extrinsic curvature in neural manifolds.
+\item Carlsson, G. (2009). Topology and data. \emph{Bulletin of the American Mathematical Society}, 46(2), 255-308.
+\item Chollet, F. (2019). On the measure of intelligence. arXiv:1911.01547.
+\item Chung, S., and Abbott, L. F. (2021). Neural population geometry: An approach for understanding biological and artificial neural networks.
+\item Dawkins, R. (1976). \emph{The Selfish Gene}. Oxford University Press.
+\item Deutsch, D. (2011). \emph{The Beginning of Infinity}. Viking.
+\item Deutsch, D. (2013). Constructor theory. \emph{Synthese}, 190(18), 4331-4359.
+\item Deutsch, D., and Marletto, C. (2015). Constructor theory of information. \emph{Proceedings of the Royal Society A}, 471(2174), 20140540.
+\item Deyle, E. R., and Sugihara, G. (2011). Generalized theorems for nonlinear state space reconstruction. \emph{PLOS ONE}, 6(3), e18295.
+\item Dretske, F. I. (1981). \emph{Knowledge and the Flow of Information}. MIT Press.
+\item Edelsbrunner, H., Letscher, D., and Zomorodian, A. (2002). Topological persistence and simplification. \emph{Discrete and Computational Geometry}, 28, 511-533.
+\item Eigen, M. (1971). Selforganization of matter and the evolution of biological macromolecules. \emph{Die Naturwissenschaften}, 58, 465-523.
+\item Eigen, M., and Schuster, P. (1977). The hypercycle: A principle of natural self-organization. Part A: Emergence of the hypercycle. \emph{Die Naturwissenschaften}, 64, 541-565.
+\item Engels, J., Michaud, E. J., Liao, I., Gurnee, W., and Tegmark, M. (2024). Not all language model features are linear.
+\item Friston, K. (2010). The free-energy principle: A unified brain theory? \emph{Nature Reviews Neuroscience}, 11(2), 127-138.
+\item Friston, K. (2013). Life as we know it. \emph{Journal of the Royal Society Interface}, 10(86), 20130475.
+\item Gebhart, T., Schrater, P., and Hylton, A. (2019). Characterizing the shape of activation space in deep neural networks.
+\item Gosztolai, A., Peach, R. L., Arnaudon, A., Barahona, M., and Vandergheynst, P. (2023). Interpretable statistical representations of neural population dynamics and geometry.
+\item Gurnee, W., and Tegmark, M. (2023). Language models represent space and time.
+\item Hamming, R. W. (1950). Error detecting and error correcting codes. \emph{Bell System Technical Journal}, 29(2), 147-160.
+\item Hermann, R., and Krener, A. J. (1977). Nonlinear controllability and observability. \emph{IEEE Transactions on Automatic Control}, 22(5), 728-740.
+\item Hofbauer, J., and Sigmund, K. (1998). \emph{Evolutionary Games and Population Dynamics}. Cambridge University Press.
+\item Kirchhoff, M. D., Parr, T., Palacios, E., Friston, K., and Kiverstein, J. (2018). The Markov blankets of life: Autonomy, active inference and the free energy principle. \emph{Journal of the Royal Society Interface}, 15(138), 20170792.
+\item Kolchinsky, A., and Wolpert, D. H. (2018). Semantic information, autonomous agency and non-equilibrium statistical physics. \emph{Interface Focus}, 8(6), 20180041.
+\item Kornblith, S., Norouzi, M., Lee, H., and Hinton, G. (2019). Similarity of neural network representations revisited. In \emph{Proceedings of the 36th International Conference on Machine Learning}.
+\item Kriegeskorte, N., Mur, M., and Bandettini, P. (2008). Representational similarity analysis: Connecting the branches of systems neuroscience. \emph{Frontiers in Systems Neuroscience}, 2, 4.
+\item Li, Y., Michaud, E. J., Baek, D. D., Engels, J., Sun, X., and Tegmark, M. (2024). The geometry of concepts: Sparse autoencoder feature structure.
+\item Lin, B., and Kriegeskorte, N. (2023). The topology and geometry of neural representations.
+\item Marletto, C. (2015). Constructor theory of life. \emph{Journal of the Royal Society Interface}, 12(102), 20141226.
+\item Marks, S., and Tegmark, M. (2023). The geometry of truth: Emergent linear structure in large language model representations of true/false datasets.
+\item Meng, K., Bau, D., Andonian, A., and Belinkov, Y. (2022). Locating and editing factual associations in GPT. In \emph{Advances in Neural Information Processing Systems}.
+\item Nowak, M. A. (2006). \emph{Evolutionary Dynamics: Exploring the Equations of Life}. Harvard University Press.
+\item Park, K., Choe, Y. J., Jiang, Y., and Veitch, V. (2024). The geometry of categorical and hierarchical concepts in large language models.
+\item Pearl, J. (2009). \emph{Causality: Models, Reasoning, and Inference} (2nd ed.). Cambridge University Press.
+\item Pinero, J., Sowinski, D. R., Ghoshal, G., Frank, A., and Kolchinsky, A. (2026). Information bounds in replicator systems. \emph{Communications Physics}.
+\item Sauer, T., Yorke, J. A., and Casdagli, M. (1991). Embedology. \emph{Journal of Statistical Physics}, 65(3-4), 579-616.
+\item Schuster, P., and Sigmund, K. (1983). Replicator dynamics. \emph{Journal of Theoretical Biology}, 100(3), 533-538.
+\item Shannon, C. E. (1948). A mathematical theory of communication. \emph{Bell System Technical Journal}, 27(3-4), 379-423, 623-656.
+\item Sutton, R. S. (2019). The bitter lesson. \emph{Incomplete Ideas}.
+\item Takens, F. (1981). Detecting strange attractors in turbulence. In \emph{Dynamical Systems and Turbulence, Warwick 1980}, Lecture Notes in Mathematics 898, 366-381. Springer.
+\item Taylor, P. D., and Jonker, L. B. (1978). Evolutionarily stable strategies and game dynamics. \emph{Mathematical Biosciences}, 40, 145-156.
+\item Tenenbaum, J. B., de Silva, V., and Langford, J. C. (2000). A global geometric framework for nonlinear dimensionality reduction. \emph{Science}, 290(5500), 2319-2323.
+\item Tishby, N., Pereira, F. C., and Bialek, W. (2000). The information bottleneck method.
+\item Wheeler, M., Bouza, J., and Bubenik, P. (2021). Activation landscapes as a topological summary of neural network performance.
+\item Zhang, F., and Nanda, N. (2023). Towards best practices of activation patching in language models: Metrics and methods.
+\item Zomorodian, A., and Carlsson, G. (2005). Computing persistent homology. \emph{Discrete and Computational Geometry}, 33, 249-274.
+\end{itemize}
+
+\appendix
+\section{Scientific Foundations}
+
+Neural population geometry supports the idea that high-dimensional biological and artificial neural representations can be studied geometrically.\footnote{Chung and Abbott, 2021.} Nonlinear concept geometry in LLMs supports the claim that concepts may be multidimensional, cyclic, or hierarchical rather than one-dimensional features.\footnote{Engels et al., 2024; Park et al., 2024; Li et al., 2024.} RSA and CKA support representation comparison without coordinate identity.\footnote{Kriegeskorte et al., 2008; Kornblith et al., 2019.} Topological data analysis and manifold learning supply tools for intrinsic and global shape.\footnote{Tenenbaum, de Silva, and Langford, 2000; Carlsson, 2009.} Dynamical-systems reconstruction grounds tomography as reconstruction from partial observations.\footnote{Takens, 1981; Sauer, Yorke, and Casdagli, 1991.} Causal intervention methods distinguish passive encoding from causal use.\footnote{Pearl, 2009; Zhang and Nanda, 2023.} Constructor theory treats information and replication as physically instantiated transformation problems.\footnote{Deutsch and Marletto, 2015; Marletto, 2015.} Replicator dynamics provides the logic of persistence, mutation, selection, and error thresholds.\footnote{Eigen, 1971; Schuster and Sigmund, 1983.} Active inference and Markov blankets provide adjacent accounts of internal/external state dynamics, while this paper focuses on cross-substrate replication fidelity.\footnote{Friston, 2010; Kirchhoff et al., 2018.}
+
+\section{Mathematical Formalism}
+
+\subsection{Substrate System}
+
+\begin{equation*}
+S_i = (X_i, O_i, M_i, A_i, E_i, G_i, \Pi_i, F_i, Q_i).
+\end{equation*}
+
+\(X_i\) is the external state space; \(O_i\) is the system observation space; \(M_i\) is internal state space; \(A_i\) is action space; \(E_i: X_i \rightarrow \Delta(O_i)\) maps world states into observations; \(G_i: M_i\times O_i\times A_i\rightarrow\Delta(M_i)\) updates internal state; \(\Pi_i:M_i\rightarrow\Delta(A_i)\) selects actions; \(F_i:X_i\times A_i\rightarrow\Delta(X_i)\) updates the world; and \(Q_i=\{q_{i1},\ldots,q_{in}\}\) is the investigator's tomographic channel family.
+
+\subsection{Knowledge Structure}
+
+\begin{equation*}
+K_i = (\mathcal{Z}_{K_i}, \Theta_{K_i}, d_{K_i}, I_{K_i}, C_{K_i}, \mu_{K_i}, \Phi_{K_i}).
+\end{equation*}
+
+\(\mathcal{Z}_{K_i}\subseteq M_i\) is the support; \(\Theta_{K_i}\) is topological or relational organization; \(d_{K_i}\) is metric, divergence, kernel, or neighborhood structure; \(I_{K_i}\) is the invariant set; \(C_{K_i}\) is the control-affordance set; \(\mu_{K_i}\) is occupancy; and \(\Phi_{K_i}\) is induced dynamics.
+
+\subsection{Criteria For Knowledge}
+
+\begin{equation*}
+\operatorname{Know}_{\mathbb{D},\mathscr{T},\mathcal{B}}(K_i)
+= \Delta_i \land V_i \land \mathcal{J}_i \land C_i \land R_i.
+\end{equation*}
+
+Here \(\Delta_i\) is distinguishability, \(V_i\) is domain validity, \(\mathcal{J}_i\) is invariance, \(C_i\) is causal efficacy, and \(R_i\) is reconstructability.
+
+A metric distinguishability condition is:
+
+\begin{equation*}
+d_{K_i}(r_i(x),r_i(x'))\geq \delta_{\mathbb{D}}
+\quad
+\forall (x,x')\in \mathcal{R}_{\mathbb{D}}.
+\end{equation*}
+
+Domain validity can be written:
+
+\begin{equation*}
+\mathcal{L}_{\mathbb{D}}(K_i)\leq \epsilon_V.
+\end{equation*}
+
+Causal efficacy can be written:
+
+\begin{equation*}
+D_{\mathrm{beh}}
+\left(
+P_{S_i}(\tau\mid do(K_i)),
+P_{S_i}(\tau\mid do(K_i'))
+\right)>
+\epsilon_C.
+\end{equation*}
+
+Reconstructability is:
+
+\begin{equation*}
+\Khat_i=\mathcal{R}_{\mathrm{rec}}(Q_i(K_i)),
+\qquad
+\Dstruct(K_i,\Khat_i)\leq \epsilon_R.
+\end{equation*}
+
+\subsection{Tomographic Observation}
+
+\begin{equation*}
+q_{ik}: \mathcal{Z}_{K_i} \rightarrow Y_{ik},
+\qquad
+Y_{ik}^{K}=q_{ik}(\mathcal{Z}_{K_i}).
+\end{equation*}
+
+The observational equivalence class induced by \(Q_i\) is:
+
+\begin{equation*}
+[K_i]_{Q_i}
+=
+\{K_i' : q(K_i')\approx q(K_i)\text{ for all }q\in Q_i\}.
+\end{equation*}
+
+\subsection{Structural Equivalence}
+
+\(K_i \sim K_j\) when there exists an admissible map \(h_{ij}\) or relation \(\Gamma_{ij}\subseteq \mathcal{Z}_{K_i}\times\mathcal{Z}_{K_j}\) preserving the relevant topology, metric or neighborhood structure, invariants, control affordances, occupancy, dynamics, and behavior within tolerance:
+
+\begin{equation*}
+\Dstruct(K_i,K_j;h_{ij})\leq \epsilon_S.
+\end{equation*}
+
+\subsection{Knowledge Replication And Replication Fidelity}
+
+\begin{equation*}
+K_i \leadsto_{\epsilon} K_j
+\Longleftrightarrow
+\exists h_{ij}\in\mathcal{H}_{ij}
+\text{ such that }
+\Drep(K_i,K_j;h_{ij})\leq\epsilon.
+\end{equation*}
+
+\begin{equation*}
+\begin{aligned}
+\Drep(K_i,K_j;h_{ij})
+&=
+\alpha_{\mathrm{top}}\Dtop
++
+\alpha_{\mathrm{met}}\Dmet
++
+\alpha_{\mathrm{inv}}\Dinv
++
+\alpha_{\mathrm{ctrl}}\Dctrl
+\\
+&\quad
++
+\alpha_{\mathrm{occ}}\Docc
++
+\alpha_{\mathrm{dyn}}\Ddyn
++
+\alpha_{\mathrm{beh}}\Dbeh
++
+\alpha_{\mathrm{rec}}\Drec .
+\end{aligned}
+\end{equation*}
+
+\begin{equation*}
+h_{ij}^{*}
+=
+\arg\min_{h_{ij}\in\mathcal{H}_{ij}}
+\Drep(K_i,K_j;h_{ij}).
+\end{equation*}
+
+\begin{equation*}
+\begin{aligned}
+\RF(K_i,K_j)
+&=
+\exp\left(-\Drep(K_i,K_j;h_{ij}^{*})\right),
+\\
+\RFhat_{Q_i,Q_j}(K_i,K_j)
+&\text{ denotes the observation-indexed estimate.}
+\end{aligned}
+\end{equation*}
+
+The exponential form is a bounded similarity transform, not automatically a calibrated probability. It composes across chains because:
+
+\begin{equation*}
+\prod_{t=0}^{n-1}\exp(-D_t)
+=
+\exp\left(-\sum_{t=0}^{n-1}D_t\right).
+\end{equation*}
+
+\subsection{Component Distances}
+
+Topological divergence:
+
+\begin{equation*}
+\Dtop(K_i,K_j)
+=
+d_{\mathrm{PH}}
+\left(
+\mathrm{Dgm}(K_i),
+\mathrm{Dgm}(K_j)
+\right).
+\end{equation*}
+
+Here \(d_{\mathrm{PH}}\) is the declared persistence-diagram distance. The bottleneck special case is:
+
+\begin{equation*}
+\Dtop^{B}(K_i,K_j)
+=
+d_B
+\left(
+\mathrm{Dgm}(K_i),
+\mathrm{Dgm}(K_j)
+\right).
+\end{equation*}
+
+Graph edit distance, hierarchy distance, or another topology-sensitive divergence can be substituted when persistence diagrams are not the right representation.
+
+Metric divergence:
+
+\begin{equation*}
+\Dmet(h_{ij})
+=
+\mathbb{E}_{z,z'\sim\mu_{K_i}}
+\left[
+\left|
+\frac{
+d_{K_j}(h_{ij}(z),h_{ij}(z'))
+}{
+\lambda d_{K_i}(z,z')+\epsilon_0
+}
+-1
+\right|
+\right].
+\end{equation*}
+
+Invariant divergence:
+
+\begin{equation*}
+\Dinv
+=
+\sum_{\iota\in I_{K_i}}
+w_\iota
+\mathbb{E}_{z\sim\mu_{K_i}}
+\left[
+\ell_\iota
+\left(
+\iota_i(z),
+\iota_j(h_{ij}(z))
+\right)
+\right].
+\end{equation*}
+
+Control-affordance divergence:
+
+\begin{equation*}
+\Dctrl(K_i,K_j)
+=
+\mathbb{E}_{u\sim\mathcal{I}}
+\left[
+D_{\mathrm{TV}}
+\left(
+P(\tau\mid do(K_i^u)),
+P(\tau\mid do(K_j^{\psi(u)}))
+\right)
+\right].
+\end{equation*}
+
+When trajectory distributions are available, this total-variation divergence under aligned interventions is a convenient behavioral-control instantiation. When only internal state transitions are available, \(\Dctrl\) may instead be defined over aligned intervention-response states.
+
+Occupancy divergence:
+
+\begin{equation*}
+\Docc
+=
+D_{\mu}
+\left(
+ h_{ij\#}\mu_{K_i},
+ \mu_{K_j}
+\right).
+\end{equation*}
+
+Dynamical divergence:
+
+\begin{equation*}
+\Ddyn
+=
+\mathbb{E}_{z\sim\mu_{K_i}}
+\left[
+ d_{K_j}
+\left(
+ h_{ij}(\Phi_{K_i}(z)),
+ \Phi_{K_j}(h_{ij}(z))
+\right)
+\right].
+\end{equation*}
+
+Behavioral divergence:
+
+\begin{equation*}
+\Dbeh
+=
+D_{\tau}
+\left(
+ \rho_{ij\#}P_{S_i}(\tau\mid K_i),
+ P_{S_j}(\tau\mid K_j)
+\right).
+\end{equation*}
+
+Recursive divergence:
+
+\begin{equation*}
+\RV(K_j)
+=
+\mathbb{E}_{k}
+\left[
+\exp\left(-\Drep(K_j,K_k)\right)
+\right],
+\qquad
+\Drec=|\RV(K_i)-\RV(K_j)|.
+\end{equation*}
+
+\subsection{Projection Shadow}
+
+\begin{equation*}
+\PS(q,K_i)
+=
+w_{\mathrm{met}}P_{\mathrm{met}}
++
+w_{\mathrm{nbr}}P_{\mathrm{nbr}}
++
+w_{\mathrm{top}}P_{\mathrm{top}}
++
+w_{\mathrm{inv}}P_{\mathrm{inv}}
++
+w_{\mathrm{ctrl}}P_{\mathrm{ctrl}},
+\qquad
+\sum_{\ell}w_{\ell}=1.
+\end{equation*}
+
+Metric preservation:
+
+\begin{equation*}
+P_{\mathrm{met}}(q,K_i)
+=
+1-
+\mathbb{E}_{z,z'\sim\mu_{K_i}}
+\left[
+\left|
+\frac{d_{q(K_i)}(q(z),q(z'))}{\lambda d_{K_i}(z,z')+\varepsilon_0}-1
+\right|
+\right].
+\end{equation*}
+
+Neighborhood preservation:
+
+\begin{equation*}
+P_{\mathrm{nbr}}(q,K_i)
+=
+\mathbb{E}_{z\sim\mu_{K_i}}
+\left[
+\frac{|N_k^{K_i}(z)\cap q^{-1}(N_k^{q(K_i)}(q(z)))|}{k}
+\right].
+\end{equation*}
+
+Topological preservation:
+
+\begin{equation*}
+P_{\mathrm{top}}(q,K_i)
+=
+\exp\left(
+-
+d_{\mathrm{PH}}
+\left(
+\mathrm{Dgm}(K_i),
+\mathrm{Dgm}(q(K_i))
+\right)
+\right).
+\end{equation*}
+
+Invariant preservation:
+
+\begin{equation*}
+P_{\mathrm{inv}}(q,K_i)
+=
+1-
+\sum_{\iota\in I_{K_i}}w_{\iota}
+\mathbb{E}_{z\sim\mu_{K_i}}
+\left[
+\ell_{\iota}(\iota(z),\widehat{\iota}(q(z)))
+\right].
+\end{equation*}
+
+Control preservation:
+
+\begin{equation*}
+P_{\mathrm{ctrl}}(q,K_i)
+=
+1-
+\mathbb{E}_{z,u}
+\left[
+ d_Y(q(\mathcal{I}_i(z,u)),\widehat{\mathcal{I}}_Y(q(z),u))
+\right].
+\end{equation*}
+
+\subsection{Structural Observability}
+
+Structural Observability is normalized exponentially so it remains positive and does not require \(D_{\mathrm{struct}}\) itself to be bounded in \texttt{[0,1]}:
+
+\begin{equation*}
+\SO(K_i,Q_i)
+=
+\exp\left(
+-\inf_{\mathcal{R}_{\mathrm{rec}}}
+\Dstruct
+\left(
+K_i,
+\mathcal{R}_{\mathrm{rec}}(Q_i(K_i))
+\right)
+\right).
+\end{equation*}
+
+A decomposed version can be written:
+
+\begin{equation*}
+\SO(K_i,Q_i)
+=
+\SO_{\mathrm{top}}\cdot \SO_{\mathrm{met}}\cdot \SO_{\mathrm{inv}}\cdot \SO_{\mathrm{ctrl}}\cdot \SO_{\mathrm{dyn}}.
+\end{equation*}
+
+Proposition 1 can be stated compactly in appendix form. If \texttt{Q(K)=Q(K')} and \(\Dstruct(K,K')=\delta>0\), then any reconstruction procedure using only \texttt{Q} satisfies:
+
+\begin{equation*}
+\max
+\left\{
+\Dstruct\!\left(K,\mathcal{R}(Q(K))\right),
+\Dstruct\!\left(K',\mathcal{R}(Q(K'))\right)
+\right\}
+\geq
+\frac{\delta}{2}.
+\end{equation*}
+
+The proof is the same triangle-inequality argument given in the main text: equal observations force equal reconstructions, and two errors both below \(\delta/2\) would imply \(\Dstruct(K,K')<\delta\).
+
+\subsection{Local Geodesic Distortion}
+
+For source-target alignment:
+
+\begin{equation*}
+LGD_h(z)
+=
+\mathbb{E}_{z'\in N_r(z)}
+\left[
+\left|
+\frac{d_{K_j}(h(z),h(z'))}{\lambda_z d_{K_i}(z,z')+\varepsilon_0}-1
+\right|
+\right].
+\end{equation*}
+
+For observation channel \texttt{q}:
+
+\begin{equation*}
+LGD_q(z)
+=
+\mathbb{E}_{z'\in N_r(z)}
+\left[
+\left|
+\frac{d_{q(K_i)}(q(z),q(z'))}{\lambda_z d_{K_i}(z,z')+\varepsilon_0}-1
+\right|
+\right].
+\end{equation*}
+
+Aggregate distortion:
+
+\begin{equation*}
+\overline{LGD}_h=\mathbb{E}_{z\sim\mu_{K_i}}[LGD_h(z)].
+\end{equation*}
+
+\subsection{Off-Manifold Energy}
+
+Let \(\mathcal{B}_{K_i}=\{\tau:\tau\sim P_{S_i}(\tau\mid K_i)\}\) be the behavior manifold or trajectory distribution induced by \(K_i\). Then:
+
+\begin{equation*}
+\OME(u;K_i)
+=
+\int_0^T
+ d_{\mathcal{B}_{K_i}}
+\left(
+\tau_u(t),
+\Pi_{\mathcal{B}_{K_i}}(\tau_u(t))
+\right)^2dt.
+\end{equation*}
+
+Discrete version:
+
+\begin{equation*}
+\OME(u;K_i)
+=
+\sum_{t=0}^{T}
+ d_{\mathcal{B}_{K_i}}
+\left(
+\tau_u(t),
+\Pi_{\mathcal{B}_{K_i}}(\tau_u(t))
+\right)^2.
+\end{equation*}
+
+Normalized version:
+
+\begin{equation*}
+\widehat{\OME}(u;K_i)
+=
+\frac{
+\OME(u;K_i)
+}{
+\mathbb{E}_{\tau\sim P_{S_i}(\tau\mid K_i)}
+\left[
+\sum_t
+d_{\mathcal{B}_{K_i}}
+\left(
+\tau(t),
+\Pi_{\mathcal{B}_{K_i}}(\tau(t))
+\right)^2
+\right]
++
+\epsilon_0
+}.
+\end{equation*}
+
+\subsection{Recursive Replication Chains}
+
+\begin{equation*}
+K_0 \leadsto K_1 \leadsto K_2 \leadsto \cdots \leadsto K_n.
+\end{equation*}
+
+Adjacent fidelity:
+
+\begin{equation*}
+RF_{t,t+1}=RF(K_t,K_{t+1}).
+\end{equation*}
+
+Path fidelity:
+
+\begin{equation*}
+RF_{\mathrm{path}}=\prod_{t=0}^{n-1}RF(K_t,K_{t+1}).
+\end{equation*}
+
+Lineage divergence:
+
+\begin{equation*}
+D_{\mathrm{lineage}}(K_0,K_n)=\Drep(K_0,K_n).
+\end{equation*}
+
+Replication collapse:
+
+\begin{equation*}
+D_{\mathrm{lineage}}(K_0,K_n)>\epsilon_{\mathrm{lineage}}
+\Rightarrow
+\text{replication collapse}.
+\end{equation*}
+
+\section{Glossary}
+
+\begingroup
+\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Term & Definition \\
+\midrule
+Action space & Possible actions, outputs, interventions, or response choices. \\
+Behavior manifold & Set or distribution of trajectories induced by a knowledge structure. \\
+Causal efficacy & The condition that a structure changes inference, control, or behavior under intervention. \\
+Control affordance & An intervention, manipulation, repair, inference, or action enabled by a structure. \\
+Copying & Reproduction of a surface vehicle. \\
+Distinguishability & Preservation of relevant distinctions. \\
+Domain validity & Tracking real or task-relevant regularities. \\
+Encodability & Capacity of a substrate to instantiate a knowledge structure. \\
+Error correction & Detection and repair of distortion during replication. \\
+Fidelity & Preservation of structure under transformation. \\
+Geodesic distance & Intrinsic distance along a structure. \\
+Imitation & Reproduction of observable behavior. \\
+Invariant & Relation or property stable under admissible transformations. \\
+Knowledge geometry & Structured organization of distinctions, neighborhoods, invariants, dynamics, and control affordances. \\
+Knowledge replicator & Structure that can help produce future instances preserving relevant geometry. \\
+Knowledge structure & Structured, causally active geometry embedded in a substrate. \\
+Local Geodesic Distortion & Local intrinsic-geometry distortion under observation or transfer. \\
+Neural geometry & Study of shape, topology, metric structure, and dynamics in neural representations. \\
+Neural tomography & Reconstruction of latent representational or dynamical structure from partial observations. \\
+Observability & Ability to recover or estimate structure from observation channels. \\
+Occupancy distribution & Distribution over visited or activated regions of a structure. \\
+Off-Manifold Energy & Cost of forcing behavior away from a learned behavior manifold. \\
+Projection Shadow & Fidelity of a single observation channel. \\
+Recursive capacity & Ability of a replicated structure to produce further copies. \\
+Replication & Invariant-preserving reconstruction of generative structure. \\
+Replication Fidelity & Composite measure of source-target structural preservation. \\
+Replication distance & Weighted divergence between source and target structures. \\
+Selection gradient & Differential pressure causing variants to persist or spread. \\
+Structural fidelity & Preservation of topology, metric relations, invariants, and dynamics. \\
+Structural observability & Reconstructability under a channel family. \\
+Substrate & System capable of carrying knowledge. \\
+Substrate portability & Survival of structure across substrate translation. \\
+Tomographic channel & Partial observation map from latent structure to measurable data. \\
+Tomographic shadow & Observed projection produced by a tomographic channel. \\
+Transfer & Movement of some functional capacity. \\
+Vehicle & Medium through which a structure is transmitted. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+
+\section{Notation Table}
+
+\begingroup
+\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+\(S_i\) & Substrate system. \\
+\(X_i\) & External/environmental state space. \\
+\(O_i\) & Observation space available to the system. \\
+\(M_i\) & Internal representational or memory state space. \\
+\(A_i\) & Action/intervention space. \\
+\(E_i\) & World-to-system encoding interface. \\
+\(G_i\) & Internal update dynamic. \\
+\(\Pi_i\) & Policy/action-selection map. \\
+\(F_i\) & External transition dynamic. \\
+\(Q_i\) & Investigator's tomographic channel family. \\
+\(q_{ik}\) & Individual tomographic channel. \\
+\(K_i\) & Knowledge structure in substrate \(S_i\). \\
+\(V_{i\to j}\) & Vehicle carrying source structure toward a target substrate. \\
+\(\mathcal{T}^{i\to j}_{K,\epsilon}\) & Constructor-theoretic task frame for reconstructing \(K_i\) in \(S_j\) within tolerance. \\
+\(\mathbb{D}\) & Domain. \\
+\(\mathcal{R}_{\mathbb{D}}\) & Critical distinctions in the domain. \\
+\(\mathscr{T}\) & Admissible transformation class. \\
+\(\mathcal{B}\) & Behavior or task class. \\
+\(\mathcal{I}\) & Intervention class. \\
+\(\kappa\) & Granularity. \\
+\(\mathcal{Z}_{K_i}\) & Support of the knowledge structure. \\
+\(\Theta_{K_i}\) & Topological or relational organization. \\
+\(d_{K_i}\) & Metric, divergence, or neighborhood relation. \\
+\(I_{K_i}\) & Invariant set. \\
+\(C_{K_i}\) & Control affordance set. \\
+\(\mu_{K_i}\) & Occupancy distribution. \\
+\(\Phi_{K_i}\) & Induced dynamics. \\
+\(h_{ij}\) & Source-target alignment map. \\
+\(\psi\) & Alignment map between source and target interventions. \\
+\(d_{\mathrm{PH}}\) & Persistence-diagram distance used for topology-sensitive comparison. \\
+\(d_B\) & Bottleneck distance, when the bottleneck special case is used. \\
+\(\mathrm{Dgm}(K)\) & Persistence diagram associated with \texttt{K}, when persistent homology is used. \\
+\(D_{\mathrm{TV}}\) & Total-variation distance between trajectory distributions. \\
+\(D_{\mathrm{rep}}\) & Replication distance. \\
+\(\vec{D}_{\mathrm{rep}}\) & Component divergence vector. \\
+\(D_{\mathrm{top}}\) & Topological divergence. \\
+\(D_{\mathrm{met}}\) & Metric divergence. \\
+\(D_{\mathrm{inv}}\) & Invariant divergence. \\
+\(D_{\mathrm{ctrl}}\) & Control-response divergence. \\
+\(D_{\mathrm{occ}}\) & Occupancy divergence. \\
+\(D_{\mathrm{dyn}}\) & Dynamical divergence. \\
+\(D_{\mathrm{beh}}\) & Behavioral divergence. \\
+\(D_{\mathrm{rec}}\) & Recursive divergence. \\
+\texttt{RF} & Latent Replication Fidelity. \\
+\(\widehat{\mathrm{RF}}_{Q_i,Q_j}\) & Measured Replication Fidelity under observation channels \(Q_i,Q_j\). \\
+\(RF_{\mathrm{path}}\) & Multiplicative fidelity across adjacent replication events. \\
+\(D_t\) & Adjacent divergence at replication step \texttt{t}. \\
+\texttt{PS} & Projection Shadow. \\
+\(\PStop\) & Topological component of Projection Shadow. \\
+\texttt{SO} & Structural Observability. \\
+\texttt{LGD} & Local Geodesic Distortion. \\
+\texttt{OME} & Off-Manifold Energy. \\
+\texttt{RC} & Recursive Capacity. \\
+\texttt{RV} & Recursive Viability. \\
+\(M_{ab}\) & Replicator-mutator transition probability from class \texttt{a} to class \texttt{b}. \\
+\(x_a\) & Population prevalence of knowledge-structure class \texttt{a}. \\
+\(f_a\) & Replication fitness of class \texttt{a}. \\
+\(\bar{f}\) & Population-average replication fitness. \\
+\texttt{q} & Per-site copying accuracy in the Eigen-style error-threshold analogy. \\
+\texttt{L} & Sequence length or structural complexity in the Eigen-style analogy. \\
+\(\sigma\) & Effective selective or functional advantage in the error-threshold analogy. \\
+\(\epsilon\) & Distortion threshold. \\
+\(\epsilon_{\mathrm{lineage}}\) & Long-range recursive drift threshold. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+
+\section{Hypotheses And Experimental Claims}
+
+\begin{enumerate}[leftmargin=*]
+\item Structural Replication Hypothesis: lower \(\Drep\) predicts better transfer under distribution shift.
+\item Observability-Replication Hypothesis: higher \(\SO(K_i,Q_i)\SO(K_j,Q_j)\) increases the reliability of the measured estimate \(\RFhat_{Q_i,Q_j}\).
+\item Distortion-Drift Hypothesis: high \(\LGD_h(z)\) predicts semantic drift and brittle behavior near \texttt{z}.
+\item Intervention Hypothesis: operational knowledge requires \(P(\tau\mid do(K)) \neq P(\tau\mid do(K'))\).
+\item Error-Threshold Hypothesis: replication collapses when \(D_{\mathrm{lineage}} > \epsilon_{\mathrm{lineage}}\).
+\item Recursive Capacity Hypothesis: robust replicators preserve bounded \(\Drep\) across chains.
+\item Weight-Sensitivity Hypothesis: unstable conclusions under small \(\alpha\) perturbations indicate fragile replication claims.
+\item Off-Manifold Steering Hypothesis: high-OME interventions are less structurally integrated and more brittle under shift than low-OME interventions.
+\item Observational Non-identifiability Hypothesis: if two non-equivalent knowledge structures are indistinguishable under \texttt{Q}, then any replication-fidelity estimate using only \texttt{Q} has uncertainty lower-bounded by their structural separation, as formalized by Proposition 1.
+\end{enumerate}
+
+\section{Reviewer-Facing Clarifications}
+
+\begin{enumerate}[leftmargin=*]
+\item The framework does not claim all knowledge is a smooth manifold.
+\item The framework does not reduce truth to replication.
+\item The framework does not treat behavior as irrelevant; behavior is privileged but insufficient.
+\item The framework does not require coordinate identity.
+\item The metric stack does not recover all latent structure.
+\item Scalar RF is not sufficient evidence without component divergences and observability.
+\item The experimental roadmap is proposed unless actual results are included.
+\end{enumerate}
+
+\end{document}
