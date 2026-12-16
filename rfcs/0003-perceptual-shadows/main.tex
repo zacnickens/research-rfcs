@@ -1,0 +1,648 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\MO}{\mathrm{MO}}
+\newcommand{\MOF}{\mathrm{MOF}}
+\newcommand{\GO}{G_o}
+\newcommand{\PS}{\mathrm{PS}}
+\newcommand{\SO}{\mathrm{SO}}
+
+\definecolor{calloutbg}{RGB}{246,248,250}
+\definecolor{calloutborder}{RGB}{180,192,204}
+\definecolor{nodeblue}{RGB}{235,243,252}
+\definecolor{nodegreen}{RGB}{235,248,240}
+\definecolor{nodeamber}{RGB}{254,246,232}
+\definecolor{nodegray}{RGB}{244,245,247}
+\definecolor{stroke}{RGB}{70,85,105}
+\definecolor{barhub}{RGB}{106,153,78}
+\definecolor{barnonhub}{RGB}{56,110,165}
+\definecolor{barstrict}{RGB}{217,119,36}
+
+\title{\textbf{Perceptual Shadows: Distortion of Local Navigational Guidance Under Limited Observability}}
+
+\author{
+  Zachary C.\ Nickens\\
+  \small Resonance Systems / Invariant Dynamics\\
+  \small \textbf{RFC-0003} $\cdot$ Public Preprint Draft v4.4 (RFC Edition)\\
+  \small \texttt{Evidence Class: E2 (Bounded Synthetic Benchmark; Mixed / Negative Hard-Control Results)}
+}
+
+\date{May 29, 2026 \quad (\textit{Public Research RFC Release: December 16, 2026})}
+
+\begin{document}
+
+\maketitle
+\vspace{-2.3em}
+
+\noindent
+\fcolorbox{calloutborder}{calloutbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+    \footnotesize
+    \textbf{Executive TL;DR --- Bounded Synthetic Detectability \& Limiting Controls (Stage E2)}\\[2pt]
+    \textbf{What is formalized \& tested:} We formalize an \emph{observability mesh} $\GO(t)$, a frame-conditioned \emph{Mutual Observability Field} $\MOF_F(t)$, and a \emph{Structural Observability Algorithm} ($\mathrm{SOA}_{F,\Theta}$) measuring root-cause localization when a richer observation frame $F$ is projected onto a restricted frame $F'$. In a regenerated 64-trial synthetic service-mesh benchmark across 16 configuration slices (v4.4), the structural operator achieves unstratified mean reciprocal rank $M_{\SO} = 0.473$ vs.\ telemetry-only $M_{\mathrm{tel}} = 0.440$, with positive average MRR lift over random ($+0.423$), shuffled telemetry ($+0.154$), degree ($+0.136$), and shuffled anomaly ($+0.033$) controls.\\[1.5pt]
+    \textbf{Recorded negative gates \& easy-slice inflation:} The operator \textbf{loses on average to two hard controls}---time-permuted telemetry ($-0.099$) and best single-channel baseline ($-0.106$)---yielding a narrow strict all-controls gate rate of \textbf{$1/64 = 0.015625$}. Moreover, unstratified averages are inflated by easy hub-root incidents ($M_{\SO} = 0.739\text{--}0.865$); on the harder non-hub stress slices, $M_{\SO}$ drops to $0.106\text{--}0.183$, recovering $R_{\mathrm{obs}} \approx 24.4\%\text{--}48.7\%$ of the telemetry-calibrated signal.\\[1.5pt]
+    \textbf{What is NOT claimed:} Earlier v3 smooth-manifold, Riemannian curvature-tensor, dimensional-time, and Superbraid claims are retracted to discrete neighborhood cosine disagreement. We claim \emph{projected-shadow detectability} only---not operational superiority over full telemetry, and zero external validation on real production incident traces.\\[1.5pt]
+    \textbf{Falsification \& promotion criteria:} Promotion beyond projected-shadow detectability requires beating both time-permuted and best-single-channel controls across held-out non-hub slices under preregistered multi-seed runs; failure to maintain $R_{\mathrm{obs}} > 0$ on real partial-telemetry incident replays falsifies external transfer.
+  }%
+}
+\vspace{0.1em}
+
+\begin{abstract}
+\footnotesize
+\emph{Perceptual Shadows} studies diagnostic failure modes that arise when an observer navigates a high-dimensional system through a restricted telemetry surface. We formalize a discrete observability mesh, a frame-indexed Mutual Observability Field (MOF), and a Structural Observability Algorithm (SOA) that constructs the field, applies structural diagnostic operators, ranks candidate causes, and calibrates recoverable signal against null and surface-telemetry references. A perceptual shadow is the distortion induced when a richer field is observed through a constrained frame. The empirical question is whether this projected field preserves recoverable structural signal under partial observability. In a regenerated v4.4 synthetic service-mesh root-localization suite with 64 trials across 16 configuration slices, the structural operator achieves mean reciprocal rank $0.473$ against a telemetry-only reference of $0.440$, with positive average lift over random rank, degree rank, shuffled anomaly, and shuffled telemetry controls. Two controls remain limiting: the operator does not yet beat time-permuted telemetry ($-0.099$) or the best single-channel baseline ($-0.106$) on average, so the strict structural-observability gate remains narrow at $1/64 = 0.015625$. Stratified results separate easy hub incidents from harder non-hub incidents, where structural observability recovers approximately $24\text{--}49\%$ of telemetry-calibrated signal. We interpret these results as bounded synthetic evidence for projected-shadow detectability and as a measurement scaffold for partial-observability research, not as evidence that structural methods outperform complete telemetry in fully observed regimes.
+
+\vspace{0.2em}\noindent\textbf{Keywords:} structural observability; partial observability; Mutual Observability Field; perceptual shadows; diagnostic inference; service mesh; telemetry calibration; negative controls.
+\end{abstract}
+
+\newpage
+\noindent
+\fcolorbox{calloutborder}{white}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+    \small
+    \textbf{Box 1. Core Formalization and Claim Boundary}\\[5pt]
+    \textbf{Observability mesh.} The experimental substrate is a discrete, time-indexed mesh
+    \[
+      \GO(t) = \bigl(V, E(t), W(t), X(t)\bigr),
+    \]
+    where nodes $V$ are system components, directed edges $E(t)$ encode dependency or observational coupling, weights $W(t)$ encode coupling fidelity, and $X(t) = \{x_v(t)\}_{v \in V}$ contains node-level telemetry or state proxies.\\[4pt]
+    \textbf{Observer frame.} An observer frame $F$ specifies a feature projection $P_F$, affinity operator $S_F$, chart $\Phi_F$, neighborhood rule $\mathcal{N}_F$, diagnostic potential $U_F$, and diagnostic operator family $\mathcal{D}_F$. The frame is the operational boundary between the underlying system and what can be navigated by an observer.\\[4pt]
+    \textbf{Mutual Observability Field.} In the discrete experiment, the frame-conditioned Mutual Observability Field is represented as
+    \[
+      \MOF_F(t) = \bigl(V, S_F(t), \Phi_F(t), \mathcal{N}_F(t), U_F(t), \mathcal{D}_F(t)\bigr),
+    \]
+    where $U_F$ is a scalar diagnostic potential or anomaly score and $\mathcal{D}_F$ is an operator-derived field such as backward diffusion, lead-lag flow, chart divergence, or a local vector-field proxy.\\[4pt]
+    \textbf{Structural Observability Algorithm.} The Structural Observability Algorithm (SOA) is the frame-indexed procedure
+    \[
+      \mathrm{SOA}_{F,\Theta}: \GO(t) \longmapsto \bigl(\mathcal{R}_{\MOF}, \mathcal{R}_{\mathrm{rank}}, \mathcal{R}_{\mathrm{cal}}, \mathcal{R}_{\mathrm{shadow}}\bigr),
+    \]
+    which constructs the MOF, applies structural operators, ranks candidate roots, and emits structured \texttt{MOFRecord}, \texttt{RankingRecord}, \texttt{CalibrationRecord}, and \texttt{ShadowRecord} outputs. The MOF is the constructed object; SOA is the procedure; a structural operator is a scoring component inside SOA.\\[4pt]
+    \textbf{Perceptual shadow.} A shadow is the distortion induced by moving from a richer frame $F$ to a constrained frame $F'$:
+    \[
+      \MOF_F(t) \longrightarrow \MOF_{F'}(t).
+    \]
+    The paper asks whether $\MOF_{F'}(t)$ preserves non-null diagnostic signal under partial observability.\\[4pt]
+    \textbf{Telemetry-calibrated recovery.} For root-localization mean reciprocal rank (MRR), the suite reports
+    \[
+      R_{\mathrm{obs}} = \frac{M_{\SO} - M_{\mathrm{rand}}}{M_{\mathrm{tel}} - M_{\mathrm{rand}}}, \qquad \Delta_{\mathrm{obs}} = 1 - R_{\mathrm{obs}},
+    \]
+    whenever $M_{\mathrm{tel}} > M_{\mathrm{rand}}$. Random rank is the null floor; telemetry-only inference is the surface-observability reference. When $M_{\mathrm{tel}} \le M_{\mathrm{rand}}$, normalized recovery is undefined ($\bot$) and the suite reports absolute lift $\Delta_{\mathrm{abs}} = M_{\SO} - M_{\mathrm{rand}}$ with an explicit denominator-valid flag.\\[4pt]
+    \textbf{Claim boundary.} The v4.4 evidence supports \emph{projected-shadow detectability}: structural signal remains recoverable above null and shuffled controls under constrained observation. Strict structural-observability gates and operational-superiority claims are stronger claim classes and are reported separately. This manuscript does not claim that the system exposes a literal smooth manifold, that field inconsistency is Riemannian curvature, or that structural observability outperforms complete telemetry in fully observed regimes.
+  }%
+}
+\vspace{0.8em}
+
+\section{Introduction}
+
+\textbf{Claim (current empirical status).} Limited observability can distort \emph{local navigational guidance} in a complex system, even when the underlying dynamics are unchanged. We refer to this distortion as a \emph{perceptual shadow}: an observer-relative projection that collapses distinctions needed for reliable local inference, producing systematically misleading trajectories of investigation and remediation. In the regenerated v4.4 synthetic suite, the projected shadow is detectable above null and shuffled controls, while both the remaining gap to complete surface telemetry and the negative lift relative to harder temporal and single-channel controls are measured explicitly rather than obscured.
+
+This paper is experiment-aligned. We first define the discrete observability object and the field construction used in our synthetic service-mesh experiments, then present stratified results and negative controls, and finally interpret their operational implications and limits. The manuscript binds root-localization metrics and Table~\ref{tab:recovery} to the regenerated 64-trial v4.4 structural-observability operator suite, retains two earlier v0.2 UMAP embedding plates strictly as legacy visual context, and presents the v4.4 telemetry-calibrated recovery and strict-gate profile across incident slices (Figure~\ref{fig:v44-recovery}). Legacy theory-forward provenance from v3 is documented in Appendix~\ref{app:legacy}.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=1.5em]
+  \item A reproducible discrete construction of an observer-relative navigational field on an observability graph, combining row-normalized graph and telemetry affinities with operator-level root-localization scores (Figure~\ref{fig:soa-pipeline}).
+  \item A telemetry-calibrated observability recovery metric ($R_{\mathrm{obs}}$) that treats random rank as a null floor, treats telemetry-only inference as a surface-observability calibration ceiling, and refuses undefined ratio normalization when $M_{\mathrm{tel}} \le M_{\mathrm{rand}}$.
+  \item Explicit robustness and destructive-control checks addressing four validity critiques: (i) topology-vs.-telemetry blend sensitivity ($\alpha$-sweep), (ii) chart/embedding choice, (iii) shuffled anomaly and telemetry controls, and (iv) time-permuted and best-single-channel baselines.
+  \item A shadowed projection condition in which diagnostic potentials and operators are restricted to observer-visible features, isolating guidance turbulence and misdirection under partial observability.
+\end{enumerate}
+
+\paragraph{Scope and non-claims.} We do not claim a universal smooth manifold structure or rely on Riemannian curvature tensors as evidence in the main text; geometric language is used only insofar as it corresponds to discrete computable proxies (Appendix~\ref{app:math}). We also do not claim that structural observability outperforms complete telemetry in a fully observed regime. Our narrower research target is partial observability: quantifying how much structural diagnostic signal remains recoverable when surface telemetry is incomplete, projected, delayed, or missing.
+
+\begin{figure}[ht!]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=stroke, rounded corners=3pt, thick, align=center, inner sep=5pt},
+  stage/.style={box, fill=nodeblue, text width=3.1cm, minimum height=1.65cm},
+  proj/.style={box, fill=nodeamber, text width=3.2cm, minimum height=1.65cm},
+  soa/.style={box, fill=nodegreen, text width=3.5cm, minimum height=1.65cm},
+  rec/.style={box, fill=nodegray, text width=3.2cm, minimum height=1.65cm},
+  arr/.style={-{Stealth[length=2.1mm]}, thick, draw=stroke}
+]
+  \node[stage] (mesh) {\textbf{Observability Mesh}\\$\GO(t) = (V,E,W,X)$\\Directed dependencies \& raw state $x_v(t)$};
+  \node[proj, right=0.55cm of mesh] (frame) {\textbf{Shadowed Frame $F'$}\\Feature projection $y_v = P_{F'}x_v$; blend $S(\alpha)$};
+  \node[stage, right=0.55cm of frame] (mof) {\textbf{Constructed $\MOF_{F'}$}\\Chart $\Phi_{F'}$, $k$NN $\mathcal{N}_{F'}$, potential $U_{F'}$, operator $\mathcal{D}_{F'}$};
+  \node[soa, right=0.55cm of mof] (out) {\textbf{$\mathrm{SOA}_{F',\Theta}$ Audit}\\Root ranking $M_{\SO}$, recovery $R_{\mathrm{obs}}$, 6 null/hard controls};
+
+  \draw[arr] (mesh.east) -- (frame.west);
+  \draw[arr] (frame.east) -- (mof.west);
+  \draw[arr] (mof.east) -- (out.west);
+\end{tikzpicture}
+\caption{Operational separation of substrate ($\GO$), constrained observer projection ($P_{F'}$), constructed Mutual Observability Field ($\MOF_{F'}$), and the Structural Observability Algorithm ($\mathrm{SOA}_{F',\Theta}$) calibration pipeline.}
+\label{fig:soa-pipeline}
+\end{figure}
+
+\section{Background and Observability Space}
+
+\subsection{Background}
+Classical observability asks whether internal system state can be reconstructed from measured outputs, with linear and nonlinear criteria established in control theory \cite{kalman1960,hermann1977,isidori1995,luenberger1971}. Cybernetics and systems regulation emphasize the same boundary in operational terms: a controller or operator can regulate a system only through the distinctions its sensors and representations preserve \cite{ashby1956,wiener1948}. Modern distributed software and socio-technical infrastructures add a structural complication: observation is partitioned across heterogeneous services, sampling pipelines, and institutional dashboards rather than concentrated in a single omniscient sensor.
+
+We employ geometric terminology strictly in an operational, discrete sense. Information geometry and manifold learning show how divergence measures, local charts, and neighborhood graphs encode inferential distinguishability \cite{amari2016,amari2000,belkin2003,coifman2006,vonluxburg2007}, while spectral graph theory connects discrete relational operators to low-dimensional embeddings \cite{chung1997}. Rather than assuming that a production microservice fleet literally forms a smooth Riemannian manifold, we ask a falsifiable operational question: whether a frame-conditioned discrete field over an observability graph preserves recoverable root-localization signal after surface features are suppressed.
+
+\subsection{Mesh, Field, and Chart}
+We model the monitored system as a discrete observability mesh
+\begin{equation}
+  \GO(t) = \bigl(V, E(t), W(t), X(t)\bigr),
+\end{equation}
+where nodes $V$ represent services or components, directed edges $E(t)$ represent call dependencies, causal propagation paths, or observational couplings, weights $W(t)$ encode coupling fidelity or latency attenuation, and $X(t) = \{x_v(t)\}_{v \in V}$ denotes node-level telemetry vectors. This mesh is the discrete experimental substrate; it is not yet a geometric chart.
+
+Following the Structural Observability ontology, we separate \emph{mesh}, \emph{field}, and \emph{projected chart}. An observer never navigates $\GO(t)$ directly; they navigate an observer-relative representation induced by a frame $F$, which specifies: (i) a feature projection $P_F$ selecting visible telemetry channels; (ii) an affinity operator $S_F$ combining topology and telemetry similarity; (iii) a chart or embedding $\Phi_F$ defining navigable coordinates; (iv) a neighborhood rule $\mathcal{N}_F$ (such as $k$-nearest neighbors); (v) a scalar diagnostic potential $U_F$; and (vi) a diagnostic operator family $\mathcal{D}_F$.
+
+\subsection{Mutual Observability Field and Projection Shadows}
+Under frame $F$, the discrete Mutual Observability Field is the tuple
+\begin{equation}
+  \MOF_F(t) = \bigl(V, S_F(t), \Phi_F(t), \mathcal{N}_F(t), U_F(t), \mathcal{D}_F(t)\bigr).
+\end{equation}
+Because every component is indexed by $F$, changing the sensing surface from $F$ to a restricted frame $F'$ (where observer-visible state is $y_v(t) = P_{F'}x_v(t)$) induces a projection transition $\MOF_F(t) \to \MOF_{F'}(t)$. A \emph{perceptual shadow} is the resulting distortion of neighborhoods, potentials, and operator rankings. The empirical test of projected-shadow detectability asks whether
+\begin{equation}
+  \MOF_F(t) \longrightarrow \MOF_{F'}(t) \quad \text{retains} \quad R_{\mathrm{obs}}\bigl(\MOF_{F'}\bigr) > 0
+\end{equation}
+above matched null and permutation controls.
+
+\subsection{Distinguishing Theory, Object, Procedure, and Operator}
+To prevent vocabulary drift, four concepts remain strictly distinct throughout this paper: \emph{Structural Observability} is the task-relative theoretical question (what latent causal structure remains inferable under frame $F$); the \emph{Mutual Observability Field} ($\MOF_F$) is the constructed discrete object; the \emph{Structural Observability Algorithm} ($\mathrm{SOA}_{F,\Theta}$) is the end-to-end procedure emitting field, ranking, calibration, and shadow records; and a \emph{structural operator} (backward diffusion, lead-lag flow, chart divergence) is a specific scoring rule evaluated inside SOA.
+
+\section{Construction of the Navigational Field (Methods)}
+
+\subsection{Synthetic Service-Mesh Substrate and Slices}
+Our experimental substrate simulates directed microservice dependency graphs subjected to injected root-cause incidents with propagation lag, attenuation, confounder noise, and missing channels. Two experimental generations are referenced with explicit provenance:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Legacy v0.2 UMAP visual context plates} (Figures~\ref{fig:embed-baseline}--\ref{fig:embed-incident}), comparing three qualitative slices: pre-incident baseline, full-feature incident slice, and feature-suppressed shadowed incident slice.
+  \item \textbf{Regenerated v4.4 root-localization operator suite} (Tables~\ref{tab:controls}--\ref{tab:recovery} and Figure~\ref{fig:v44-recovery}), evaluating $N = 64$ trials across 16 stratified configuration slices varying incident topology (\texttt{single\_hub} vs.\ \texttt{single\_nonhub}), channel missingness ($0.0$ vs.\ $0.1$), chart family, and affinity blend weight $\alpha$.
+\end{enumerate}
+
+\subsection{Row-Normalized Affinity Blending and Controlled Charts}
+Let $S_{\mathrm{topo}}$ denote graph-derived proximity (comparing undirected proximity against reverse-causal proximity, along which downstream descendant anomalies propagate backward toward candidate upstream roots) and $S_{\mathrm{tel}}$ denote pairwise telemetry similarity. In the v4.4 runner, each affinity matrix is first row-normalized onto a shared nonnegative scale, yielding $\bar{S}_{\mathrm{topo}}$ and $\bar{S}_{\mathrm{tel}}$, and then combined via the convex blend
+\begin{equation}
+  S(\alpha) = \alpha \bar{S}_{\mathrm{topo}} + (1 - \alpha)\bar{S}_{\mathrm{tel}}, \qquad \alpha \in [0, 1].
+  \label{eq:blend}
+\end{equation}
+Whereas the legacy context plates used UMAP for 2D visualization and $k$NN neighborhoods, the v4.4 suite treats chart construction $\Phi_F$ as a controlled experimental factor comparing no chart (graph-native operator), principal component analysis (PCA), deterministic Laplacian eigenmaps \cite{belkin2003}, and diffusion maps \cite{coifman2006}.
+
+\subsection{Guidance Vector Disagreement and Operator Scoring}
+In embedded coordinate charts, let $U(v,t)$ denote a standardized scalar strain potential and $V(v)$ a finite-difference local guidance vector. We quantify local navigational turbulence via \emph{neighborhood cosine disagreement}:
+\begin{equation}
+  I(v) = \frac{1}{|\mathcal{N}_k(v)|} \sum_{u \in \mathcal{N}_k(v)} \left(1 - \frac{\langle V(v), V(u) \rangle}{\|V(v)\|\,\|V(u)\| + \epsilon}\right), \qquad \epsilon > 0.
+  \label{eq:inconsistency}
+\end{equation}
+For quantitative root-cause localization in the v4.4 suite, $\mathrm{SOA}_{F,\Theta}$ evaluates operator-first root rankings (backward diffusion over $S(\alpha)$, lead-lag flow, and chart divergence) against six mandatory controls: random rank, weighted degree rank, shuffled anomaly potentials, shuffled telemetry affinity, time-permuted telemetry, and single-channel ($\alpha \in \{0, 1\}$) baselines. Telemetry-only inference ($M_{\mathrm{tel}}$) serves as a surface-observability calibration ceiling rather than a target to beat in fully observed regimes.
+
+\section{Perceptual Shadow as Projection Distortion}
+
+Operationally, a perceptual shadow is induced by applying a non-invertible projection $P_{F'}$ that drops or coarsens telemetry channels required to separate upstream causes from downstream symptoms---mirroring dropped error exemplars, tail-sampling gaps, coarse metric rollups, or missing cross-service trace headers. Crucially, a perceptual shadow is not merely scalar variance inflation: in shadowed slices, local downhill guidance vectors rotate systematically toward high-fan-in downstream intermediaries even when the underlying physical incident is unchanged.
+
+\section{Results: Root Localization, Recovery, and Limiting Controls}
+\label{sec:results}
+
+\subsection{Projected-Shadow Detectability and Limiting Hard Controls}
+Across the 64-trial v4.4 suite (16 slices $\times$ 4 trials, spanning hub and non-hub roots at $0\%$ and $10\%$ channel missingness), the structural operator achieves an unstratified mean reciprocal rank of $M_{\SO} = 0.473$ compared to the telemetry-only reference $M_{\mathrm{tel}} = 0.440$. Table~\ref{tab:controls} reports mean MRR lifts across all six control baselines.
+
+\begin{table}[ht!]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l r l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Control Baseline} & \textbf{Mean MRR Lift} & \textbf{Direction} & \textbf{Evidentiary Interpretation} \\
+\midrule
+Random rank ($M_{\mathrm{rand}}$) & $+0.423$ & Positive & Confirms non-null diagnostic signal above chance floor. \\
+Shuffled telemetry affinity & $+0.154$ & Positive & Confirms relational telemetry pairing carries signal. \\
+Weighted degree rank & $+0.136$ & Positive & Confirms operator is not reducible to static centrality alone. \\
+Shuffled anomaly potential & $+0.033$ & Positive & Modest sensitivity to node-level potential alignment. \\
+\midrule
+Time-permuted telemetry & $\mathbf{-0.099}$ & \textbf{Negative (Limiting)} & Operator under-exploits fine temporal ordering vs.\ raw series. \\
+Best single-channel ($\alpha \in \{0,1\}$) & $\mathbf{-0.106}$ & \textbf{Negative (Limiting)} & Convex blend $S(\alpha)$ does not dominate best pure channel. \\
+\bottomrule
+\end{tabularx}
+\caption{Unstratified mean MRR lift of the v4.4 structural operator ($M_{\SO} = 0.473$) across all six null, permutation, and single-channel controls ($N = 64$ trials). Passing the strict structural-observability gate requires beating every control plus top-10 localization simultaneously, which occurs in only $1/64 = 0.015625$ trials.}
+\label{tab:controls}
+\end{table}
+
+Two negative findings in Table~\ref{tab:controls} bound what may legitimately be claimed: average lift against time-permuted telemetry is $-0.099$, and average lift against the best single-channel baseline is $-0.106$. Consequently, the strict joint gate passes in only \textbf{$1/64$ trials ($1.56\%$)}. That single passing trial occurs in a non-hub slice using a PCA chart, reverse-causal topology, and $\alpha = 0.25$ (slice gate rate $1/4 = 0.25$), where even the slice mean remains slightly negative against time-permuted and best-single-channel baselines.
+
+\subsection{Stratified Recovery and Easy-Slice Inflation}
+Table~\ref{tab:recovery} and Figure~\ref{fig:v44-recovery} decompose performance by incident root location and missingness, exposing strong easy-slice inflation in unstratified averages:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Hub-root incidents are easy:} Topology and telemetry reinforce central hubs, allowing $M_{\SO}$ ($0.865$ and $0.739$) to exceed telemetry-only $M_{\mathrm{tel}}$ ($0.530$ and $0.552$), yielding $R_{\mathrm{obs}} > 2.3$ and Top-5 hit rates of $87.5\%\text{--}100\%$, yet $0/32$ strict-gate passes because pure topology ($\alpha=1$) already dominates hub ranking.
+  \item \textbf{Non-hub incidents are the true partial-observability stress test:} When faults originate at peripheral non-hub services, $M_{\SO}$ drops to $0.106$ ($\text{miss}=0.0$) and $0.183$ ($\text{miss}=0.1$) against $M_{\mathrm{tel}}$ of $0.319$ and $0.358$, recovering \textbf{$24.4\%$ to $48.7\%$} of telemetry-calibrated signal ($R_{\mathrm{obs}} = 0.244$ and $0.487$) while retaining positive lift over random and degree baselines. In a dedicated 64-trial non-hub stress run ($M_{\SO} = 0.151$, mean rank $21.92$, strict gate $1/64$), the Top-5 candidate set still contains a causally reachable node in $92.2\%$ of trials and a node within two directed causal hops in $75.0\%$ of trials.
+\end{itemize}
+
+\begin{table}[ht!]
+\centering
+\small
+\begin{tabular}{@{}l r r r r r r@{}}
+\toprule
+\textbf{Incident Slice ($n=16$ each)} & \textbf{Top-5 Rate} & $\mathbf{M_{\SO}}$ & $\mathbf{M_{\mathrm{tel}}}$ & $\mathbf{R_{\mathrm{obs}}}$ & $\mathbf{\Delta_{\mathrm{obs}}}$ & \textbf{Strict Gate} \\
+\midrule
+\texttt{single\_hub, miss=0.0} & $1.000$ & $0.865$ & $0.530$ & $3.072$ & $-2.072$ & $0.000$ ($0/16$) \\
+\texttt{single\_hub, miss=0.1} & $0.875$ & $0.739$ & $0.552$ & $2.345$ & $-1.345$ & $0.000$ ($0/16$) \\
+\texttt{single\_nonhub, miss=0.0} & $0.188$ & $0.106$ & $0.319$ & $0.244$ & $0.756$ & $0.063$ ($1/16$) \\
+\texttt{single\_nonhub, miss=0.1} & $0.250$ & $0.183$ & $0.358$ & $0.487$ & $0.513$ & $0.000$ ($0/16$) \\
+\bottomrule
+\end{tabular}
+\caption{Stratified telemetry-calibrated observability recovery in the regenerated v4.4 suite ($N=64$). $R_{\mathrm{obs}}$ normalizes random rank to $0$ and telemetry-only ($M_{\mathrm{tel}}$) to $1$ over denominator-valid trials ($M_{\mathrm{tel}} > M_{\mathrm{rand}}$); $\Delta_{\mathrm{obs}} = 1 - R_{\mathrm{obs}}$ is the residual gap to surface telemetry.}
+\label{tab:recovery}
+\end{table}
+
+\begin{figure}[ht!]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  % Left Panel: Telemetry-calibrated recovery R_obs
+  \begin{scope}[xshift=0cm]
+    \draw[thick, stroke] (0,0) rectangle (6.8,4.2);
+    \node[font=\footnotesize\bfseries] at (3.4,4.5) {Telemetry-Calibrated Recovery ($R_{\mathrm{obs}}$)};
+    \node[rotate=90, font=\scriptsize] at (-0.75,2.1) {Null-adjusted recovery $R_{\mathrm{obs}}$};
+
+    % Y ticks (0 to 3.5 -> scale 1.2 cm per unit -> max 3.5 = 4.2cm)
+    \foreach \y/\lbl in {0/0.0, 0.6/0.5, 1.2/1.0, 1.8/1.5, 2.4/2.0, 3.0/2.5, 3.6/3.0} {
+      \draw[stroke] (-0.08,\y) -- (0,\y) node[left=2pt] {\lbl};
+    }
+    % Telemetry reference line at R_obs = 1.0 (y = 1.2)
+    \draw[dashed, thick, darkgray] (0,1.2) -- (6.8,1.2);
+    \node[anchor=east, font=\scriptsize, darkgray] at (6.65,1.42) {telemetry reference ($1.0$)};
+
+    % Bars: 3.072 (3.686cm), 2.345 (2.814cm), 0.244 (0.293cm), 0.487 (0.584cm)
+    \filldraw[fill=barhub, draw=stroke] (0.55,0) rectangle (1.45,3.686);
+    \node[above=1pt] at (1.0,3.686) {3.07};
+    \filldraw[fill=barhub, draw=stroke] (2.15,0) rectangle (3.05,2.814);
+    \node[above=1pt] at (2.6,2.814) {2.35};
+    \filldraw[fill=barnonhub, draw=stroke] (3.75,0) rectangle (4.65,0.293);
+    \node[above=1pt] at (4.2,0.293) {0.24};
+    \filldraw[fill=barnonhub, draw=stroke] (5.35,0) rectangle (6.25,0.584);
+    \node[above=1pt] at (5.8,0.584) {0.49};
+
+    \node[align=center, below=3pt] at (1.0,0) {hub\\miss=0.0};
+    \node[align=center, below=3pt] at (2.6,0) {hub\\miss=0.1};
+    \node[align=center, below=3pt] at (4.2,0) {nonhub\\miss=0.0};
+    \node[align=center, below=3pt] at (5.8,0) {nonhub\\miss=0.1};
+  \end{scope}
+
+  % Right Panel: Localization (Top-5) and Strict-Gate Rates
+  \begin{scope}[xshift=8.5cm]
+    \draw[thick, stroke] (0,0) rectangle (6.8,4.2);
+    \node[font=\footnotesize\bfseries] at (3.4,4.5) {Top-5 Localization vs.\ Strict-Gate Rate};
+    \node[rotate=90, font=\scriptsize] at (-0.75,2.1) {Rate $\in [0,1]$};
+
+    % Y ticks (0 to 1.05 -> scale 3.8cm per 1.0)
+    \foreach \v in {0.0, 0.2, 0.4, 0.6, 0.8, 1.0} {
+      \pgfmathsetmacro{\yy}{\v*3.8}
+      \draw[stroke] (-0.08,\yy) -- (0,\yy) node[left=2pt] {\v};
+    }
+
+    % Paired bars: Top-5 (1.000, 0.875, 0.188, 0.250) and Strict (0, 0, 0.0625, 0)
+    % Slice 1
+    \filldraw[fill=barnonhub, draw=stroke] (0.45,0) rectangle (0.98,3.80);
+    \filldraw[fill=barstrict, draw=stroke] (1.02,0) rectangle (1.55,0.02);
+    % Slice 2
+    \filldraw[fill=barnonhub, draw=stroke] (2.05,0) rectangle (2.58,3.325);
+    \filldraw[fill=barstrict, draw=stroke] (2.62,0) rectangle (3.15,0.02);
+    % Slice 3 (strict = 0.0625 -> 0.2375cm)
+    \filldraw[fill=barnonhub, draw=stroke] (3.65,0) rectangle (4.18,0.714);
+    \filldraw[fill=barstrict, draw=stroke] (4.22,0) rectangle (4.75,0.238);
+    \node[above=1pt, font=\tiny] at (4.48,0.238) {1/16};
+    % Slice 4
+    \filldraw[fill=barnonhub, draw=stroke] (5.25,0) rectangle (5.78,0.95);
+    \filldraw[fill=barstrict, draw=stroke] (5.82,0) rectangle (6.35,0.02);
+
+    % Legend
+    \filldraw[fill=barnonhub, draw=stroke] (4.35,3.72) rectangle (4.65,3.92);
+    \node[right=2pt] at (4.65,3.82) {Top-5 rate};
+    \filldraw[fill=barstrict, draw=stroke] (4.35,3.38) rectangle (4.65,3.58);
+    \node[right=2pt] at (4.65,3.48) {Strict gate};
+
+    \node[align=center, below=3pt] at (1.0,0) {hub\\miss=0.0};
+    \node[align=center, below=3pt] at (2.6,0) {hub\\miss=0.1};
+    \node[align=center, below=3pt] at (4.2,0) {nonhub\\miss=0.0};
+    \node[align=center, below=3pt] at (5.8,0) {nonhub\\miss=0.1};
+  \end{scope}
+\end{tikzpicture}
+\caption{Stratified v4.4 structural-observability outcomes ($N=64$). \emph{Left:} Telemetry-calibrated recovery $R_{\mathrm{obs}}$ separates easy hub slices ($R_{\mathrm{obs}} > 2.3$) from harder non-hub partial-observability stress slices ($R_{\mathrm{obs}} \in [0.244, 0.487]$). \emph{Right:} Top-5 root-localization rate vs.\ strict 6-control gate pass rate ($1/64$ overall).}
+\label{fig:v44-recovery}
+\end{figure}
+
+\subsection{Qualitative Embedding Context Plates (Legacy v0.2 Run)}
+Figures~\ref{fig:embed-baseline} and~\ref{fig:embed-incident} display the 18-service UMAP coordinate charts from the earlier v0.2 field-inconsistency run during pre-incident baseline and active incident stress, illustrating cluster bifurcation between impacted and unimpacted service neighborhoods prior to projection suppression.
+
+\begin{figure}[ht!]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/embedding_baseline.png}
+  \caption{Legacy v0.2 UMAP context plate: 18-service baseline embedding prior to fault injection.}
+  \label{fig:embed-baseline}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/embedding_incident.png}
+  \caption{Legacy v0.2 UMAP context plate: incident-slice bifurcation between impacted and unimpacted services.}
+  \label{fig:embed-incident}
+\end{minipage}
+\end{figure}
+
+\section{Interpretation: Why Local Navigation Fails Under Shadowed Frames}
+
+When an observer frame suppresses distinguishing telemetry channels, following local ``downhill'' diagnostic cues in the projected field fails through two distinct mechanisms:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Navigational turbulence:} Neighboring local guidance vectors disagree sharply (elevated $I(v)$ in Eq.~\ref{eq:inconsistency}), inflating diagnostic search cost and generating contradictory operator hypotheses across adjacent services.
+  \item \textbf{Systematic misdirection:} Projection collapses upstream cause signatures into high-degree downstream intermediaries, steering greedy local investigation toward plausible symptoms rather than true roots even though the underlying system dynamics have not changed.
+\end{enumerate}
+Together, turbulence and misdirection offer a structural account of familiar operational pathologies---alert-driven blame spirals, fixation on downstream victims, and prolonged time-to-mitigation under partial telemetry \cite{perrow1984,muller2018,scott1998}.
+
+\section{Local Surrogates and Constrained Hypothesis Search}
+
+Rather than attempting unconstrained global inversion from an underdetermined frame, our notebook experiments evaluate \emph{neighborhood-bounded surrogates}: lightweight spline predictors (serving as drop-in local surrogates restricted to $\mathcal{N}_k(v)$) trained to forecast near-future error rates within a single chart neighborhood. Operational mitigation is thereby reframed as constrained hypothesis search: restrict local prediction to what remains identifiable under $F'$, and surface explicit ambiguity whenever shadowed projections leave root attribution underdetermined.
+
+\section{Discussion and Limitations}
+
+Six limitations strictly bound the interpretation of this study:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Frame relativity:} Every $\MOF_F$ and recovery score $R_{\mathrm{obs}}$ depends on the declared projection $P_F$, blend parameter $\alpha$, and chart $\Phi_F$; results cannot be generalized across frames without pinned configuration metadata.
+  \item \textbf{Negative temporal and single-channel controls:} Because the v4.4 static affinity blend loses on average to time-permuted telemetry ($-0.099$) and the best pure channel ($-0.106$), convex affinity blending alone does not yet capture fine lead-lag causal timing or outperform an oracle choice between pure topology and pure telemetry.
+  \item \textbf{Telemetry reference vs.\ dominance:} Complete surface telemetry serves here as an upper calibration reference ($R_{\mathrm{obs}} = 1$), not a baseline that partial-observability methods are expected to beat when full telemetry is already present.
+  \item \textbf{Discrete proxies, not smooth curvature:} Neighborhood cosine disagreement $I(v)$ is a finite graph proxy for trajectory sensitivity, not a continuous Riemann curvature tensor (Appendix~\ref{app:math}).
+  \item \textbf{Synthetic substrate:} All 64 trials use a synthetic service-mesh generator; external validity requires replication on real multi-service incident traces with ground-truth postmortem roots.
+  \item \textbf{Mixed artifact provenance:} While Tables~\ref{tab:controls}--\ref{tab:recovery} and Figure~\ref{fig:v44-recovery} reflect the regenerated v4.4 operator suite, Figures~\ref{fig:embed-baseline}--\ref{fig:embed-incident} remain qualitative context plates from the v0.2 UMAP notebook pending unified visual re-export.
+\end{itemize}
+
+\section{Conclusion}
+
+Restricted observation frames can distort local diagnostic navigation even when underlying system dynamics remain fixed. Within our 64-trial v4.4 synthetic service-mesh benchmark, frame-conditioned structural operators recover detectable root-localization signal above random, degree, and shuffled controls (including $24.4\%\text{--}48.7\%$ of telemetry-calibrated signal on harder non-hub incidents), while failing to beat time-permuted and best-single-channel controls on average ($1/64$ strict gate). Narrower than any claim of operational superiority or continuous manifold geometry, the present evidence establishes only a reproducible synthetic measurement scaffold and projected-shadow detectability baseline from which temporal lead-lag operators and real-incident falsification tests can be built.
+
+\appendix
+
+\section{Mathematical Notes: Discrete Proxies and Claim Rungs}
+\label{app:math}
+
+\subsection{From Curvature Language to Discrete Guidance Disagreement}
+Legacy v3 drafts of this work modeled observational distortion via norms of continuous Riemannian curvature tensors \cite{docarmo1992,lee2018,spivak1999}. In v4.4, all empirical claims are restricted to discrete quantities on $\GO(t)$: neighborhood cosine disagreement $I(v)$ (Eq.~\ref{eq:inconsistency}) and operator rank recovery. Discrete graph curvature measures such as Ollivier--Ricci \cite{ollivier2009,lott2009,sturm2006a} and Forman--Ricci curvature \cite{forman2003} provide a rigorous mathematical bridge for future operators on $S(\alpha)$, but are not required for or claimed by the v4.4 results reported here.
+
+\subsection{Well-Posedness of Telemetry-Calibrated Recovery}
+Given structural-operator MRR $M_{\SO}$, surface telemetry-only MRR $M_{\mathrm{tel}}$, and random-rank null MRR $M_{\mathrm{rand}}$, normalized recovery $R_{\mathrm{obs}} = (M_{\SO} - M_{\mathrm{rand}})/(M_{\mathrm{tel}} - M_{\mathrm{rand}})$ is evaluated strictly on denominator-valid trials satisfying $M_{\mathrm{tel}} > M_{\mathrm{rand}}$. Whenever $M_{\mathrm{tel}} \le M_{\mathrm{rand}}$, ratio normalization is suppressed ($R_{\mathrm{obs}} = \bot$, $\Delta_{\mathrm{obs}} = \bot$) and replaced by unnormalized lift $\Delta_{\mathrm{abs}} = M_{\SO} - M_{\mathrm{rand}}$ to prevent small-denominator blowup.
+
+\subsection{Three Distinct Claim Levels}
+To prevent upward evidence inheritance, our program separates three ordered claim levels:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Level 1 --- Projected-shadow detectability:} $M_{\SO}$ recovers positive signal above random and shuffled null floors under constrained projection $P_{F'}$. (\emph{Supported in v4.4 synthetic suite.})
+  \item \textbf{Level 2 --- Strict structural-observability gate:} $M_{\SO}$ simultaneously beats random, degree, shuffled-anomaly, shuffled-telemetry, time-permuted, and best-single-channel baselines while achieving top-10 root localization. (\emph{Narrow $1/64$ pass rate; not broadly established.})
+  \item \textbf{Level 3 --- Operational superiority:} Structural operators outperform surface telemetry or best-channel baselines on real production incidents. (\emph{Not established; zero real-incident trials executed.})
+\end{enumerate}
+
+\section{Robustness Checks and Control Design}
+\label{app:robustness}
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Blend weight sensitivity ($\alpha$-sweep):} Sweeping $\alpha \in [0, 1]$ in $S(\alpha) = \alpha \bar{S}_{\mathrm{topo}} + (1-\alpha)\bar{S}_{\mathrm{tel}}$ tests sensitivity to topology-vs.-telemetry weighting across root rank, basin recall, and calibrated recovery rather than relying on a single hand-tuned ratio.
+  \item \textbf{Embedding stochasticity and chart ablation:} Legacy UMAP runs verify $k$NN Jaccard overlap persistence across random seeds, while the v4.4 runner ablates chart choice directly across no-chart, PCA, deterministic Laplacian eigenmaps, and diffusion maps.
+  \item \textbf{Destructive permutation controls:} Shuffling anomaly scores ($U_F$), shuffling telemetry rows ($S_{\mathrm{tel}}$), and permuting time indices separate genuine structural-temporal coupling from static node-degree or marginal distribution artifacts. The negative mean lift against time-permuted telemetry ($-0.099$) specifically diagnoses that static window aggregation discards causal arrival ordering needed to separate non-hub roots from immediate neighbors.
+  \item \textbf{Stratification guard against hub inflation:} Reporting hub and non-hub slices separately prevents easy central-hub faults ($R_{\mathrm{obs}} > 2.3$) from masking partial-observability degradation on peripheral non-hub faults ($R_{\mathrm{obs}} \in [0.244, 0.487]$).
+\end{enumerate}
+
+\section{Provenance Note on Retracted v3 Formulations and Discursive Lineage}
+\label{app:legacy}
+
+Earlier exploratory manuscripts (v3) framed organizational and technical observability failure through continuous manifold metaphors (``dimensional time,'' ``MOFrames,'' and ``Superbraid'' trajectories) alongside historical and epistemological analogies. In v4.4, those speculative continuous-manifold constructs are formally retired from the scientific claim structure in favor of discrete frame-indexed operators and destructive controls. Five conceptual lineages motivate our projection-first framing:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Epistemology of projection:} Kant on constitutive conditions of observation, Polanyi on tacit framing, and Kuhn and Lakatos on paradigm-laden measurement motivate treating observer frames as structural conditions of inference rather than removable noise \cite{kant1781,polanyi1966,kuhn1962,lakatos1976}.
+  \item \textbf{Coordinate convention and geometry:} Riemann, Poincar\'e, and Einstein motivate distinguishing intrinsic relational invariants from coordinate-chart conventions \cite{riemann1854,poincare1902,einstein1916}.
+  \item \textbf{Information, cybernetics, and statistical distinguishability:} Shannon entropy, Jaynesian inference, Ashby's requisite variety, Kalman filtering, and information geometry connect representation capacity to regulation limits \cite{shannon1948,jaynes2003,ashby1956,kalman1960,amari2000,csiszar1991}.
+  \item \textbf{Distributed and institutional cognition:} Hutchins, Bateson, Clark, Latour, Merleau-Ponty, and Kahneman highlight how operational perception is enacted across distributed tools and institutional boundaries \cite{hutchins1995,bateson1972,clark2008,latour2005,merleauponty1945,kahneman2011}.
+  \item \textbf{Dynamical sensitivity and matrix/operator bounds:} Matrix perturbation and geodesic divergence in dynamical systems motivate discrete neighborhood disagreement $I(v)$ as an operational stability proxy \cite{horn2012,katok1995,strogatz2015,o'neill1983,petersen2006}.
+\end{itemize}
+
+\small
+\begin{thebibliography}{99}
+
+\bibitem{amari2000}
+S.-i.\ Amari and H.~Nagaoka,
+\emph{Methods of Information Geometry}.
+American Mathematical Society and Oxford University Press, Providence, RI, 2000.
+
+\bibitem{amari2016}
+S.-i.\ Amari,
+\emph{Information Geometry and Its Applications}.
+Springer, Tokyo, 2016.
+
+\bibitem{ashby1956}
+W.~R.\ Ashby,
+\emph{An Introduction to Cybernetics}.
+Chapman \& Hall, London, 1956.
+
+\bibitem{bateson1972}
+G.~Bateson,
+\emph{Steps to an Ecology of Mind}.
+Ballantine Books, New York, 1972.
+
+\bibitem{belkin2003}
+M.~Belkin and P.~Niyogi,
+``Laplacian eigenmaps for dimensionality reduction and data representation,''
+\emph{Neural Computation}, vol.~15, no.~6, pp.~1373--1396, 2003. \url{https://doi.org/10.1162/089976603321780317}.
+
+\bibitem{chung1997}
+F.~R.~K.\ Chung,
+\emph{Spectral Graph Theory}, CBMS Regional Conference Series in Mathematics, vol.~92.
+American Mathematical Society, 1997.
+
+\bibitem{clark2008}
+A.~Clark,
+\emph{Supersizing the Mind: Embodiment, Action, and Cognitive Extension}.
+Oxford University Press, Oxford, 2008.
+
+\bibitem{coifman2006}
+R.~R.\ Coifman and S.~Lafon,
+``Diffusion maps,''
+\emph{Applied and Computational Harmonic Analysis}, vol.~21, no.~1, pp.~5--30, 2006. \url{https://doi.org/10.1016/j.acha.2006.04.006}.
+
+\bibitem{csiszar1991}
+I.~Csisz\'ar,
+``Why least squares and maximum entropy? An axiomatic approach to inference for linear inverse problems,''
+\emph{The Annals of Statistics}, vol.~19, no.~4, pp.~2032--2066, 1991. \url{https://doi.org/10.1214/aos/1176348364}.
+
+\bibitem{docarmo1992}
+M.~P.\ do~Carmo,
+\emph{Riemannian Geometry}.
+Birkh\"auser, Boston, 1992.
+
+\bibitem{einstein1916}
+A.~Einstein,
+\emph{Relativity: The Special and the General Theory}.
+Henry Holt, New York, 1916.
+
+\bibitem{forman2003}
+R.~Forman,
+``Bochner's method for cell complexes and combinatorial Ricci curvature,''
+\emph{Discrete \& Computational Geometry}, vol.~29, no.~3, pp.~323--374, 2003. \url{https://doi.org/10.1007/s00454-002-0743-x}.
+
+\bibitem{hermann1977}
+R.~Hermann and A.~J.\ Krener,
+``Nonlinear controllability and observability,''
+\emph{IEEE Transactions on Automatic Control}, vol.~22, no.~5, pp.~728--740, 1977. \url{https://doi.org/10.1109/TAC.1977.1101601}.
+
+\bibitem{horn2012}
+R.~A.\ Horn and C.~R.\ Johnson,
+\emph{Matrix Analysis}, 2nd~ed.
+Cambridge University Press, Cambridge, 2012.
+
+\bibitem{hutchins1995}
+E.~Hutchins,
+\emph{Cognition in the Wild}.
+MIT Press, Cambridge, MA, 1995.
+
+\bibitem{isidori1995}
+A.~Isidori,
+\emph{Nonlinear Control Systems}, 3rd~ed.
+Springer, London, 1995.
+
+\bibitem{jaynes2003}
+E.~T.\ Jaynes,
+\emph{Probability Theory: The Logic of Science}.
+Cambridge University Press, Cambridge, 2003.
+
+\bibitem{kahneman2011}
+D.~Kahneman,
+\emph{Thinking, Fast and Slow}.
+Farrar, Straus and Giroux, New York, 2011.
+
+\bibitem{kalman1960}
+R.~E.\ Kalman,
+``A new approach to linear filtering and prediction problems,''
+\emph{Journal of Basic Engineering}, vol.~82, no.~1, pp.~35--45, 1960. \url{https://doi.org/10.1115/1.3662552}.
+
+\bibitem{kant1781}
+I.~Kant,
+\emph{Critique of Pure Reason}.
+Hartknoch, Riga, 1781.
+
+\bibitem{katok1995}
+A.~Katok and B.~Hasselblatt,
+\emph{Introduction to the Modern Theory of Dynamical Systems}.
+Cambridge University Press, Cambridge, 1995.
+
+\bibitem{kuhn1962}
+T.~S.\ Kuhn,
+\emph{The Structure of Scientific Revolutions}.
+University of Chicago Press, Chicago, 1962.
+
+\bibitem{lakatos1976}
+I.~Lakatos,
+\emph{Proofs and Refutations: The Logic of Mathematical Discovery}.
+Cambridge University Press, Cambridge, 1976.
+
+\bibitem{latour2005}
+B.~Latour,
+\emph{Reassembling the Social: An Introduction to Actor-Network-Theory}.
+Oxford University Press, Oxford, 2005.
+
+\bibitem{lee2018}
+J.~M.\ Lee,
+\emph{Introduction to Riemannian Manifolds}, 2nd~ed.
+Springer, Cham, 2018.
+
+\bibitem{lott2009}
+J.~Lott and C.~Villani,
+``Ricci curvature for metric-measure spaces via optimal transport,''
+\emph{Annals of Mathematics}, vol.~169, no.~3, pp.~903--991, 2009. \url{https://doi.org/10.4007/annals.2009.169.903}.
+
+\bibitem{luenberger1971}
+D.~G.\ Luenberger,
+\emph{Introduction to Dynamic Systems: Theory, Models, and Applications}.
+Wiley, New York, 1971.
+
+\bibitem{merleauponty1945}
+M.~Merleau-Ponty,
+\emph{Phenomenology of Perception}.
+Gallimard, Paris, 1945.
+
+\bibitem{muller2018}
+J.~Z.\ Muller,
+\emph{The Tyranny of Metrics}.
+Princeton University Press, Princeton, NJ, 2018.
+
+\bibitem{ollivier2009}
+Y.~Ollivier,
+``Ricci curvature of Markov chains on metric spaces,''
+\emph{Journal of Functional Analysis}, vol.~256, no.~3, pp.~810--864, 2009. \url{https://doi.org/10.1016/j.jfa.2008.11.001}.
+
+\bibitem{o'neill1983}
+B.~O'Neill,
+\emph{Semi-Riemannian Geometry With Applications to Relativity}.
+Academic Press, New York, 1983.
+
+\bibitem{perrow1984}
+C.~Perrow,
+\emph{Normal Accidents: Living with High-Risk Technologies}.
+Basic Books, New York, 1984.
+
+\bibitem{petersen2006}
+P.~Petersen,
+\emph{Riemannian Geometry}, 2nd~ed.
+Springer, New York, 2006.
+
+\bibitem{poincare1902}
+H.~Poincar\'e,
+\emph{Science and Hypothesis}.
+Walter Scott Publishing, London, 1902.
+
+\bibitem{polanyi1966}
+M.~Polanyi,
+\emph{The Tacit Dimension}.
+University of Chicago Press, Chicago, 1966.
+
+\bibitem{riemann1854}
+B.~Riemann,
+``On the hypotheses which lie at the foundations of geometry,''
+Habilitationsvortrag, University of G\"ottingen, 1854.
+
+\bibitem{scott1998}
+J.~C.\ Scott,
+\emph{Seeing Like a State: How Certain Schemes to Improve the Human Condition Have Failed}.
+Yale University Press, New Haven, CT, 1998.
+
+\bibitem{shannon1948}
+C.~E.\ Shannon,
+``A mathematical theory of communication,''
+\emph{Bell System Technical Journal}, vol.~27, no.~3, pp.~379--423, 1948. \url{https://doi.org/10.1002/j.1538-7305.1948.tb01338.x}.
+
+\bibitem{spivak1999}
+M.~Spivak,
+\emph{A Comprehensive Introduction to Differential Geometry}, 3rd~ed.
+Publish or Perish, Houston, 1999.
+
+\bibitem{strogatz2015}
+S.~H.\ Strogatz,
+\emph{Nonlinear Dynamics and Chaos}, 2nd~ed.
+Westview Press, Boulder, CO, 2015.
+
+\bibitem{sturm2006a}
+K.-T.\ Sturm,
+``On the geometry of metric measure spaces. I,''
+\emph{Acta Mathematica}, vol.~196, no.~1, pp.~65--131, 2006. \url{https://doi.org/10.1007/s11511-006-0002-8}.
+
+\bibitem{vonluxburg2007}
+U.~von~Luxburg,
+``A tutorial on spectral clustering,''
+\emph{Statistics and Computing}, vol.~17, no.~4, pp.~395--416, 2007. \url{https://doi.org/10.1007/s11222-007-9033-z}.
+
+\bibitem{wiener1948}
+N.~Wiener,
+\emph{Cybernetics: Or Control and Communication in the Animal and the Machine}.
+MIT Press, Cambridge, MA, 1948.
+
+\end{thebibliography}
+
+\end{document}

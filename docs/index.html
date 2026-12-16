@@ -73,15 +73,16 @@
       <p>Resonance Systems / Invariant Dynamics · Read-Only Public Preprints &amp; Architectural RFCs</p>
     </div>
     <div class="tabs">
-      <button class="tab active" id="tab-rfc0002" onclick="selectRFC('rfc0002')">RFC-0002: Model Interface Gateway (E0/E1)</button>
+      <button class="tab active" id="tab-rfc0003" onclick="selectRFC('rfc0003')">RFC-0003: Perceptual Shadows v4.4 (E2)</button>
+      <button class="tab" id="tab-rfc0002" onclick="selectRFC('rfc0002')">RFC-0002: Model Interface Gateway (E0/E1)</button>
       <button class="tab" id="tab-rfc0001" onclick="selectRFC('rfc0001')">RFC-0001: Stochastic Mediation &amp; Edge-Wake (E0)</button>
     </div>
     <div class="actions">
-      <a class="btn btn-primary" id="direct-pdf" href="./Model_Interface_Gateway_Governed_Capability_Boundary_Nickens_2026.pdf" target="_blank" rel="noopener">Open Direct PDF</a>
-      <a class="btn" id="source-link" href="https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0002-model-interface-gateway">GitHub &amp; LaTeX</a>
+      <a class="btn btn-primary" id="direct-pdf" href="./Perceptual_Shadows_Limited_Observability_Nickens_2026.pdf" target="_blank" rel="noopener">Open Direct PDF</a>
+      <a class="btn" id="source-link" href="https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0003-perceptual-shadows">GitHub &amp; LaTeX</a>
     </div>
   </header>
-  <iframe id="viewer" src="./Model_Interface_Gateway_Governed_Capability_Boundary_Nickens_2026.pdf" title="RFC PDF Viewer"></iframe>
+  <iframe id="viewer" src="./Perceptual_Shadows_Limited_Observability_Nickens_2026.pdf" title="RFC PDF Viewer"></iframe>
   <script>
     const RFCS = {
       rfc0001: {
@@ -91,6 +92,10 @@
       rfc0002: {
         pdf: "./Model_Interface_Gateway_Governed_Capability_Boundary_Nickens_2026.pdf",
         src: "https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0002-model-interface-gateway"
+      },
+      rfc0003: {
+        pdf: "./Perceptual_Shadows_Limited_Observability_Nickens_2026.pdf",
+        src: "https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0003-perceptual-shadows"
       }
     };
     function selectRFC(key) {
@@ -99,11 +104,13 @@
       document.getElementById("viewer").src = item.pdf;
       document.getElementById("direct-pdf").href = item.pdf;
       document.getElementById("source-link").href = item.src;
-      document.getElementById("tab-rfc0001").classList.toggle("active", key === "rfc0001");
-      document.getElementById("tab-rfc0002").classList.toggle("active", key === "rfc0002");
+      Object.keys(RFCS).forEach(function (k) {
+        document.getElementById("tab-" + k).classList.toggle("active", k === key);
+      });
       history.replaceState(null, "", "#" + key);
     }
-    if (location.hash === "#rfc0001") selectRFC("rfc0001");
+    const initialKey = location.hash ? location.hash.slice(1) : "";
+    if (RFCS[initialKey]) selectRFC(initialKey);
   </script>
 </body>
 </html>

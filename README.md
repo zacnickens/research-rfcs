@@ -12,6 +12,17 @@ Public, read-only corpus of architectural requests for comment (RFCs), proposed 
 | :--- | :--- | :---: | :---: | :--- |
 | **RFC-0001** | [Inter-Level Stochastic Mediation and Predictive Edge-Wake Swarms: An Architectural RFC for Decision-Conditioned Hierarchical Modeling](rfcs/0001-stochastic-mediation-edge-swarms/) | `E0` | 11 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Inter_Level_Stochastic_Mediation_Edge_Swarms_Nickens_2026.pdf) · [**Release (`v0.2-rfc`)**](https://github.com/zacnickens/research-rfcs/releases/tag/v0.2-rfc) · [**LaTeX (`main.tex`)**](rfcs/0001-stochastic-mediation-edge-swarms/main.tex) |
 | **RFC-0002** | [Model Interface Gateway: Designing a Governed Capability Boundary Across Heterogeneous Transports](rfcs/0002-model-interface-gateway/) | `E0 / E1` | 35 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Model_Interface_Gateway_Governed_Capability_Boundary_Nickens_2026.pdf) · [**Release (`rfc-0002-v0.3`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0002-v0.3) · [**LaTeX (`main.tex`)**](rfcs/0002-model-interface-gateway/main.tex) |
+| **RFC-0003** | [Perceptual Shadows: Distortion of Local Navigational Guidance Under Limited Observability](rfcs/0003-perceptual-shadows/) | `E2` | 12 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Perceptual_Shadows_Limited_Observability_Nickens_2026.pdf) · [**Release (`rfc-0003-v4.4`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0003-v4.4) · [**LaTeX (`main.tex`)**](rfcs/0003-perceptual-shadows/main.tex) |
+
+---
+
+## RFC-0003 — Perceptual Shadows (`Public Preprint Draft v4.4`)
+
+- **Core thesis (`Stage E2`):** Formalizes a discrete *observability mesh* $G_o(t)$, a frame-conditioned *Mutual Observability Field* $\mathrm{MOF}_F(t)$, and a *Structural Observability Algorithm* ($\mathrm{SOA}_{F,\Theta}$) measuring how partial telemetry projections ($F \to F'$) induce navigational turbulence and systematic misdirection toward high-degree downstream intermediaries.
+- **Bounded empirical results & recorded negative controls:** Across a regenerated 64-trial synthetic service-mesh benchmark (16 stratified slices), the structural operator achieves unstratified MRR $M_{\mathrm{SO}} = 0.473$ vs. telemetry-only $M_{\mathrm{tel}} = 0.440$, beating random ($+0.423$), shuffled telemetry ($+0.154$), degree ($+0.136$), and shuffled anomaly ($+0.033$) controls—**while losing on average to time-permuted telemetry ($-0.099$) and the best single-channel baseline ($-0.106$), yielding a $1/64 = 0.015625$ strict all-controls gate** and exposing hub inflation ($R_{\mathrm{obs}} > 2.3$ on easy hubs vs. $24.4\%\text{--}48.7\%$ recovery on harder non-hub faults).
+- **Falsification & promotion target:** Beating both time-permuted and best-single-channel baselines on held-out non-hub slices under preregistered multi-seed runs and preserving $R_{\mathrm{obs}} > 0$ on real partial-telemetry incident replays.
+
+![RFC-0003 Figure 2: Stratified v4.4 Telemetry-Calibrated Recovery and Strict Gate](rfcs/0003-perceptual-shadows/assets/fig2_v44_recovery_and_strict_gate.png)
 
 ---
 
@@ -39,6 +50,7 @@ Public, read-only corpus of architectural requests for comment (RFCs), proposed 
 ```bash
 tectonic rfcs/0001-stochastic-mediation-edge-swarms/main.tex
 tectonic rfcs/0002-model-interface-gateway/main.tex
+tectonic rfcs/0003-perceptual-shadows/main.tex
 ```
 
 ## Read-Only Notice
