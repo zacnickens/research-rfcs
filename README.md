@@ -23,6 +23,9 @@ Public, read-only corpus of architectural requests for comment (RFCs), proposed 
 | **RFC-0003** | [Perceptual Shadows: Distortion of Local Navigational Guidance Under Limited Observability](rfcs/0003-perceptual-shadows/) | Preprint v4.4 | `E2` | 12 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Perceptual_Shadows_Limited_Observability_Nickens_2026.pdf) · [**Viewer**](https://zacnickens.github.io/research-rfcs/#rfc0003) · [**Release (`rfc-0003-v4.4`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0003-v4.4) · [**LaTeX**](rfcs/0003-perceptual-shadows/main.tex) |
 | **RFC-0005** | [Knowledge as Replicable Geometry: Neural Tomography, Replicator Dynamics, and the Emergence of Behavior in Complex Intelligent Systems](rfcs/0005-knowledge-replicable-geometry/) | Draft 2.3 | `E0` | 36 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Knowledge_as_Replicable_Geometry_Nickens_2026.pdf) · [**Viewer**](https://zacnickens.github.io/research-rfcs/#rfc0005) · [**Release (`rfc-0005-v2.3`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0005-v2.3) · [**LaTeX**](rfcs/0005-knowledge-replicable-geometry/main.tex) |
 | **RFC-0007** | [Structural Observability Under Computational Irreducibility: Observer Frames, Computational Shadows, and Validated Reducibility Atlases](rfcs/0007-so-computational-irreducibility/) | Draft 3 | `E0` | 33 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Structural_Observability_Under_Computational_Irreducibility_Nickens_2026.pdf) · [**Viewer**](https://zacnickens.github.io/research-rfcs/#rfc0007) · [**Release (`rfc-0007-draft3`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0007-draft3) · [**LaTeX**](rfcs/0007-so-computational-irreducibility/main.tex) |
+| **RFC-0008** | [Epistemic Arrays: A Frame-Preserving Architecture for Executable Scholarly Inference](rfcs/0008-epistemic-arrays/) | WP v0.2 | `E0` | 55 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Epistemic_Arrays_Frame_Preserving_Architecture_Nickens_2026.pdf) · [**Viewer**](https://zacnickens.github.io/research-rfcs/#rfc0008) · [**Release (`rfc-0008-v0.2`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0008-v0.2) |
+| **RFC-0009** | [Predictive Holographic Fields over Epistemic Arrays (G2 not promoted)](rfcs/0009-predictive-holographic-fields/) | WP v0.6 | `E1 / E2` | 89 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Predictive_Holographic_Fields_over_Epistemic_Arrays_Nickens_2026.pdf) · [**Viewer**](https://zacnickens.github.io/research-rfcs/#rfc0009) · [**Release (`rfc-0009-v0.6`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0009-v0.6) |
+| **RFC-0010** | [SOA Geometry Realizations and Compiler Contracts](rfcs/0010-soa-geometry-realizations/) | v1.0-draft | `E0 / E1` | 6 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/SOA_Geometry_Realizations_and_Compiler_Contracts_Nickens_2026.pdf) · [**Viewer**](https://zacnickens.github.io/research-rfcs/#rfc0010) · [**Release (`rfc-0010-v1.0-draft`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0010-v1.0-draft) · [**LaTeX**](rfcs/0010-soa-geometry-realizations/main.tex) |
 
 ## Series III — Complex Systems, Epistemic Compute & Risk Geometry
 
@@ -31,6 +34,10 @@ Public, read-only corpus of architectural requests for comment (RFCs), proposed 
 | **RFC-0006** | [Toward a Theory of System Resonance: Structural Pressure, Friction, Reducibility, and Bounded Resonance Episodes](rfcs/0006-system-resonance/) | Draft 2.0 | `E0 / E1 / E2` | 51 | [**Inline PDF**](https://zacnickens.github.io/research-rfcs/Toward_a_Theory_of_System_Resonance_Nickens_2026.pdf) · [**Viewer**](https://zacnickens.github.io/research-rfcs/#rfc0006) · [**Release (`rfc-0006-v2.0`)**](https://github.com/zacnickens/research-rfcs/releases/tag/rfc-0006-v2.0) · [**LaTeX**](rfcs/0006-system-resonance/main.tex) |
 
 ---
+
+## Notes
+
+RFC-0008 and RFC-0009 are published as PDF-only editions (no LaTeX source). RFC-0011 (Distributed Knowledge Mesh) is withheld pending a rewrite as a bounded E2 note.
 
 ## Wave 1 Highlights (`RFC-0004` through `RFC-0007`)
 

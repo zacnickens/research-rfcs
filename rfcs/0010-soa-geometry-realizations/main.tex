@@ -1,0 +1,379 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{xcolor}
+
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+
+\newtheorem{definition}{Definition}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{invariant}{Invariant}[section]
+\newtheorem{requirement}{Requirement}[section]
+
+\DeclareMathOperator{\MOF}{MOF}
+\DeclareMathOperator{\SOA}{SOA}
+\DeclareMathOperator{\PT}{PT}
+\DeclareMathOperator{\Log}{Log}
+\DeclareMathOperator{\Exp}{Exp}
+\DeclareMathOperator{\Compile}{Compile}
+\DeclareMathOperator{\Digest}{Digest}
+
+\title{SOA Geometry Realizations and Compiler Contracts\\
+\large Normative Candidate Supplement to Structural Observability v0.2}
+\author{Zachary C. Nickens\\Resonance Systems / Invariant Dynamics --- RFC-0010}
+\date{v1.0-draft, 2026-08-20 (public RFC edition: 16 December 2026)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document is the M1 normative candidate supplement for SOA v1.0.  It
+introduces explicit observer-frame declarations, geometry realizations,
+tangent-space and transport semantics, compiler ownership, deterministic
+plans, typed failure, evidence ceilings, and authority boundaries.  It is
+additive to the canonical Structural Observability v0.2 definition.  It does
+not redefine the Mutual Observability Field as a manifold and does not modify
+the meaning of the legacy SOA algorithm or its four canonical record
+families.  The supplement becomes normative only after architecture and
+mathematical review; until then, it is a reviewable contract candidate.
+\end{abstract}
+
+\begin{center}\fbox{\parbox{0.94\textwidth}{\small
+\textbf{Executive TL;DR (Stage E0/E1 --- normative \emph{candidate} contract only).}
+\emph{Specifies:} explicit \texttt{ObserverFrameSpec} and \texttt{GeometrySpec} declarations, tangent/transport semantics, compiler ownership, deterministic plans, typed failure, evidence ceilings.
+\emph{Does not:} redefine the MOF as a manifold, change legacy SOA semantics, or assert that any system has smooth manifold structure.
+\emph{Status:} not normative until architecture and mathematical review; all declarations and receipts carry \texttt{authority = NO\_AUTHORITY}. No empirical result is claimed.}}\end{center}
+
+
+\section{Status, source authority, and normative language}
+
+The canonical v0.2 formal specification remains the authority for Structural
+Observability, observer-frame admissibility, the Mutual Observability Field,
+the Structural Observability Algorithm, calibration guards, controls, and
+claim boundaries.  The frozen v0.x software and golden vectors remain the
+compatibility authority for legacy behavior.
+
+The words \textbf{MUST}, \textbf{MUST NOT}, \textbf{SHOULD}, and
+\textbf{MAY} describe requirements for a conforming v1 implementation.  They
+do not assert that any particular graph, vector representation, or empirical
+system possesses smooth manifold structure.
+
+\begin{invariant}[Canonical SOA and MOF semantics]
+For an admissible observer frame $\mathcal{F}$, the Mutual Observability Field
+remains the discrete, frame-conditioned object
+\[
+\MOF_{\mathcal{F}}(t)=
+(V,S_{\mathcal{F}},\Phi_{\mathcal{F}},N_{\mathcal{F}},
+U_{\mathcal{F}},D_{\mathcal{F}}).
+\]
+No smoothness assumption is required.  A geometry realization supplies
+operations used to construct or compare components of this object; it does
+not replace the object or its semantics.
+\end{invariant}
+
+\begin{invariant}[Canonical outputs]
+\leavevmode\par
+The scientific output families remain \texttt{MOFRecord},
+\texttt{RankingRecord}, \texttt{CalibrationRecord}, and
+\texttt{ShadowRecord}.  Geometry, compilation, execution, switching, and
+compatibility receipts are additive sidecars and MUST NOT silently change a
+canonical record's meaning.
+\end{invariant}
+
+\begin{invariant}[No authority]
+All SOA/OFS-originated declarations, plans, and receipts carry
+\texttt{authority = NO\_AUTHORITY}.  Compiler success, numerical validity,
+scientific evidence, and action permission are independent axes.
+\end{invariant}
+
+\section{Observer-frame declaration}
+
+\begin{definition}[ObserverFrameSpec]
+An \texttt{ObserverFrameSpec} is an immutable, content-addressed authoring
+declaration
+\[
+\mathfrak{F}=(I,S,Q,P,A,R,G,N,U,D,C,F,\nu,\rho,B,\Sigma,M,L,E,H),
+\]
+where the components identify the frame and system; scope and time; query;
+projection; affinity; representation; geometry; neighborhoods; potential;
+operator family; controls; fallback routes; numerical policy; resolution
+policy; compute budget; uncertainty; missingness; lineage; evidence ceiling;
+and authority.  The machine-readable schema is
+\texttt{soa-observer-frame-spec.v1.0}.
+\end{definition}
+
+Projection, representation, and geometry are distinct declaration fields.
+An embedding, chart, or vector-valued feature map MUST NOT be interpreted as
+evidence of intrinsic manifold structure.
+
+\begin{definition}[GeometrySpec]
+A \texttt{GeometrySpec} is an immutable declaration
+\[
+\mathfrak{G}=(k,b,v,\mathcal{C},\Omega_c,g,\nabla,\Gamma,K,
+\Omega_v,e,h,c,I),
+\]
+where $k$ is the geometry kind, $b$ and $v$ identify a backend and version,
+$\mathcal{C}$ is the required capability set, $\Omega_c$ is the coordinate
+domain, $g$ is an optional metric specification, $\nabla$ an optional
+connection, $\Gamma$ a path policy, $K$ a curvature request, $\Omega_v$ the
+validity domain, $e,h,c$ estimator and calibration references, and $I$ the
+invalidation conditions.  The machine-readable schema is
+\texttt{soa-geometry-spec.v1.0}.
+\end{definition}
+
+\begin{definition}[Canonical declaration digest]
+Let $J(x)$ be finite canonical JSON with sorted keys, compact separators, no
+NaN or infinity, and versioned field names.  For a declaration $x$ whose
+content-digest field is omitted, define
+\[
+\Digest(x)=\operatorname{SHA256}(J(x)).
+\]
+Nested declarations retain their own digest and are included in the parent
+digest.  Mutable counters, runtime telemetry, and external labels that are
+not part of the declaration MUST NOT enter this digest.
+\end{definition}
+
+\begin{requirement}[Fail-closed declaration]
+A declaration with an unknown field, unknown schema version, non-finite
+number, digest mismatch, generic fallback, incomplete intrinsic contract, or
+authority other than \texttt{NO\_AUTHORITY} MUST be rejected before compiler
+lowering.  Rejection MUST preserve a typed reason; it MUST NOT repair the
+declaration by inserting plausible defaults.
+\end{requirement}
+
+\section{Geometry realizations}
+
+\begin{definition}[Geometry realization]
+A geometry realization is a declared binding
+\[
+\mathcal{R}_{\mathfrak{G}}:
+\mathcal{O}_{\mathrm{semantic}}\longrightarrow
+\mathcal{O}_{\mathrm{implementation}},
+\]
+from required semantic capabilities to versioned algorithms over a declared
+validity domain.  A realization result has a status in
+\[
+\{\texttt{VALID},\texttt{INVALID},\texttt{NOT\_EVALUATED},
+\texttt{ABSTAINED}\}.
+\]
+Only \texttt{VALID} results carry a value.  Other statuses carry reasons,
+diagnostics, and retained counterevidence.
+\end{definition}
+
+Required semantic capabilities MAY include distance, pairwise affinity,
+neighborhoods, local coordinates, direction comparison, and a mean.  Tangent
+construction, inner product, logarithmic and exponential maps, geodesics,
+transport, and curvature are optional capabilities whose absence is detected
+at compile time when requested.
+
+\subsection{Graph/discrete realization}
+
+The graph/discrete realization treats nodes, affinities, weighted paths,
+transition operators, components, and discrete neighborhoods as native.
+Disconnected components and empty neighborhoods remain valid structural
+states.  A graph-curvature diagnostic, if present, MUST be named as a graph
+diagnostic and MUST NOT be aliased to Riemann curvature.
+
+\subsection{Vector/Euclidean realization}
+
+The vector/Euclidean realization operates in a declared shared vector space
+with a common basis.  In strict legacy mode it preserves the frozen NumPy
+algorithms, normalization, tie policy, seeds, controls, nullability, and
+serialization.  Ordinary vector differences and cosine comparisons are
+valid only because the realization declares a common ambient space.  The
+flat connection identifies tangent spaces and makes transport the identity.
+
+\subsection{Riemannian/intrinsic realization}
+
+The Riemannian/intrinsic realization is optional and local unless a broader
+validity result is explicitly established.  It requires:
+
+\begin{enumerate}[nosep]
+  \item typed points and a declared coordinate domain;
+  \item a finite symmetric positive-definite metric on the evaluation domain;
+  \item a declared connection and its assumptions;
+  \item a path-selection rule and cut-locus, singularity, disconnectedness,
+        and non-convergence behavior;
+  \item conditioning, solver, residual, and uncertainty policy; and
+  \item a declaration that manifold status is a model assumption or a bounded
+        empirical result.
+\end{enumerate}
+
+If curvature is requested, the frame also requires an estimator identity and
+digest, calibration reference and domain, uncertainty representation, and
+invalidation conditions.  Curvature MUST NOT be emitted as a successful zero
+when it was unsupported, unstable, or not evaluated.
+
+\section{Typed tangent spaces and parallel transport}
+
+\begin{definition}[Typed tangent vector]
+A tangent vector is a tuple
+\[
+u_p=(p,u,\chi,g,\nabla,\mathfrak{F}),\qquad u\in T_p\mathcal{M},
+\]
+containing the base-point, coordinates, chart identity, metric digest,
+connection digest, and observer-frame digest.  Two tangent vectors are
+directly addable, subtractable, or comparable only when these identities are
+compatible.
+\end{definition}
+
+Let $u_p\in T_p\mathcal{M}$ and $v_q\in T_q\mathcal{M}$.  They do not inhabit
+the same vector space when $p\ne q$.  For a declared path $\gamma:p\to q$ and
+connection $\nabla$, comparison at $q$ requires
+\[
+\PT^{\nabla}_{\gamma}(u_p)\in T_q\mathcal{M}.
+\]
+The intrinsic discrepancy is
+\[
+\Delta_g(u_p,v_q;\gamma)=
+\left\|v_q-\PT^{\nabla}_{\gamma}(u_p)\right\|_{g_q}.
+\]
+When both vectors have nonzero norm, an angular inconsistency is
+\[
+I_g(u_p,v_q;\gamma)=1-
+\frac{\langle\PT^{\nabla}_{\gamma}(u_p),v_q\rangle_{g_q}}
+{\|\PT^{\nabla}_{\gamma}(u_p)\|_{g_q}\|v_q\|_{g_q}}.
+\]
+
+\begin{requirement}[Path-qualified transport]
+A transport cache key MUST include at least the frame, metric, connection,
+path, source and target points, tangent basis, solver version, and tolerance.
+Endpoint-only cache identity is invalid unless the declared realization proves
+path independence over the relevant domain.
+\end{requirement}
+
+For a loop $\gamma$ based at $p$, the holonomy validation surface is
+\[
+h(\gamma,u_p)=\|\PT^{\nabla}_{\gamma}(u_p)-u_p\|_{g_p}.
+\]
+This quantity is an implementation-conformance diagnostic.  It is not by
+itself evidence that empirical noise is curvature.
+
+\section{Flat limiting contract}
+
+For a constant Euclidean metric and its flat connection,
+\[
+\PT_\gamma(u)=u,\qquad
+\Log_p(q)=q-p,\qquad
+\Exp_p(u)=p+u,\qquad
+d_g(p,q)=\|q-p\|_2.
+\]
+An intrinsic backend MUST converge to the vector realization on frozen flat
+fixtures within an approved numerical tolerance.  Failure of this limiting
+contract blocks the intrinsic backend; it does not relax the legacy baseline.
+
+\begin{proposition}[Realization does not redefine MOF]
+Selecting graph, vector, or intrinsic operations changes the declared method
+by which frame components are constructed or compared.  It does not change
+the type of $\MOF_{\mathcal{F}}(t)$.
+\end{proposition}
+
+\begin{proof}
+The geometry realization binds semantic operations used by
+$S_{\mathcal{F}}$, $\Phi_{\mathcal{F}}$, $N_{\mathcal{F}}$, or declared
+diagnostics.  The codomain of the SOA kernel remains the same six-component
+frame-conditioned field and four canonical output families.  Therefore the
+realization is an implementation choice under the frame, not a replacement
+definition of the field.
+\end{proof}
+
+\section{Kernel and compiler boundary}
+
+The SOA kernel owns projection, affinity construction and normalization,
+representation construction, neighborhoods, diagnostic potential, pre-
+operator MOF construction, operators, ranking, controls, calibration, shadow
+diagnostics, and canonical record emission.
+
+The compiler owns declaration validation, capability resolution,
+representation selection, deterministic algorithm binding, numerical and
+budget checks, fallback-route validation, and serializable plan generation.
+The compiler MUST NOT change a semantic stage, control suite, calibration
+rule, claim class, missing-value disposition, or authority.
+
+\begin{definition}[SOAPlan]
+Given a mesh contract $M$, observer-frame declaration $\mathfrak{F}$, and
+compiler policy $\Pi$, a compiler plan is
+\[
+\mathsf{P}=\Compile(M,\mathfrak{F},\Pi).
+\]
+It binds every required semantic operation to one versioned implementation,
+records budgets and failure routes, and carries digests for its inputs and
+content.  Equivalent immutable inputs under the same compiler version MUST
+produce byte-identical canonical plans or a typed rejection.
+\end{definition}
+
+\begin{requirement}[Capability completeness]
+Every operation required by the frame and semantic kernel MUST have exactly
+one valid binding.  Missing, ambiguous, or incompatible bindings reject the
+plan.  A compiler MUST NOT substitute Euclidean arithmetic for missing
+intrinsic transport or return zero for an unsupported curvature operation.
+\end{requirement}
+
+\begin{requirement}[Budget integrity]
+Compute limits are part of the plan contract.  A budget failure MAY select a
+separately declared lower-resolution plan, but MUST NOT silently reduce
+controls, weaken precision, change claim gates, or mix epochs.
+\end{requirement}
+
+\section{Legacy compatibility}
+
+The stable compatibility entry point remains
+\[
+\texttt{run\_soa(mesh, config)}\longrightarrow\texttt{SOAResult}.
+\]
+It selects strict legacy behavior.  A future
+\texttt{LegacyFrameAdapter.from\_v0} MUST produce a vector/Euclidean,
+legacy-pinned observer-frame declaration without adding geometry-sensitive
+behavior.  Reverse conversion is valid only when every v1 capability is
+representable in v0.2; otherwise it returns \texttt{NOT\_REPRESENTABLE}.
+
+\begin{invariant}[Compatibility precedence]
+The frozen v0.x output, API, CLI, nullability, ranking, controls, gate, and
+serialization comparisons remain blocking.  No backend, compiler, or schema
+novelty can outweigh a failed compatibility gate.
+\end{invariant}
+
+\section{Failure, abstention, and evidence}
+
+Failures are retained evidence.  At minimum the system distinguishes schema
+or digest mismatch, unsupported capability, invalid metric, ill-conditioning,
+ambiguous path, transport non-convergence, disconnectedness, missing
+coordinates, stale cache, budget breach, timeout, mixed epoch, legacy
+regression, provenance failure, and authority leakage.
+
+A predeclared fallback is permitted only for its named failure classes and is
+recorded as a different realization.  A fallback does not retroactively make
+the failed operation valid.  Rollback changes activation state; it does not
+delete failure receipts, counterevidence, or prior immutable records.
+
+Evidence classes remain ordered by claim ceiling, not by numerical resolution:
+contract conformance, synthetic conformance or utility, bounded scientific
+support, production observation, and action authority are separate.  Evidence
+MUST NOT flow upward automatically.
+
+\section{Non-claims and review gates}
+
+This supplement and its implementation artifacts do not establish that:
+
+\begin{itemize}[nosep]
+  \item every observability mesh is a smooth manifold;
+  \item chart divergence or apparent noise is Riemannian curvature;
+  \item an intrinsic backend improves a downstream task;
+  \item a compiler plan is scientific validation;
+  \item synthetic conformance transfers to a real incident or neural system;
+  \item adaptive activation is safe; or
+  \item any SOA/OFS result authorizes an action.
+\end{itemize}
+
+\enlargethispage{4\baselineskip}
+This candidate advances only when review confirms: no canonical redefinition;
+schema/model agreement; explicit intrinsic validity and transport semantics;
+deterministic digest behavior; fail-closed capability, fallback, budget, and
+authority rules; and exact legacy compatibility.  Backend extraction remains
+out of scope until this review gate is accepted.
+
+\end{document}
