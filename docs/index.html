@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RFC-0001: Inter-Level Stochastic Mediation &amp; Predictive Edge-Wake Swarms — Zachary C. Nickens</title>
+  <title>Research RFCs &amp; Architectural Specifications — Zachary C. Nickens</title>
   <style>
     :root { color-scheme: light; }
     body {
@@ -18,7 +18,7 @@
     header {
       background: #ffffff;
       border-bottom: 1px solid #d0d7de;
-      padding: 12px 20px;
+      padding: 10px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -26,7 +26,7 @@
       gap: 12px;
     }
     .title-block h1 {
-      font-size: 16px;
+      font-size: 15px;
       margin: 0;
       font-weight: 600;
     }
@@ -35,12 +35,13 @@
       margin: 2px 0 0;
       color: #57606a;
     }
-    .actions {
+    .tabs, .actions {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
-    .btn {
+    button.tab, a.btn {
       display: inline-block;
       padding: 6px 12px;
       font-size: 13px;
@@ -50,8 +51,9 @@
       border: 1px solid #d0d7de;
       background: #f6f8fa;
       color: #24292f;
+      cursor: pointer;
     }
-    .btn-primary {
+    button.tab.active, a.btn-primary {
       background: #1f2328;
       color: #ffffff;
       border-color: #1f2328;
@@ -67,15 +69,41 @@
 <body>
   <header>
     <div class="title-block">
-      <h1>RFC-0001: Inter-Level Stochastic Mediation &amp; Predictive Edge-Wake Swarms (Draft v2)</h1>
-      <p>Zachary C. Nickens · Resonance Systems / Invariant Dynamics · Evidence Class: E0 (Proposed Formalism)</p>
+      <h1>Research RFC Corpus — Zachary C. Nickens</h1>
+      <p>Resonance Systems / Invariant Dynamics · Read-Only Public Preprints &amp; Architectural RFCs</p>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="tab-rfc0002" onclick="selectRFC('rfc0002')">RFC-0002: Model Interface Gateway (E0/E1)</button>
+      <button class="tab" id="tab-rfc0001" onclick="selectRFC('rfc0001')">RFC-0001: Stochastic Mediation &amp; Edge-Wake (E0)</button>
     </div>
     <div class="actions">
-      <a class="btn btn-primary" href="./Inter_Level_Stochastic_Mediation_Edge_Swarms_Nickens_2026.pdf" target="_blank" rel="noopener">Open Direct PDF</a>
-      <a class="btn" href="https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0001-stochastic-mediation-edge-swarms">GitHub &amp; LaTeX Source</a>
-      <a class="btn" href="https://github.com/zacnickens/research-rfcs/releases/tag/v0.2-rfc">Release v0.2-rfc</a>
+      <a class="btn btn-primary" id="direct-pdf" href="./Model_Interface_Gateway_Governed_Capability_Boundary_Nickens_2026.pdf" target="_blank" rel="noopener">Open Direct PDF</a>
+      <a class="btn" id="source-link" href="https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0002-model-interface-gateway">GitHub &amp; LaTeX</a>
     </div>
   </header>
-  <iframe src="./Inter_Level_Stochastic_Mediation_Edge_Swarms_Nickens_2026.pdf" title="RFC-0001 PDF"></iframe>
+  <iframe id="viewer" src="./Model_Interface_Gateway_Governed_Capability_Boundary_Nickens_2026.pdf" title="RFC PDF Viewer"></iframe>
+  <script>
+    const RFCS = {
+      rfc0001: {
+        pdf: "./Inter_Level_Stochastic_Mediation_Edge_Swarms_Nickens_2026.pdf",
+        src: "https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0001-stochastic-mediation-edge-swarms"
+      },
+      rfc0002: {
+        pdf: "./Model_Interface_Gateway_Governed_Capability_Boundary_Nickens_2026.pdf",
+        src: "https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0002-model-interface-gateway"
+      }
+    };
+    function selectRFC(key) {
+      const item = RFCS[key];
+      if (!item) return;
+      document.getElementById("viewer").src = item.pdf;
+      document.getElementById("direct-pdf").href = item.pdf;
+      document.getElementById("source-link").href = item.src;
+      document.getElementById("tab-rfc0001").classList.toggle("active", key === "rfc0001");
+      document.getElementById("tab-rfc0002").classList.toggle("active", key === "rfc0002");
+      history.replaceState(null, "", "#" + key);
+    }
+    if (location.hash === "#rfc0001") selectRFC("rfc0001");
+  </script>
 </body>
 </html>
