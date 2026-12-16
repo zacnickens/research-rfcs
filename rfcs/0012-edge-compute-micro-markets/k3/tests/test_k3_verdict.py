@@ -1,6 +1,6 @@
 """The K3 decision function and bootstrap lower confidence bound."""
 
-from edge_market.simulation import bootstrap_lcb, k3_verdict
+from edge_market.simulation import bootstrap_lcb, k3_verdict, monotone_scaling
 
 BASE = dict(delta64=0.15, lcb64=0.05, monotone=True, clearing_ms_p50=1.0,
             violations=0, oracle_gap=0.10, random_beats_static=False,
@@ -52,3 +52,9 @@ def test_bootstrap_lcb_properties():
     assert abs(constant - 0.1) < 1e-9
     noisy = bootstrap_lcb([0.0, 0.2] * 25, resamples=300)
     assert noisy < 0.1
+
+
+def test_monotone_scaling_covers_every_node_count():
+    assert monotone_scaling({1: 0.0, 4: 0.1, 16: 0.2, 64: 0.3})
+    assert not monotone_scaling({1: 0.0, 4: -0.36, 16: -0.38, 64: 0.52, 256: 0.62})
+    assert monotone_scaling({1: 0.2, 4: 0.1}, tolerance=0.15)

@@ -31,7 +31,9 @@ _COMPUTE_S = {"sde": 2.0, "xgb": 0.5, "kan": 1.5, "aci": 0.25}
 
 _SIGNAL_CAPABILITY = (
     ("vibration", "sde"), ("temperature", "sde"), ("process", "sde"), ("flow", "sde"),
+    ("pressure", "sde"),
     ("inspection", "kan"), ("thermal", "kan"), ("motion", "kan"), ("visual", "kan"),
+    ("efficiency", "kan"), ("degradation", "kan"),
     ("alarm", "xgb"), ("status", "xgb"), ("run", "xgb"), ("discrete", "xgb"),
     ("confidence", "aci"), ("calibration", "aci"), ("coverage", "aci"),
 )

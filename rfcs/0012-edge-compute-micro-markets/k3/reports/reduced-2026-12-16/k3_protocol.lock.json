@@ -1,0 +1,11 @@
+{
+  "source": "refinery",
+  "nodes": [1, 4, 16, 64, 256],
+  "traces": 100,
+  "horizon_s": 2400.0,
+  "epoch_s": 60.0,
+  "power_cap_w_per_node": 6.0,
+  "seed": 0,
+  "adapter_version": "refinery-run.v1",
+  "protocol_class": "reduced"
+}

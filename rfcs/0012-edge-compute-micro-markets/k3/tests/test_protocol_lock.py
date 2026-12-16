@@ -15,7 +15,8 @@ def _args(**overrides) -> SimpleNamespace:
 def _lock(**overrides) -> dict:
     base = dict(source="refinery", nodes=[1, 4, 16, 64, 256], traces=100,
                 horizon_s=900.0, epoch_s=60.0, power_cap_w_per_node=6.0,
-                seed=0, adapter_version="refinery-run.v1")
+                seed=0, adapter_version="refinery-run.v1",
+                protocol_class="reduced")
     base.update(overrides)
     return base
 
@@ -44,3 +45,13 @@ def test_hawkes_source_is_rejected_for_a_verdict():
 def test_unknown_adapter_version_is_rejected():
     ok, why = _lock_matches(_lock(adapter_version="refinery-run.v0"), _args())
     assert not ok and "adapter version" in why
+
+
+def test_full_protocol_requires_thirty_day_traces():
+    ok, why = _lock_matches(_lock(protocol_class="full"), _args())
+    assert not ok and "30-day" in why
+
+
+def test_unknown_protocol_class_is_rejected():
+    ok, why = _lock_matches(_lock(protocol_class="vibes"), _args())
+    assert not ok and "protocol class" in why

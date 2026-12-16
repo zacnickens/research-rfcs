@@ -303,7 +303,7 @@ A reference harness accompanies this RFC in \texttt{k3/}. It implements the clea
 
 The harness also contains a pinned, non-vendoring \texttt{RefineryRunSource} adapter over a refinery pump-demo run directory. It consumes only operational \texttt{Observation.v1} records from \texttt{observations.jsonl}; it never reads \texttt{evaluation/}, fault labels, or simulator ground truth, and the \texttt{refinery\_sim} package is neither imported nor copied. Provenance (source path, revision, contract version, consumed fields, excluded artifacts) is recorded alongside the harness.
 
-A \texttt{K3} verdict is gated on an explicit protocol lock that freezes source, node grid, trace count, horizon, epoch, power cap, and seed. Supplying a lock is a pre-registration act by the researcher; the harness verifies consistency and reports the lock hash, not the lock's scientific legitimacy. Without a matching lock, the verdict is \texttt{EXPLORATORY}.
+A \texttt{K3} verdict is gated on an explicit protocol lock that freezes source, node grid, trace count, horizon, epoch, power cap, seed, and protocol class. Supplying a lock is a pre-registration act by the researcher; the harness verifies consistency and reports the lock hash, not the lock's scientific legitimacy. A \texttt{reduced} lock labels any verdict as reduced; a \texttt{full} lock requires 30-day traces. Without a matching lock, the verdict is \texttt{EXPLORATORY}.
 
 \subsection{What Is Not Tested Here}
 

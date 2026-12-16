@@ -65,11 +65,12 @@ Requires only Python 3.11+ and pytest. The `--nodes 256 --traces 100` cell is sl
   "epoch_s": 60.0,
   "power_cap_w_per_node": 6.0,
   "seed": 0,
-  "adapter_version": "refinery-run.v1"
+  "adapter_version": "refinery-run.v1",
+  "protocol_class": "reduced"
 }
 ```
 
-The runner verifies every field against the invocation, requires `N=256` and at least 100 traces, hashes the lock file, and records the hash in the JSON report. Supplying a lock is an explicit pre-registration act; the harness verifies consistency, not the lock's scientific legitimacy.
+The runner verifies every field against the invocation, requires `N=256` and at least 100 traces, hashes the lock file, and records the hash in the JSON report. Supplying a lock is an explicit pre-registration act; the harness verifies consistency, not the lock's scientific legitimacy. A `full` lock additionally requires at least 30-day traces to match the RFC's pre-registration; a `reduced` lock labels any verdict `[REDUCED PROTOCOL]`.
 
 ## Reading the output
 

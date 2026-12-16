@@ -15,7 +15,8 @@ import statistics
 from pathlib import Path
 
 from edge_market.simulation import (
-    POLICIES, SimConfig, bootstrap_lcb, k3_verdict, paired_deltas, run_grid,
+    POLICIES, SimConfig, bootstrap_lcb, k3_verdict, monotone_scaling, paired_deltas,
+    run_grid,
 )
 from edge_market.sources import RefineryRunSource
 
@@ -26,7 +27,7 @@ def _mean(xs):
 
 def _lock_matches(lock: dict, args: argparse.Namespace) -> tuple[bool, str]:
     required = ("source", "nodes", "traces", "horizon_s", "epoch_s",
-                "power_cap_w_per_node", "seed", "adapter_version")
+                "power_cap_w_per_node", "seed", "adapter_version", "protocol_class")
     missing = [k for k in required if k not in lock]
     if missing:
         return False, f"lock missing fields {missing}"
@@ -44,6 +45,10 @@ def _lock_matches(lock: dict, args: argparse.Namespace) -> tuple[bool, str]:
             return False, f"lock {key}={lock[key]!r} does not match run {value!r}"
     if lock["adapter_version"] != "refinery-run.v1":
         return False, f"unsupported adapter version {lock['adapter_version']!r}"
+    if lock["protocol_class"] not in ("reduced", "full"):
+        return False, f"unknown protocol class {lock['protocol_class']!r}"
+    if lock["protocol_class"] == "full" and args.horizon < 30 * 86400:
+        return False, "a full-protocol lock requires at least 30-day traces"
     if args.source != "refinery":
         return False, "a K3 verdict requires --source refinery"
     if 256 not in args.nodes or args.traces < 100:
@@ -77,13 +82,16 @@ def main() -> int:
 
     preregistered = False
     lock_sha256 = None
+    protocol_class = None
     if args.protocol_lock:
         raw = Path(args.protocol_lock).read_bytes()
         lock_sha256 = hashlib.sha256(raw).hexdigest()
-        ok, why = _lock_matches(json.loads(raw), args)
+        lock = json.loads(raw)
+        ok, why = _lock_matches(lock, args)
         if not ok:
             ap.error(f"protocol lock rejected: {why}")
         preregistered = True
+        protocol_class = lock["protocol_class"]
 
     print("=" * 78)
     print("K3 HARNESS RUN - " + ("PROTOCOL-LOCKED" if preregistered else "EXPLORATORY"))
@@ -92,7 +100,7 @@ def main() -> int:
         print("verdict is EXPLORATORY: no matching --protocol-lock "
               "(pre-registration is an explicit act, not a default).")
     else:
-        print(f"protocol lock sha256: {lock_sha256}")
+        print(f"protocol lock sha256: {lock_sha256} (class: {protocol_class})")
     print("=" * 78)
 
     cfg = SimConfig(n_nodes=args.nodes[0], seed=args.seed, horizon_s=args.horizon,
@@ -132,8 +140,7 @@ def main() -> int:
     oracle_gap = 1.0 - oracle_cost / max(1e-9, static_cost)
     random_beats = random_cost < static_cost
 
-    scaled = sorted(n for n in args.nodes if n >= 16)
-    monotone = all(deltas[b] >= deltas[a] - 0.01 for a, b in zip(scaled, scaled[1:]))
+    monotone = monotone_scaling(deltas)
     violations = sum(row["violations"] for row in summary.values())
     clear_ms = summary[f"{ref}:market"]["clearing_ms_p50"]
 
@@ -148,7 +155,9 @@ def main() -> int:
     print(f"\nGate inputs at N={ref}: delta={deltas[ref]:+.3f} LCB99={lcbs[ref]:+.3f} "
           f"monotone={monotone} clear_ms={clear_ms:.2f} violations={violations}")
     print(f"Oracle gap vs static: {oracle_gap:+.3f}  random beats static: {random_beats}")
-    print(f"Verdict: {verdict}")
+    suffix = (" [REDUCED PROTOCOL - not the RFC's 30-day pre-registration]"
+              if protocol_class == "reduced" else "")
+    print(f"Verdict: {verdict}{suffix}")
 
     if args.json:
         with open(args.json, "w") as fh:
@@ -163,6 +172,7 @@ def main() -> int:
                     "violations": violations, "clearing_ms_p50": clear_ms,
                 },
                 "verdict": verdict,
+                "protocol_class": protocol_class,
                 "protocol_lock_sha256": lock_sha256,
                 "evidence_class": ("E0 harness; H1-H3 NOT_EVALUATED"
                                    if verdict == "EXPLORATORY"

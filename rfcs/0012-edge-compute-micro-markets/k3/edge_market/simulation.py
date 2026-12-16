@@ -374,6 +374,12 @@ def bootstrap_lcb(values: list[float], level: float = 0.99,
     return means[max(0, int(math.floor((1.0 - level) * len(means))))]
 
 
+def monotone_scaling(deltas: dict[int, float], tolerance: float = 0.01) -> bool:
+    """True when Delta(N) is non-decreasing across every tested node count."""
+    ordered = sorted(deltas)
+    return all(deltas[b] >= deltas[a] - tolerance for a, b in zip(ordered, ordered[1:]))
+
+
 def k3_verdict(*, delta64: float, lcb64: float, monotone: bool, clearing_ms_p50: float,
                violations: int, oracle_gap: float, random_beats_static: bool,
                preregistered: bool, miss_bound_ok: bool = True) -> str:
