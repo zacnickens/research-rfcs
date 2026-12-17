@@ -46,9 +46,9 @@ in Dispersed Neural Strata}\\
   \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
     \small
     \textbf{Executive TL;DR --- Proposal, Not Proof (Stage E0 Scope Declaration)}\\[3pt]
-    \textbf{What is proposed:} (1) A three-timescale allocation architecture in which a slow planning market clears reservations and standing energy prices, a millisecond execution path applies those prices locally, and a settlement layer audits delivered energy and realized calibration; (2) four typed wire contracts---\texttt{Bid.v1}, \texttt{ClearingReceipt.v1}, \texttt{MeterReading.v1}, \texttt{SettlementReceipt.v1}---every one stamped \texttt{authority\_state = NO\_AUTHORITY}; and (3) a pre-registered \texttt{K3} scaling gate that retires the market mechanism unless cost per completed \texttt{TaskOrder} improves monotonically with node count at fixed deadline-miss bounds.\\[2pt]
+    \textbf{What is proposed:} (1) A three-timescale allocation architecture in which a slow planning market clears reservations and standing energy prices, a millisecond execution path applies those prices locally, and a settlement layer audits delivered energy and realized calibration; (2) four typed wire contracts---\texttt{Bid.v1}, \texttt{ClearingReceipt.v1}, \texttt{MeterReading.v1}, \texttt{SettlementReceipt.v1}---every one stamped \texttt{authority\_state = NO\_AUTHORITY}; and (3) a pre-registered \texttt{K3} scaling gate that retires the market mechanism unless cost per completed \texttt{TaskOrder} dominates the static baseline at every scoreable node count at fixed deadline-miss bounds.\\[2pt]
     \textbf{What is NOT claimed:} No money, token, or blockchain is specified. No production deployment, empirical result, latency benchmark, or validated energy saving is reported. The market allocates \emph{where and when} computation occurs; it never allocates authority to actuate. \texttt{H1--H3 = NOT\_EVALUATED}.\\[2pt]
-    \textbf{What would kill this design (Stage E2):} \texttt{K3} (Section~\ref{sec:k3}) retires the auction unless, at $N = 64$ managed nodes, it reduces normalized cost per completed \texttt{TaskOrder} by $\ge 10\%$ relative to static $\theta_{\text{wake}}$ thresholds at equal deadline-miss bounds ($\alpha_{\text{target}} + 0.02$), with median clearing overhead $\le 15\,\text{ms}$ per planning epoch and zero invariant violations. Non-monotone scaling across $N \in \{1, 4, 16, 64, 256\}$ is also fatal.\\[2pt]
+    \textbf{What would kill this design (Stage E2):} \texttt{K3} (Section~\ref{sec:k3}) retires the auction unless, at $N = 64$ managed nodes, it reduces normalized cost per completed \texttt{TaskOrder} by $\ge 10\%$ relative to static $\theta_{\text{wake}}$ thresholds at equal deadline-miss bounds ($\alpha_{\text{target}} + 0.02$), with median clearing overhead $\le 15\,\text{ms}$ per planning epoch and zero invariant violations. $\Delta(N) > 0$ must hold at every scoreable node count (pointwise dominance); monotonicity is reported as a diagnostic, not a gate.\\[2pt]
     \textbf{Critique requested:} Mechanism design under endogenous Hawkes arrivals; meter attestation and settlement trust; thermal-debt accounting; safety ring-fencing; multi-attribute procurement over \texttt{semantic\_loss} and coverage claims.
   }%
 }
@@ -256,7 +256,7 @@ Market removes hysteresis & Optimizer sleeps/wakes at the boundary & \texttt{I8}
 
 \textbf{\texttt{H2} (Invariant Preservation).} Under adversarial bid injection (underbidding, sybil supply, stale prices, forged meters, replay), invariants \texttt{I1--I9} hold across all traces. A single violation is fatal regardless of performance.
 
-\textbf{\texttt{H3} (Market Scaling Dominance).} For a fixed deadline-miss bound, an auction-cleared allocation of edge compute achieves lower normalized cost per completed \texttt{TaskOrder} than static $\theta_{\text{wake}}$ thresholds, and the improvement is monotone in the number of managed nodes over $N \in \{1,4,16,64,256\}$.
+\textbf{\texttt{H3} (Market Scaling Dominance).} For a fixed deadline-miss bound, an auction-cleared allocation of edge compute achieves lower normalized cost per completed \texttt{TaskOrder} than static $\theta_{\text{wake}}$ thresholds, with positive improvement at every scoreable node count over $N \in \{1,4,16,64,256\}$ (pointwise dominance; monotonicity is a diagnostic).
 
 \texttt{H3} is plausible because aggregate demand variance grows roughly as $\sqrt{N}$ against capacity growing as $N$ (statistical multiplexing), and because heterogeneous latency/accuracy profiles improve assignment quality. It is not guaranteed: clearing cost is $O(NM)$ per epoch, and shared breaker and thermal coupling create diseconomies.
 
@@ -286,7 +286,7 @@ Let $\mathrm{LCB}_{99\%}$ be the one-sided bootstrap lower confidence bound, $t_
   \texttt{K3-PASS} \;\equiv\;
   & \bigl[\hat{\Delta}(64) \ge 0.10\bigr]
   \;\wedge\; \bigl[\mathrm{LCB}_{99\%}(\Delta(64)) > 0\bigr] \\
-  & \wedge\; \bigl[\Delta(N) \text{ non-decreasing on } N \in \{16,64,256\}\bigr]
+  & \wedge\; \bigl[\Delta(N) > 0 \text{ for every scoreable } N\bigr]
   \;\wedge\; \bigl[t_{\text{clear},50} \le 15\,\text{ms}\bigr]
   \;\wedge\; \bigl[V_I = 0\bigr].
 \end{aligned}

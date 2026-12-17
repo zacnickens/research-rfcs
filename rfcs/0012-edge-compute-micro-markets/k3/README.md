@@ -21,6 +21,10 @@ Reference instrument for the edge compute micro-market. A `K3` verdict is possib
 - `edge_market/contracts.py` — the four wire artifacts as dataclasses plus a dependency-free JSON Schema subset validator.
 - `edge_market/traces.py` — deterministic node fleets and Ogata-thinned Hawkes arrivals.
 
+### v2 mechanism knobs (default off)
+
+`--queue-price-eta` (queue shadow price), `--service-price-eta` (service-count subsidy), `--urgency-gamma` (deadline shaping), `--hold-epochs` (forward holds), `--reliability-floor` (capacity outside the auction), and `--count-first` (lexicographic count-then-surplus clearing). Defaults preserve the v1 record. The 2026-12-16 ablation is recorded in [`reports/v2-ablation-2026-12-16/FINDINGS.md`](reports/v2-ablation-2026-12-16/FINDINGS.md); it is exploratory and not a K3 verdict.
+
 ## What is not implemented
 
 - Execution of the refinery simulator itself. The adapter consumes an existing run directory; `refinery_sim` is not imported and no source is copied.
@@ -76,4 +80,4 @@ The runner verifies every field against the invocation, requires `N=256` and at 
 
 `Delta(N) = 1 - market_cost / static_cost` on paired traces, where cost is the normalized cost per completed `TaskOrder` and the static control is RFC-0001's Knock-2 threshold rule driven by the forecast. Positive `Delta` means the market beat the paper's own baseline.
 
-Without a matching lock, the gate inputs are diagnostic only and the verdict is `EXPLORATORY`.
+Without a matching lock, the gate inputs are diagnostic only and the verdict is `EXPLORATORY`. Cells with fewer than 10 completions in a paired trace are excluded from `Delta(N)`; the miss bound is late-cost-weighted and the oracle-gap and negative-control (random vs. market) checks are evaluated across every scoreable node count.

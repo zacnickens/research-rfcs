@@ -5,10 +5,10 @@ from tests.factories import demand, node, supply, task
 
 
 def _clear(supply_bids, demand_bids, nodes, tasks, *, budget=1e9, thermal=1e9,
-           now=0.0, lam=0.01):
+           now=0.0, lam=0.01, count_first=False):
     return clear(epoch_id="e0", supply=supply_bids, demand=demand_bids, nodes=nodes,
                  tasks=tasks, power_budget_j=budget, thermal_budget_j=thermal,
-                 power_cap_w=100.0, lambda_e=lam, now_s=now)
+                 power_cap_w=100.0, lambda_e=lam, now_s=now, count_first=count_first)
 
 
 def test_picks_highest_surplus():
@@ -65,6 +65,20 @@ def test_conservation_and_authority():
     artifact = receipt.to_dict()
     assert artifact["authority_state"] == "NO_AUTHORITY"
     assert artifact["conservation"]["residual_j"] >= 0.0
+
+
+def test_count_first_prefers_more_services():
+    nodes = {"n1": node("n1"), "n2": node("n2"), "n3": node("n3")}
+    tasks = {"ta": task("ta"), "tb": task("tb"), "tc": task("tc")}
+    supply_bids = [supply("n1", wake=1000.0, idle_wait=0.0),
+                   supply("n2", wake=400.0, idle_wait=0.0),
+                   supply("n3", wake=400.0, idle_wait=0.0)]
+    demand_bids = [demand("ta", value=101.0), demand("tb", value=2.0),
+                   demand("tc", value=2.0)]
+    normal = _clear(supply_bids, demand_bids, nodes, tasks, budget=1000.0)
+    counted = _clear(supply_bids, demand_bids, nodes, tasks, budget=1000.0, count_first=True)
+    assert len(normal.accepted) == 1
+    assert len(counted.accepted) == 2
 
 
 def test_clearing_is_deterministic():

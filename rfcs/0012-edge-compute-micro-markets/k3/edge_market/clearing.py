@@ -39,6 +39,7 @@ def clear(
     rule: str = "second_price",
     already_awake: frozenset[str] = frozenset(),
     max_exact_pairs: int = 256,
+    count_first: bool = False,
 ) -> ClearingReceipt:
     supply_list = list(supply)
     demand_list = list(demand)
@@ -68,7 +69,7 @@ def clear(
                 continue
             ask = s.ask_credit()
             surplus = d.price_value - ask
-            if surplus <= 0:
+            if surplus <= 0 and not count_first:
                 rejected.append({"bid_id": s.bid_id, "reason": "price_below_reserve"})
                 continue
             energy = s.total_energy_j + task.energy_j
@@ -79,9 +80,9 @@ def clear(
             rejected.append({"bid_id": s.bid_id, "reason": "no_matching_demand"})
 
     exact = len(pairs) <= max_exact_pairs and len(supply_list) <= 16 and len(demand_list) <= 16
-    chosen = _solve_exact(pairs, power_budget_j, thermal_budget_j) if exact else None
+    chosen = _solve_exact(pairs, power_budget_j, thermal_budget_j, count_first) if exact else None
     if chosen is None:
-        chosen = _solve_greedy(pairs, power_budget_j, thermal_budget_j)
+        chosen = _solve_greedy(pairs, power_budget_j, thermal_budget_j, count_first)
 
     accepted: list[Reservation] = []
     used_nodes: set[str] = set()
@@ -151,15 +152,21 @@ def clear(
 
 
 def _solve_exact(pairs: list[_Pair], power: float, thermal: float,
+                 count_first: bool = False,
                  max_visits: int = 20_000) -> list[_Pair] | None:
-    ordered = sorted(pairs, key=lambda p: p.surplus, reverse=True)
+    big = 1e9 if count_first else 0.0
+
+    def score(p: _Pair) -> float:
+        return p.surplus + big
+
+    ordered = sorted(pairs, key=score, reverse=True)
     best_value = 0.0
     best: list[_Pair] = []
     visits = 0
     aborted = False
 
     def bound(start: int) -> float:
-        return sum(max(0.0, p.surplus) for p in ordered[start:])
+        return sum(max(0.0, score(p)) for p in ordered[start:])
 
     def dfs(idx: int, used_n: frozenset[str], used_t: frozenset[str], energy: float,
             heat: float, value: float, chosen: list[_Pair]) -> None:
@@ -182,20 +189,23 @@ def _solve_exact(pairs: list[_Pair], power: float, thermal: float,
                 and heat + p.thermal_j <= thermal + 1e-9):
             chosen.append(p)
             dfs(idx + 1, used_n | {p.supply.node_id}, used_t | {p.demand.task_id},
-                energy + p.energy_j, heat + p.thermal_j, value + p.surplus, chosen)
+                energy + p.energy_j, heat + p.thermal_j, value + score(p), chosen)
             chosen.pop()
 
     dfs(0, frozenset(), frozenset(), 0.0, 0.0, 0.0, [])
     return None if aborted else best
 
 
-def _solve_greedy(pairs: list[_Pair], power: float, thermal: float) -> list[_Pair]:
+def _solve_greedy(pairs: list[_Pair], power: float, thermal: float,
+                  count_first: bool = False) -> list[_Pair]:
     chosen: list[_Pair] = []
     used_n: set[str] = set()
     used_t: set[str] = set()
     energy = 0.0
     heat = 0.0
-    for p in sorted(pairs, key=lambda p: p.surplus, reverse=True):
+    order = (sorted(pairs, key=lambda p: (p.energy_j, -p.surplus))
+             if count_first else sorted(pairs, key=lambda p: p.surplus, reverse=True))
+    for p in order:
         if p.supply.node_id in used_n or p.demand.task_id in used_t:
             continue
         if energy + p.energy_j > power + 1e-9 or heat + p.thermal_j > thermal + 1e-9:

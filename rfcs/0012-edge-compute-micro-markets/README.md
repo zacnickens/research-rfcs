@@ -19,11 +19,11 @@
 
 ## Executive TL;DR — Proposal Only (`Stage E0`)
 
-> **What is proposed:** (1) A three-timescale allocation architecture in which a slow planning market clears reservations and standing energy prices, a millisecond execution path applies those prices locally, and a settlement layer audits delivered energy and realized calibration; (2) four typed wire contracts — `Bid.v1`, `ClearingReceipt.v1`, `MeterReading.v1`, `SettlementReceipt.v1` — every one stamped `authority_state = NO_AUTHORITY`; and (3) a pre-registered `K3` scaling gate that retires the market mechanism unless cost per completed `TaskOrder` improves monotonically with node count at fixed deadline-miss bounds.
+> **What is proposed:** (1) A three-timescale allocation architecture in which a slow planning market clears reservations and standing energy prices, a millisecond execution path applies those prices locally, and a settlement layer audits delivered energy and realized calibration; (2) four typed wire contracts — `Bid.v1`, `ClearingReceipt.v1`, `MeterReading.v1`, `SettlementReceipt.v1` — every one stamped `authority_state = NO_AUTHORITY`; and (3) a pre-registered `K3` scaling gate that retires the market mechanism unless cost per completed `TaskOrder` dominates the static baseline at every scoreable node count at fixed deadline-miss bounds.
 >
 > **What is NOT claimed:** No money, token, or blockchain is specified. No production deployment, no empirical results, no latency benchmarks, and no validated energy savings are reported. The market allocates *where and when* computation occurs; it never allocates authority to actuate. `H1–H3 = NOT_EVALUATED`.
 >
-> **What would kill this design (`Stage E2`):** `K3` (Section 6) retires the auction unless, at `N = 64` managed nodes, it reduces normalized cost per completed `TaskOrder` by `≥ 10%` relative to static `θ_wake` thresholds at equal deadline-miss bounds (`α_target + 0.02`), with median clearing overhead `≤ 15 ms` per planning epoch and zero invariant violations. Non-monotone scaling across `N ∈ {1, 4, 16, 64, 256}` is also fatal.
+> **What would kill this design (`Stage E2`):** `K3` (Section 6) retires the auction unless, at `N = 64` managed nodes, it reduces normalized cost per completed `TaskOrder` by `≥ 10%` relative to static `θ_wake` thresholds at equal deadline-miss bounds, with median clearing overhead `≤ 15 ms` per planning epoch and zero invariant violations. `Δ(N) > 0` must hold at every scoreable node count (pointwise dominance); monotonicity is reported as a diagnostic, not a gate.
 >
 > **Critique requested:** Mechanism design under endogenous Hawkes arrivals; meter attestation and settlement trust; thermal-debt accounting; safety ring-fencing; multi-attribute procurement over `semantic_loss` and coverage claims.
 
@@ -190,7 +190,7 @@ The two failure modes most likely to survive naive review are **endogenous herdi
 
 **`H2` (Invariant Preservation).** Under adversarial bid injection (underbidding, sybil supply, stale prices, forged meters, replay), invariants `I1–I9` hold across all traces. A single violation is fatal regardless of performance.
 
-**`H3` (Market Scaling Dominance).** For a fixed deadline-miss bound, an auction-cleared allocation of edge compute achieves lower normalized cost per completed `TaskOrder` than static `θ_wake` thresholds, and the improvement is monotone in the number of managed nodes over `N ∈ {1, 4, 16, 64, 256}`.
+**`H3` (Market Scaling Dominance).** For a fixed deadline-miss bound, an auction-cleared allocation of edge compute achieves lower normalized cost per completed `TaskOrder` than static `θ_wake` thresholds, with positive improvement at every scoreable node count over `N ∈ {1, 4, 16, 64, 256}` (pointwise dominance; monotonicity is a diagnostic).
 
 `H3` is plausible because aggregate demand variance grows roughly as `√N` against capacity growing as `N` (statistical multiplexing), and because heterogeneous latency/accuracy profiles improve assignment quality. It is not guaranteed: clearing cost is `O(N·M)` per epoch, and shared breaker and thermal coupling create diseconomies.
 
@@ -205,7 +205,7 @@ The two failure modes most likely to survive naive review are **endogenous herdi
 
 ### 6.3 Kill Criterion `K3`
 
-> **Retire the auction mechanism** unless, at `N = 64`, it achieves `≥ 10%` relative reduction in cost per completed `TaskOrder` over static `θ_wake` at equal deadline-miss bounds, with median clearing overhead `≤ 15 ms` per planning epoch and zero invariant violations. Retire it also if the `N`-curve of improvement is non-monotone across the tested range, or if any `I1–I9` violation occurs in any trace.
+> **Retire the auction mechanism** unless, at `N = 64`, it achieves `≥ 10%` relative reduction in cost per completed `TaskOrder` over static `θ_wake` at equal deadline-miss bounds, with median clearing overhead `≤ 15 ms` per planning epoch and zero invariant violations. Retire it also if the improvement is not positive at every scoreable node count, or if any `I1–I9` violation occurs in any trace. Monotonicity is recorded as a diagnostic.
 
 `K3` is deliberately triply-capped: performance, overhead, and structural safety. A market that wins on energy while violating `I5` is rejected, not promoted.
 

@@ -1,0 +1,40 @@
+==============================================================================
+K3 HARNESS RUN - PROTOCOL-LOCKED
+source: refinery (/private/var/folders/_t/7qpdjjhd3lx3jqv4czm0d3600000gn/T/opencode/refinery-pump-run)
+protocol lock sha256: 06d062e6d2d134361bced3c9f0b96808070dd8a85c8246e443714a13603234fa (class: reduced)
+==============================================================================
+
+   N   policy  cost/done   miss%   energy J    CVaR95  clear ms
+   1   static  533939.98  100.0%      18273      4.75      0.00
+   1   market  533939.98  100.0%      18273      4.75      0.00
+   1   random  533939.98  100.0%      18273      4.75      0.00
+   1   oracle  533939.98  100.0%      18273      4.75      0.00
+   4   static   11948.96   96.6%      52143     16.66      0.00
+   4   market   10073.62   95.9%      57219     18.72      0.01
+   4   random   11784.90   96.6%      52065     16.73      0.00
+   4   oracle    9472.86   95.8%      56013     18.86      0.01
+  16   static    1187.37   78.8%     268213     75.13      0.00
+  16   market     971.51   78.9%     273815     75.61      8.46
+  16   random    1202.67   79.2%     267925     76.68      0.00
+  16   oracle     962.38   79.4%     267322     74.34      8.40
+  64   static      75.32   38.5%     932509    239.74      0.00
+  64   market      11.69   20.6%     835232    220.91      0.43
+  64   random      75.06   39.0%     936388    242.53      0.00
+  64   oracle      11.31   20.6%     793712    210.23      0.39
+ 256   static      23.63    0.0%    3211565    819.35      0.00
+ 256   market       8.51    0.0%    1156860    304.28      1.74
+ 256   random      23.78    0.0%    3231958    822.81      0.00
+ 256   oracle       8.23    0.0%    1118297    293.96      1.56
+
+Delta(N) = 1 - market_cost / static_cost (paired traces)
+  N=   1: delta=+0.000  LCB99=+0.000
+  N=   4: delta=+0.139  LCB99=+0.088
+  N=  16: delta=+0.160  LCB99=+0.130
+  N=  64: delta=+0.786  LCB99=+0.754
+  N= 256: delta=+0.640  LCB99=+0.637
+  excluded (fewer than 10 completions in a paired cell): [1]
+
+Gate inputs at N=64: delta=+0.786 LCB99=+0.754 dominant=True monotone(diagnostic)=False clear_ms=0.43 violations=0
+Oracle gap vs static: +0.189  random beats market: False
+Verdict: K3-PASS [REDUCED PROTOCOL - not the RFC's 30-day pre-registration]
+Wrote reports/locked-2026-12-16/k3_report.json

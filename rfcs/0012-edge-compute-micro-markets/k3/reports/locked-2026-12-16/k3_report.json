@@ -1,0 +1,246 @@
+{
+  "config": {
+    "count_first": true,
+    "epoch": 60.0,
+    "hold_epochs": 2,
+    "horizon": 2400.0,
+    "json": "reports/locked-2026-12-16/k3_report.json",
+    "max_events": null,
+    "nodes": [
+      1,
+      4,
+      16,
+      64,
+      256
+    ],
+    "power_cap": 6.0,
+    "protocol_lock": "reports/locked-2026-12-16/k3_protocol.lock.json",
+    "queue_price_eta": 0.5,
+    "reliability_floor": 1,
+    "run_dir": "/private/var/folders/_t/7qpdjjhd3lx3jqv4czm0d3600000gn/T/opencode/refinery-pump-run",
+    "seed": 0,
+    "service_price_eta": 0.5,
+    "source": "refinery",
+    "traces": 100,
+    "urgency_gamma": 1.0
+  },
+  "deltas": {
+    "1": 0.0,
+    "4": 0.13851013917480082,
+    "16": 0.15975087433911014,
+    "64": 0.7860141766269222,
+    "256": 0.6398425256403212
+  },
+  "evidence_class": "E2 bounded internal validation (simulated K3)",
+  "gate_inputs": {
+    "clearing_ms_p50": 0.4325105001043994,
+    "dominant": true,
+    "excluded_nodes": [
+      1
+    ],
+    "miss_bound_ok_all": true,
+    "monotone": false,
+    "oracle_gap": 0.18948427723612682,
+    "random_beats_market": false,
+    "ref_n": 64,
+    "scoreable_nodes": [
+      4,
+      16,
+      64,
+      256
+    ],
+    "violations": 0
+  },
+  "lcb99": {
+    "1": 0.0,
+    "4": 0.0881703392004033,
+    "16": 0.1297278948509221,
+    "64": 0.7542612849394059,
+    "256": 0.6374658804735354
+  },
+  "protocol_class": "reduced",
+  "protocol_lock_sha256": "06d062e6d2d134361bced3c9f0b96808070dd8a85c8246e443714a13603234fa",
+  "summary": {
+    "16:market": {
+      "clearing_ms_p50": 8.46019775053719,
+      "cost_per_completed": 971.5069207439774,
+      "cvar95": 75.61311644217275,
+      "energy_j": 273814.79282033857,
+      "miss_rate": 0.7891129032258064,
+      "violations": 0,
+      "weighted_miss_rate": 0.5147552964448292
+    },
+    "16:oracle": {
+      "clearing_ms_p50": 8.39647925022291,
+      "cost_per_completed": 962.3807654346984,
+      "cvar95": 74.34303946683714,
+      "energy_j": 267321.62257151515,
+      "miss_rate": 0.7943695014662757,
+      "violations": 0,
+      "weighted_miss_rate": 0.49962238091703376
+    },
+    "16:random": {
+      "clearing_ms_p50": 0.0,
+      "cost_per_completed": 1202.6654256968538,
+      "cvar95": 76.67862844123175,
+      "energy_j": 267925.27284422284,
+      "miss_rate": 0.7919721407624633,
+      "violations": 0,
+      "weighted_miss_rate": 0.628698270564636
+    },
+    "16:static": {
+      "clearing_ms_p50": 0.0,
+      "cost_per_completed": 1187.3684105139414,
+      "cvar95": 75.13102161319057,
+      "energy_j": 268212.77915587963,
+      "miss_rate": 0.7880498533724339,
+      "violations": 0,
+      "weighted_miss_rate": 0.6261786618836289
+    },
+    "1:market": {
+      "clearing_ms_p50": 0.0023955017240950838,
+      "cost_per_completed": 533939.9783995657,
+      "cvar95": 4.746269298390209,
+      "energy_j": 18273.382738294727,
+      "miss_rate": 1.0,
+      "violations": 0,
+      "weighted_miss_rate": 1.0
+    },
+    "1:oracle": {
+      "clearing_ms_p50": 0.0023749998945277184,
+      "cost_per_completed": 533939.9783995657,
+      "cvar95": 4.746269298390209,
+      "energy_j": 18273.382738294727,
+      "miss_rate": 1.0,
+      "violations": 0,
+      "weighted_miss_rate": 1.0
+    },
+    "1:random": {
+      "clearing_ms_p50": 0.0,
+      "cost_per_completed": 533939.9783995657,
+      "cvar95": 4.746269298390209,
+      "energy_j": 18273.382738294727,
+      "miss_rate": 1.0,
+      "violations": 0,
+      "weighted_miss_rate": 1.0
+    },
+    "1:static": {
+      "clearing_ms_p50": 0.0,
+      "cost_per_completed": 533939.9783995657,
+      "cvar95": 4.746269298390209,
+      "energy_j": 18273.382738294727,
+      "miss_rate": 1.0,
+      "violations": 0,
+      "weighted_miss_rate": 1.0
+    },
+    "256:market": {
+      "clearing_ms_p50": 1.7351144988424494,
+      "cost_per_completed": 8.512297204329897,
+      "cvar95": 304.28083349845394,
+      "energy_j": 1156860.2764633028,
+      "miss_rate": 0.0,
+      "violations": 0,
+      "weighted_miss_rate": 0.0
+    },
+    "256:oracle": {
+      "clearing_ms_p50": 1.5605727494403254,
+      "cost_per_completed": 8.22845939551901,
+      "cvar95": 293.95697298752606,
+      "energy_j": 1118297.3381124989,
+      "miss_rate": 0.0,
+      "violations": 0,
+      "weighted_miss_rate": 0.0
+    },
+    "256:random": {
+      "clearing_ms_p50": 0.0,
+      "cost_per_completed": 23.784807943632863,
+      "cvar95": 822.8087781469653,
+      "energy_j": 3231957.607024819,
+      "miss_rate": 0.0,
+      "violations": 0,
+      "weighted_miss_rate": 0.0
+    },
+    "256:static": {
+      "clearing_ms_p50": 0.0,
+      "cost_per_completed": 23.63356865305353,
+      "cvar95": 819.3532990440012,
+      "energy_j": 3211565.110743361,
+      "miss_rate": 0.0,
+      "violations": 0,
+      "weighted_miss_rate": 0.0
+    },
+    "4:market": {
+      "clearing_ms_p50": 0.012093748409824912,
+      "cost_per_completed": 10073.621372119065,
+      "cvar95": 18.720155979693228,
+      "energy_j": 57218.87766969197,
+      "miss_rate": 0.9594061583577712,
+      "violations": 0,
+      "weighted_miss_rate": 0.9945178273302929
+    },
+    "4:oracle": {
+      "clearing_ms_p50": 0.011812499906227458,
+      "cost_per_completed": 9472.856592387623,
+      "cvar95": 18.85805112202049,
+      "energy_j": 56012.59666022313,
+      "miss_rate": 0.9579178885630499,
+      "violations": 0,
+      "weighted_miss_rate": 0.9948043608488473
+    },
+    "4:random": {
+      "clearing_ms_p50": 0.0,
+      "cost_per_completed": 11784.903583734456,
+      "cvar95": 16.729363299783575,
+      "energy_j": 52064.92843195028,
+      "miss_rate": 0.9658431085043989,
+      "violations": 0,
+      "weighted_miss_rate": 0.9958459391041405
+    },
+    "4:static": {
+      "clearing_ms_p50": 0.0,
+      "cost_per_completed": 11948.95593413942,
+      "cvar95": 16.66417773530886,
+      "energy_j": 52142.85222431674,
+      "miss_rate": 0.9661290322580645,
+      "violations": 0,
+      "weighted_miss_rate": 0.9959161785938789
+    },
+    "64:market": {
+      "clearing_ms_p50": 0.4325105001043994,
+      "cost_per_completed": 11.68981466914869,
+      "cvar95": 220.90626613881753,
+      "energy_j": 835231.5610198324,
+      "miss_rate": 0.2060117302052786,
+      "violations": 0,
+      "weighted_miss_rate": 0.008014435153712585
+    },
+    "64:oracle": {
+      "clearing_ms_p50": 0.3865314993163338,
+      "cost_per_completed": 11.305199907814856,
+      "cvar95": 210.22810333117417,
+      "energy_j": 793711.8362142626,
+      "miss_rate": 0.2060117302052786,
+      "violations": 0,
+      "weighted_miss_rate": 0.008014435153712585
+    },
+    "64:random": {
+      "clearing_ms_p50": 0.0,
+      "cost_per_completed": 75.06103474607717,
+      "cvar95": 242.53081720123373,
+      "energy_j": 936387.8201999272,
+      "miss_rate": 0.3899560117302052,
+      "violations": 0,
+      "weighted_miss_rate": 0.09893895276604858
+    },
+    "64:static": {
+      "clearing_ms_p50": 0.0,
+      "cost_per_completed": 75.32234932767686,
+      "cvar95": 239.7391409771861,
+      "energy_j": 932508.6827570008,
+      "miss_rate": 0.38477272727272727,
+      "violations": 0,
+      "weighted_miss_rate": 0.09567652678918115
+    }
+  },
+  "verdict": "K3-PASS"
+}
