@@ -1,4 +1,4 @@
-"""Clearing program for the RFC-0012 harness.
+"""Clearing program for the RFC-0022 harness.
 
 Implements the assignment problem of Section 3.3 of the RFC:
 maximize sum_ij x_ij (b_j - a_i) subject to node/task capacity, site power and

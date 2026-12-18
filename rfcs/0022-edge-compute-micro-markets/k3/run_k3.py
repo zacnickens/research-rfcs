@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""K3 grid runner for RFC-0012.
+"""K3 grid runner for RFC-0022.
 
 The verdict is EXPLORATORY unless a matching ``--protocol-lock`` is supplied.
 The lock is an explicit pre-registration act: it freezes the source, node grid,

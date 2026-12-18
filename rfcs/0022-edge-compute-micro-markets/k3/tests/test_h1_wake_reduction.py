@@ -1,4 +1,4 @@
-"""H1: single-node clearing reduces to the Knock-2 wake rule (RFC-0012 Section 6.1)."""
+"""H1: single-node clearing reduces to the Knock-2 wake rule (RFC-0022 Section 6.1)."""
 
 from edge_market.clearing import clear
 from edge_market.contracts import Bid, Node, TaskOrder

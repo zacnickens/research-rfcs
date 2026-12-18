@@ -15,7 +15,7 @@
 | File | Rule in force | Verdict |
 | :--- | :--- | :--- |
 | `k3_report.pre_monotonicity_fix.json` | Monotonicity checked only for `N ≥ 16` (harness bug) | `K3-PASS [REDUCED PROTOCOL]` — **superseded** |
-| `k3_report.json` | Monotonicity checked across every tested `N`, per RFC-0012 Section 6 | `K3-FAIL [REDUCED PROTOCOL]` |
+| `k3_report.json` | Monotonicity checked across every tested `N`, per RFC-0022 Section 6 | `K3-FAIL [REDUCED PROTOCOL]` |
 
 The first report is preserved, not deleted. The monotonicity check was corrected after the first run; this is a post-hoc repair and is disclosed here rather than silently applied.
 

@@ -1,4 +1,4 @@
-# K3 Harness for RFC-0012
+# K3 Harness for RFC-0022
 
 Reference instrument for the edge compute micro-market. A `K3` verdict is possible only with an explicit protocol lock; otherwise the runner reports `EXPLORATORY`.
 

@@ -1,31 +1,33 @@
-# RFC-0012: Edge Compute Micro-Markets
+# RFC-0022: Edge Compute Micro-Markets
 
 **Subtitle:** *Power, Latency, and Calibrated Accuracy as Traded Goods in Dispersed Neural Strata*
 
 **Author:** Zachary C. Nickens (*Resonance Systems / Invariant Dynamics*)
-**Date:** December 16, 2026
-**Edition:** Draft Skeleton v0.1 (README + typed schemas + compiled LaTeX edition)
+**Date:** December 18, 2026
+**Edition:** Draft v0.2 (README + typed schemas + compiled LaTeX edition + K3 harness)
 **Series:** Series I — Systems, Runtime & Multi-Model Architecture
-**Evidence Class:** `E0` (Proposed Formalism; zero empirical claims; `H1–H3 = NOT_EVALUATED`)
+**Evidence Class:** `E0` (Proposed Formalism) / `E1` (`H1` conformance; `H2` partial) / `E2` (bounded reduced-protocol `K3` run, `[REDUCED PROTOCOL]`)
 
 - **Repository PDF:** [main.pdf](main.pdf) (11 pages)
 - **LaTeX Source:** [main.tex](main.tex)
 - **Normative Schemas:** [schemas/](schemas/)
-- **K3 Harness:** [k3/](k3/) (`E0/E1` reference instrument; `H1` conformance discharged; refinery-run adapter pinned; `H3 = NOT_EVALUATED`)
+- **K3 Harness:** [k3/](k3/) (reference instrument; refinery-run adapter pinned; recorded runs under [k3/reports/](k3/reports/))
 
-> **Numbering note:** RFC-0011 remains reserved for the withheld Distributed Knowledge Mesh rewrite. This document takes RFC-0012.
+> **Numbering note:** RFC IDs 0001--0021 are assigned elsewhere in the corpus. This document takes the next free ID, RFC-0022.
 
 ---
 
-## Executive TL;DR — Proposal Only (`Stage E0`)
+## Executive TL;DR — Proposal and Bounded Harness Record (`Stage E0 / E1 / E2-reduced`)
 
 > **What is proposed:** (1) A three-timescale allocation architecture in which a slow planning market clears reservations and standing energy prices, a millisecond execution path applies those prices locally, and a settlement layer audits delivered energy and realized calibration; (2) four typed wire contracts — `Bid.v1`, `ClearingReceipt.v1`, `MeterReading.v1`, `SettlementReceipt.v1` — every one stamped `authority_state = NO_AUTHORITY`; and (3) a pre-registered `K3` scaling gate that retires the market mechanism unless cost per completed `TaskOrder` dominates the static baseline at every scoreable node count at fixed deadline-miss bounds.
 >
-> **What is NOT claimed:** No money, token, or blockchain is specified. No production deployment, no empirical results, no latency benchmarks, and no validated energy savings are reported. The market allocates *where and when* computation occurs; it never allocates authority to actuate. `H1–H3 = NOT_EVALUATED`.
+> **What is NOT claimed:** No money, token, or blockchain is specified. No production deployment, latency benchmark, or validated energy saving is reported. The market allocates *where and when* computation occurs; it never allocates authority to actuate. The RFC's full 30-day pre-registration has **not** been executed: `H3` under the full protocol remains `NOT_EVALUATED`.
+>
+> **What was recorded (reduced protocol, `E2` bounded):** A protocol-locked 100-trace grid on one pump-demo run records `K3-PASS [REDUCED PROTOCOL]` with `Δ(64) = +0.786`, `LCB99 = +0.754`, pointwise dominance at every scoreable `N`, zero invariant violations, and `0.43 ms` median clearing. This is a harness record, not the RFC's pre-registration; it must always be quoted with the qualifier. See [k3/reports/locked-2026-12-16/](k3/reports/locked-2026-12-16/).
 >
 > **What would kill this design (`Stage E2`):** `K3` (Section 6) retires the auction unless, at `N = 64` managed nodes, it reduces normalized cost per completed `TaskOrder` by `≥ 10%` relative to static `θ_wake` thresholds at equal deadline-miss bounds, with median clearing overhead `≤ 15 ms` per planning epoch and zero invariant violations. `Δ(N) > 0` must hold at every scoreable node count (pointwise dominance); monotonicity is reported as a diagnostic, not a gate.
 >
-> **Critique requested:** Mechanism design under endogenous Hawkes arrivals; meter attestation and settlement trust; thermal-debt accounting; safety ring-fencing; multi-attribute procurement over `semantic_loss` and coverage claims.
+> **Critique requested:** Mechanism design under endogenous Hawkes arrivals; meter attestation and settlement trust; thermal-debt accounting; safety ring-fencing; multi-attribute procurement over `semantic_loss` and coverage claims; pseudo-replicate statistics at a single-trace testbed.
 
 ---
 
@@ -321,7 +323,14 @@ interface SettlementReceiptV1 {
 
 A pinned, non-vendoring `RefineryRunSource` adapter consumes only operational `Observation.v1` records from a refinery pump-demo run directory (`observations.jsonl`); provenance is recorded in [`k3/refinery_pin.json`](k3/refinery_pin.json), `refinery_sim` is never imported, and no source is copied.
 
-A `K3` verdict is gated on an explicit `--protocol-lock` that freezes source, node grid, trace count, horizon, epoch, power cap, and seed. Without one, the harness reports `EXPLORATORY`, and no `K3-PASS` or `K3-FAIL` can be claimed. See [k3/README.md](k3/README.md).
+A `K3` verdict is gated on an explicit `--protocol-lock` that freezes source, node grid, trace count, horizon, epoch, power cap, seed, and protocol class. Without one, the harness reports `EXPLORATORY`. See [k3/README.md](k3/README.md).
+
+### 10.1 Recorded runs
+
+- **v2 ablation** ([`k3/reports/v2-ablation-2026-12-16/`](k3/reports/v2-ablation-2026-12-16/)): queue shadow price, service-count subsidy, urgency shaping, load-gated forward holds and reliability floor, count-first clearing, and a late-cost-weighted miss bound. It records `Δ > 0` at every scoreable node count and the protocol amendment replacing monotonicity with pointwise dominance.
+- **Locked reduced-protocol run** ([`k3/reports/locked-2026-12-16/`](k3/reports/locked-2026-12-16/)): verdict `K3-PASS [REDUCED PROTOCOL]` with `Δ(64) = +0.786`, `LCB99 = +0.754`, oracle gap `+0.189`, random not beating the market, weighted miss bound met, `0.43 ms` median clearing, and zero `I1–I9` violations. Lock SHA-256 `06d062e6…3234fa`.
+
+The reduced run uses 100 attribute-jittered traces from a single deterministic pump-demo run (1,364 observations at revision `68d4fed`), a 2400 s horizon, and synthetic node power profiles. The traces are pseudo-replicates rather than independent arrival processes, so the confidence bound is optimistic relative to the full pre-registration. `K3` under the RFC's 30-day protocol remains unevaluated.
 
 ---
 
@@ -370,13 +379,13 @@ References inherited from RFC-0001 are not repeated here. Provisional additions:
 ## Citation (BibTeX)
 
 ```bibtex
-@techreport{nickens2026edge_market_rfc0012,
+@techreport{nickens2026edge_market_rfc0022,
   title       = {Edge Compute Micro-Markets: Power, Latency, and Calibrated Accuracy as Traded Goods in Dispersed Neural Strata},
   author      = {Nickens, Zachary C.},
   institution = {Resonance Systems / Invariant Dynamics},
-  number      = {RFC-0012 (Draft Skeleton v0.1, Evidence Class E0)},
+  number      = {RFC-0022 (Draft v0.2, Evidence Class E0/E1/E2-reduced)},
   year        = {2026},
   month       = dec,
-  url         = {https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0012-edge-compute-micro-markets}
+  url         = {https://github.com/zacnickens/research-rfcs/tree/main/rfcs/0022-edge-compute-micro-markets}
 }
 ```

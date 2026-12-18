@@ -31,10 +31,10 @@ in Dispersed Neural Strata}\\
 \author{
   Zachary C.\ Nickens\\
   \small Resonance Systems / Invariant Dynamics\\
-  \small \textbf{Architectural Request for Comment (RFC)} --- \texttt{Evidence Class: E0 (Proposed Formalism)}
+  \small \textbf{Architectural Request for Comment (RFC)} --- \texttt{Evidence Class: E0 / E1 / E2-reduced}
 }
 
-\date{December 16, 2026 \quad (\textit{Draft Skeleton v0.1})}
+\date{December 18, 2026 \quad (\textit{Draft v0.2})}
 
 \begin{document}
 
@@ -305,6 +305,8 @@ The harness also contains a pinned, non-vendoring \texttt{RefineryRunSource} ada
 
 A \texttt{K3} verdict is gated on an explicit protocol lock that freezes source, node grid, trace count, horizon, epoch, power cap, seed, and protocol class. Supplying a lock is a pre-registration act by the researcher; the harness verifies consistency and reports the lock hash, not the lock's scientific legitimacy. A \texttt{reduced} lock labels any verdict as reduced; a \texttt{full} lock requires 30-day traces. Without a matching lock, the verdict is \texttt{EXPLORATORY}.
 
+The harness also records a v2 mechanism ablation and a locked reduced-protocol run. The v2 mechanisms are a queue shadow price and a service-count subsidy (both ACI-updated from observed misses), deadline-urgency bid shaping, forward holds and a reliability floor gated on backlog scarcity, lexicographic count-first clearing, and a late-cost-weighted miss bound. In the ablation, capacity-scaled lot formation was the dominant structural fix; a flat service subsidy provably cannot change a budget-bound ranking; and count-first clearing closed the low-node-count gap. The locked run over 100 attribute-jittered traces records \texttt{K3-PASS} for the \emph{reduced} protocol only, with $\Delta(64) = +0.786$, $\mathrm{LCB}_{99\%} = +0.754$, an oracle gap of $+0.189$, random not beating the market, and zero \texttt{I1--I9} violations. The traces are pseudo-replicates from one deterministic pump-demo run, so the bound is optimistic relative to the full pre-registration. \texttt{H3} under the 30-day protocol remains \texttt{NOT\_EVALUATED}.
+
 \subsection{What Is Not Tested Here}
 
 Adversarial settlement, multi-tenant credits, and grid-service revenue belong to Stages B/C and require their own gates (\texttt{K4+}). This RFC pre-registers only the scaling question that justifies further work.
@@ -422,7 +424,7 @@ interface SettlementReceiptV1 {
 
 \section*{Numbering Note}
 \addcontentsline{toc}{section}{Numbering Note}
-RFC-0011 remains reserved for the withheld Distributed Knowledge Mesh rewrite. This document takes RFC-0012.
+RFC IDs 0001--0021 are assigned elsewhere in the corpus. This document takes the next free ID, RFC-0022.
 
 \begin{thebibliography}{11}
 

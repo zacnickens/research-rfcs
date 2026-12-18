@@ -1,4 +1,4 @@
-"""Typed wire contracts (harness subset) for RFC-0012.
+"""Typed wire contracts (harness subset) for RFC-0022.
 
 The dataclasses mirror the normative JSON Schemas in ../../schemas/. Signatures are
 deterministic placeholders, not cryptographic signatures: this harness has no keys.

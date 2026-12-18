@@ -1,4 +1,4 @@
-"""Mechanical checks for invariants I1-I9 of RFC-0012 Section 4.
+"""Mechanical checks for invariants I1-I9 of RFC-0022 Section 4.
 
 Each check returns a list of human-readable violations; an empty list means pass.
 """
